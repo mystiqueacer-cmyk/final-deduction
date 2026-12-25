@@ -6,340 +6,94 @@
   <meta name="theme-color" content="#0d0f14" />
   <title>The Final Deduction — Case 001: The Midnight Study</title>
   <style>
-    :root {
-      --bg: #0c0e13;
-      --panel: #141821;
-      --panel-2: #1b212d;
-      --gold: #d4af37;
-      --gold-dim: #8c7224;
-      --crimson: #b83232;
-      --emerald: #2e8b6a;
-      --text: #ece6d9;
-      --muted: #9da3b0;
-      --border: rgba(212, 175, 55, 0.28);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 8px 10px;
-      background: #0a0c10;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .brand { min-width: 0; flex: 1; }
-    .brand h1 {
-      margin: 0;
-      font-size: 12.5px;
-      letter-spacing: 0.5px;
-      color: var(--gold);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand span {
-      display: block;
-      font-size: 9.5px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .nav-btns { display: flex; gap: 4px; flex-shrink: 0; }
-    .btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 7px;
-      font-size: 10.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn-gold { background: rgba(212, 175, 55, 0.16); border-color: var(--gold); color: var(--gold); }
-    .btn-red { background: rgba(184, 50, 50, 0.25); border-color: #d94a4a; color: #ffcccc; }
-
-    .status-wrap {
-      padding: 8px 10px;
-      background: var(--panel);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .progress-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-      font-size: 11px;
-    }
-    .bar-bg {
-      flex: 1;
-      height: 7px;
-      background: #0a0c10;
-      border-radius: 99px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
-      transition: width 0.35s ease;
-    }
-    .milestones {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-      scrollbar-width: none;
-    }
-    .milestones::-webkit-scrollbar { display: none; }
-    .pill {
-      flex-shrink: 0;
-      font-size: 10px;
-      padding: 4px 8px;
-      border-radius: 5px;
-      background: #0e121a;
-      border: 1px solid rgba(255,255,255,0.1);
-      color: var(--muted);
-    }
-    .pill.done {
-      border-color: var(--emerald);
-      color: #8ee5c2;
-      background: rgba(46, 139, 106, 0.14);
-    }
-
-    .rooms {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      padding: 8px 10px;
-      background: #10131a;
-    }
-    .room-btn {
-      min-width: 0;
-      padding: 7px 4px;
-      border-radius: 7px;
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.1);
-      color: var(--muted);
-      text-align: center;
-      cursor: pointer;
-    }
-    .room-btn strong {
-      display: block;
-      font-size: 10.5px;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .room-btn span { display: block; font-size: 9px; margin-top: 1px; }
-    .room-btn.active { border-color: var(--gold); background: rgba(212, 175, 55, 0.12); }
-    .room-btn.hall { border-color: rgba(184, 50, 50, 0.6); background: rgba(184, 50, 50, 0.12); }
-
-    .stage-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px 4px;
-    }
-    .stage-header h2 { margin: 0; font-size: 14px; color: var(--gold); letter-spacing: 0.5px; }
-    .mood-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 99px;
-      border: 1px solid var(--gold-dim);
-      color: var(--gold);
-      background: rgba(212, 175, 55, 0.1);
-      white-space: nowrap;
-      text-transform: uppercase;
-    }
-    .mood-badge.tense { border-color: #d96b27; color: #ffb380; background: rgba(217, 107, 39, 0.18); }
-    .mood-badge.critical { border-color: #d94a4a; color: #ff9c9c; background: rgba(184, 50, 50, 0.25); }
-    .scene-sub { padding: 0 10px 6px; font-size: 11px; color: var(--muted); }
-
-    .scene-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #080a0e;
-      overflow: hidden;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-    .scene-box img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.4s ease; }
-    .scene-box.tense img { filter: contrast(1.08) saturate(0.95) brightness(0.92); }
-    .scene-box.critical img { filter: contrast(1.16) saturate(0.85) brightness(0.82); }
-
-    .hotspot { position: absolute; background: transparent; border: none; cursor: pointer; padding: 0; border-radius: 8px; }
-    .hotspot:focus-visible { outline: 1px dashed var(--gold); }
-    .hotspot.hint-pulse { animation: hintGlow 1.1s ease-in-out 3; box-shadow: 0 0 0 2px var(--gold), 0 0 18px rgba(212, 175, 55, 0.8); }
-    .hotspot.collected { background: rgba(12, 14, 19, 0.35); border: 1px dashed rgba(212, 175, 55, 0.35); }
-    @keyframes hintGlow {
-      0%, 100% { box-shadow: 0 0 0 1px rgba(212,175,55,0.3); }
-      50% { box-shadow: 0 0 0 3px var(--gold), 0 0 22px rgba(212,175,55,0.95); }
-    }
-
-    .suspects-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; }
-    .suspect-card {
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 8px;
-      overflow: hidden;
-      cursor: pointer;
-      text-align: center;
-      padding-bottom: 6px;
-    }
-    .suspect-card img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; display: block; background: #0a0c10; }
-    .suspect-card strong { display: block; font-size: 11px; margin-top: 5px; color: var(--text); }
-    .suspect-card span { display: block; font-size: 9px; color: var(--muted); }
-    .tag-status {
-      display: inline-block;
-      margin-top: 3px;
-      font-size: 9px;
-      font-weight: 700;
-      padding: 1px 5px;
-      border-radius: 4px;
-      color: var(--gold);
-      background: rgba(212, 175, 55, 0.14);
-    }
-    .tag-status.cleared { color: #8ee5c2; background: rgba(46, 139, 106, 0.22); }
-    .tag-status.broken { color: #ff9c9c; background: rgba(184, 50, 50, 0.28); }
-
-    .narration-dock {
-      margin: 0 10px 14px;
-      padding: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-    }
-    .det-avatar {
-      width: 54px;
-      height: 68px;
-      border-radius: 6px;
-      object-fit: cover;
-      object-position: top;
-      border: 1px solid var(--gold-dim);
-      flex-shrink: 0;
-      background: #0a0c10;
-    }
-    .narration-text { min-width: 0; flex: 1; }
-    .narration-label { font-size: 10px; font-weight: 700; color: var(--gold); letter-spacing: 0.6px; margin-bottom: 3px; }
-    .narration-body { font-size: 12px; line-height: 1.4; color: var(--text); white-space: normal; word-wrap: break-word; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 8, 12, 0.86);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      z-index: 60;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 440px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--panel);
-      border: 1px solid var(--gold);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      padding-bottom: 8px;
-    }
-    .modal-head h3 { margin: 0; font-size: 15px; color: var(--gold); }
-    .evidence-card {
-      background: var(--panel-2);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-    .evidence-card.red-herring { border-color: rgba(157, 163, 176, 0.25); }
-    .ev-title { font-size: 13px; font-weight: 700; color: var(--gold); }
-    .ev-desc { font-size: 12px; color: var(--text); margin: 5px 0; line-height: 1.4; }
-    .ev-flip-box {
-      margin-top: 6px;
-      padding: 7px;
-      border-radius: 6px;
-      background: #0d1118;
-      border-left: 3px solid var(--gold);
-      font-size: 11px;
-      color: #f3dfb0;
-    }
-    .choice-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
-    .choice-btn {
-      width: 100%;
-      text-align: left;
-      padding: 9px 10px;
-      border-radius: 7px;
-      background: var(--panel-2);
-      border: 1px solid rgba(255,255,255,0.14);
-      color: var(--text);
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .choice-btn:active { border-color: var(--gold); }
-    .portrait-lg {
-      width: 100%;
-      max-height: 210px;
-      object-fit: cover;
-      object-position: top;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      margin-bottom: 8px;
-    }
-    .journal-entry {
-      font-size: 11.5px;
-      padding: 7px 9px;
-      border-left: 2px solid var(--gold-dim);
-      background: #10141c;
-      margin-bottom: 6px;
-      border-radius: 4px;
-    }
-    .shields { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--gold); margin-bottom: 8px; }
+    :root { --bg:#0c0e13; --panel:#141821; --panel-2:#1b212d; --gold:#d4af37; --gold-dim:#8c7224; --crimson:#b83232; --emerald:#2e8b6a; --text:#ece6d9; --muted:#9da3b0; --border:rgba(212,175,55,0.28); }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden; }
+    .flash-overlay { position:fixed; inset:0; background:rgba(184,32,32,0.42); pointer-events:none; opacity:0; z-index:99; transition:opacity 0.28s ease; }
+    .flash-overlay.active { opacity:1; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 10px; background:#0a0c10; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:30; }
+    .brand { min-width:0; flex:1; }
+    .brand h1 { margin:0; font-size:12px; letter-spacing:0.4px; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .brand span { display:block; font-size:9.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .nav-btns { display:flex; gap:4px; flex-shrink:0; }
+    .btn { background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 7px; font-size:10.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .btn:active { transform:scale(0.96); }
+    .btn-gold { background:rgba(212,175,55,0.16); border-color:var(--gold); color:var(--gold); }
+    .btn-red { background:rgba(184,50,50,0.25); border-color:#d94a4a; color:#ffcccc; }
+    .status-wrap { padding:8px 10px; background:var(--panel); border-bottom:1px solid rgba(255,255,255,0.06); }
+    .progress-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:11px; }
+    .bar-bg { flex:1; height:7px; background:#0a0c10; border-radius:99px; overflow:hidden; border:1px solid rgba(255,255,255,0.08); }
+    .bar-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--gold-dim),var(--gold)); transition:width 0.35s ease; }
+    .milestones { display:flex; gap:6px; overflow-x:auto; padding:0 14px 2px 0; scrollbar-width:none; }
+    .milestones::-webkit-scrollbar { display:none; }
+    .pill { flex-shrink:0; font-size:10px; padding:4px 8px; border-radius:5px; background:#0e121a; border:1px solid rgba(255,255,255,0.1); color:var(--muted); }
+    .pill.done { border-color:var(--emerald); color:#8ee5c2; background:rgba(46,139,106,0.14); }
+    .rooms { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:8px 10px; background:#10131a; }
+    .room-btn { min-width:0; padding:7px 4px; border-radius:7px; background:var(--panel); border:1px solid rgba(255,255,255,0.1); color:var(--muted); text-align:center; cursor:pointer; }
+    .room-btn strong { display:block; font-size:10.5px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .room-btn span { display:block; font-size:9px; margin-top:1px; }
+    .room-btn.active { border-color:var(--gold); background:rgba(212,175,55,0.12); }
+    .room-btn.hall { border-color:rgba(184,50,50,0.6); background:rgba(184,50,50,0.12); }
+    .stage-header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px 4px; }
+    .stage-header h2 { margin:0; font-size:14px; color:var(--gold); letter-spacing:0.5px; }
+    .mood-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:99px; border:1px solid var(--gold-dim); color:var(--gold); background:rgba(212,175,55,0.1); white-space:nowrap; text-transform:uppercase; }
+    .mood-badge.tense { border-color:#d96b27; color:#ffb380; background:rgba(217,107,39,0.18); }
+    .mood-badge.critical { border-color:#d94a4a; color:#ff9c9c; background:rgba(184,50,50,0.25); }
+    .scene-sub { padding:0 10px 6px; font-size:11px; color:var(--muted); }
+    .scene-box { position:relative; width:100%; aspect-ratio:16/9; background:#080a0e; overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+    .scene-box img { width:100%; height:100%; object-fit:cover; display:block; transition:filter 0.4s ease; }
+    .scene-box.tense img { filter:contrast(1.08) saturate(0.95) brightness(0.92); }
+    .scene-box.critical img { filter:contrast(1.16) saturate(0.85) brightness(0.82); }
+    .hotspot { position:absolute; background:transparent; border:none; cursor:pointer; padding:0; border-radius:8px; }
+    .hotspot:focus-visible { outline:1px dashed var(--gold); }
+    .hotspot.collected { background:transparent; border:none; }
+    .hotspot.hint-pulse { animation:hintGlow 1.1s ease-in-out 3; box-shadow:0 0 0 2px var(--gold),0 0 18px rgba(212,175,55,0.8); }
+    @keyframes hintGlow { 0%,100%{box-shadow:0 0 0 1px rgba(212,175,55,0.3);} 50%{box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(212,175,55,0.95);} }
+    @keyframes shake { 0%,100%{transform:translateX(0);} 15%{transform:translateX(-7px) rotate(-0.6deg);} 30%{transform:translateX(7px) rotate(0.6deg);} 45%{transform:translateX(-5px);} 60%{transform:translateX(5px);} 75%{transform:translateX(-2px);} }
+    .shake { animation:shake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
+    .suspects-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px; }
+    .suspect-card { background:var(--panel); border:1px solid rgba(255,255,255,0.1); border-radius:8px; overflow:hidden; cursor:pointer; text-align:center; padding-bottom:6px; }
+    .suspect-card img { width:100%; aspect-ratio:3/4; object-fit:cover; object-position:top; display:block; background:#0a0c10; }
+    .suspect-card strong { display:block; font-size:11px; margin-top:5px; color:var(--text); }
+    .suspect-card span { display:block; font-size:9px; color:var(--muted); }
+    .tag-status { display:inline-block; margin-top:3px; font-size:9px; font-weight:700; padding:1px 5px; border-radius:4px; color:var(--gold); background:rgba(212,175,55,0.14); }
+    .tag-status.cleared { color:#8ee5c2; background:rgba(46,139,106,0.22); }
+    .tag-status.broken { color:#ff9c9c; background:rgba(184,50,50,0.28); }
+    .narration-dock { margin:0 10px 14px; padding:10px; background:var(--panel); border:1px solid var(--border); border-radius:10px; display:flex; gap:10px; align-items:flex-start; }
+    .det-avatar { width:54px; height:68px; border-radius:6px; object-fit:cover; object-position:top; border:1px solid var(--gold-dim); flex-shrink:0; background:#0a0c10; }
+    .narration-text { min-width:0; flex:1; }
+    .narration-label { font-size:10px; font-weight:700; color:var(--gold); letter-spacing:0.6px; margin-bottom:3px; }
+    .narration-body { font-size:12px; line-height:1.4; color:var(--text); white-space:normal; word-wrap:break-word; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(6,8,12,0.86); display:none; align-items:center; justify-content:center; padding:12px; z-index:60; }
+    .modal-backdrop.open { display:flex; }
+    .modal { width:100%; max-width:440px; max-height:90vh; overflow-y:auto; background:var(--panel); border:1px solid var(--gold); border-radius:12px; padding:14px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px; }
+    .modal-head h3 { margin:0; font-size:15px; color:var(--gold); }
+    .ev-stage { perspective:900px; margin-bottom:10px; }
+    .ev-flip-card { position:relative; width:100%; aspect-ratio:16/10; transform-style:preserve-3d; transition:transform 0.55s cubic-bezier(0.22,1,0.36,1); border-radius:8px; border:1px solid var(--border); background:#090b10; }
+    .ev-flip-card.flipped { transform:rotateY(180deg); }
+    .ev-face { position:absolute; inset:0; backface-visibility:hidden; overflow:hidden; border-radius:8px; }
+    .ev-face img { width:100%; height:100%; object-fit:cover; display:block; }
+    .ev-back { transform:rotateY(180deg); display:flex; align-items:center; padding:12px; background:#0e131c; color:#f3dfb0; font-size:12px; line-height:1.45; }
+    .ev-thumb { width:100%; max-height:130px; object-fit:cover; border-radius:6px; border:1px solid rgba(255,255,255,0.1); margin-bottom:6px; display:block; }
+    .evidence-card { background:var(--panel-2); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; margin-bottom:8px; }
+    .evidence-card.red-herring { border-color:rgba(157,163,176,0.25); }
+    .ev-title { font-size:13px; font-weight:700; color:var(--gold); }
+    .ev-desc { font-size:12px; color:var(--text); margin:5px 0; line-height:1.4; }
+    .ev-flip-box { margin-top:6px; padding:7px; border-radius:6px; background:#0d1118; border-left:3px solid var(--gold); font-size:11px; color:#f3dfb0; }
+    .choice-list { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
+    .choice-btn { width:100%; text-align:left; padding:9px 10px; border-radius:7px; background:var(--panel-2); border:1px solid rgba(255,255,255,0.14); color:var(--text); font-size:12px; cursor:pointer; }
+    .choice-btn:active { border-color:var(--gold); }
+    .portrait-lg { width:100%; max-height:240px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid var(--border); margin-bottom:8px; }
+    .journal-entry { font-size:11.5px; padding:7px 9px; border-left:2px solid var(--gold-dim); background:#10141c; margin-bottom:6px; border-radius:4px; }
+    .shields { display:flex; gap:6px; align-items:center; font-size:12px; color:var(--gold); margin-bottom:8px; }
+    @media (max-width:420px) { .brand h1 { font-size:11px; } .btn { padding:5px 6px; font-size:10px; } }
   </style>
 </head>
 <body>
-
+  <div class="flash-overlay" id="flashOverlay"></div>
   <header class="topbar">
-    <div class="brand">
-      <h1>THE FINAL DEDUCTION</h1>
-      <span>Case 001: The Midnight Study</span>
-    </div>
+    <div class="brand"><h1>FINAL DEDUCTION</h1><span>Case 001: The Midnight Study</span></div>
     <div class="nav-btns">
       <button class="btn" id="btnNotebook">Log <span id="journalCount">1</span></button>
       <button class="btn btn-gold" id="btnEvidence">Locker <span id="evCount">0</span></button>
@@ -348,14 +102,8 @@
       <button class="btn" id="btnFullscreen" title="Toggle Fullscreen">⛶</button>
     </div>
   </header>
-
   <section class="status-wrap">
-    <div class="progress-row">
-      <div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div>
-      <strong id="progressPct">0%</strong>
-      <span style="color:var(--muted)">|</span>
-      <span id="truthLabel">Truth 0%</span>
-    </div>
+    <div class="progress-row"><div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div><strong id="progressPct">0%</strong><span style="color:var(--muted)">|</span><span id="truthLabel">Truth 0%</span></div>
     <div class="milestones" id="milestoneStrip">
       <div class="pill done">✓ Crime Scene</div>
       <div class="pill" id="mClues">Key Clues: 0/6</div>
@@ -365,112 +113,104 @@
       <div class="pill" id="mCulprit">Culprit: ?</div>
     </div>
   </section>
-
   <nav class="rooms">
     <button class="room-btn active" data-room="study"><strong>Study</strong><span>Crime Scene</span></button>
     <button class="room-btn" data-room="conservatory"><strong>Greenhouse</strong><span>Glasshouse</span></button>
     <button class="room-btn" data-room="hallway"><strong>Hallway</strong><span>West Wing</span></button>
     <button class="room-btn hall" id="btnHall"><strong>Grand Hall</strong><span>Accuse Now</span></button>
   </nav>
-
-  <div class="stage-header">
-    <h2 id="roomTitle">THE STUDY</h2>
-    <div class="mood-badge" id="moodBadge">STIFLING SILENCE</div>
-  </div>
+  <div class="stage-header"><h2 id="roomTitle">THE STUDY</h2><div class="mood-badge" id="moodBadge">STIFLING SILENCE</div></div>
   <div class="scene-sub" id="roomSub">Tap objects directly inside the scene to investigate. Zero markers.</div>
-
-  <main class="scene-box" id="sceneBox">
-    <img id="sceneImg" src="" alt="Crime Scene" />
-    <div id="hotspotsLayer"></div>
-  </main>
-
+  <main class="scene-box" id="sceneBox"><img id="sceneImg" src="" alt="Crime Scene" /><div id="hotspotsLayer"></div></main>
   <section class="suspects-grid" id="suspectsGrid"></section>
-
   <footer class="narration-dock">
     <img class="det-avatar" id="detAvatar" src="" alt="Detective" />
-    <div class="narration-text">
-      <div class="narration-label" id="narrationLabel">DETECTIVE — COLD OPEN</div>
-      <div class="narration-body" id="narrationBody">
-        Lord Arthur Vance was found dead inside his locked study at 10:04 PM. Tap objects inside each room to gather evidence, flip items 180° in your Locker, and question all three suspects before calling the Grand Hall.
-      </div>
-    </div>
+    <div class="narration-text"><div class="narration-label" id="narrationLabel">DETECTIVE — COLD OPEN</div><div class="narration-body" id="narrationBody">Lord Arthur Vance was found dead inside his locked study at 10:04 PM. Tap objects inside each room to gather evidence, flip items 180° in your Locker, and question all three suspects before calling the Grand Hall.</div></div>
   </footer>
-
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="modalTitle">Modal</h3>
-        <button class="btn" id="btnCloseModal">Close</button>
-      </div>
-      <div id="modalContent"></div>
-    </div>
-  </div>
+  <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h3 id="modalTitle">Modal</h3><button class="btn" id="btnCloseModal">Close</button></div><div id="modalContent"></div></div></div>
 
   <script>
     const ASSET_URLS = {
-      study: "./assets/study.jpg",
-      conservatory: "./assets/conservatory.jpg",
-      hallway: "./assets/hallway.jpg",
-      detective: "./assets/detective.jpg",
-      elena: "./assets/elena.jpg",
-      marcus: "./assets/marcus.jpg",
-      clara: "./assets/clara.jpg"
+      study: "./assets/study.jpg", conservatory: "./assets/conservatory.jpg", hallway: "./assets/hallway.jpg",
+      detective: "./assets/detective.jpg", elena: "./assets/elena.jpg", marcus: "./assets/marcus.jpg", clara: "./assets/clara.jpg",
+      elena_shaken: "./assets/elena_shaken.jpg", clara_relieved: "./assets/clara_relieved.jpg",
+      marcus_cornered: "./assets/marcus_cornered.jpg", marcus_smug: "./assets/marcus_smug.jpg",
+      watch: "./assets/watch.jpg", ledger: "./assets/ledger.jpg", shears: "./assets/shears.jpg",
+      receipt: "./assets/receipt.jpg", register: "./assets/register.jpg", key: "./assets/key.jpg"
     };
 
-    let audioCtx = null, muted = false, ambience = null;
+    let audioCtx = null, muted = false, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0;
+    const NOIR_SCALES = {
+      study:        [146.83, 174.61, 220.00, 261.63, 220.00, 196.00],
+      conservatory: [164.81, 196.00, 246.94, 293.66, 246.94, 220.00],
+      hallway:      [130.81, 146.83, 196.00, 220.00, 174.61, 146.83],
+      tense:        [146.83, 155.56, 207.65, 220.00, 185.00, 155.56],
+      critical:     [110.00, 116.54, 155.56, 164.81, 146.83, 110.00]
+    };
+
+    function playNoirNote(freq, isPulse = false) {
+      if (muted || !audioCtx || !ambience) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), sub = audioCtx.createOscillator(), filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
+      osc.type = isPulse ? "sine" : "triangle"; sub.type = "sine";
+      osc.frequency.setValueAtTime(freq, now); sub.frequency.setValueAtTime(isPulse ? freq : freq * 0.5, now);
+      filter.type = "lowpass"; filter.frequency.setValueAtTime(isPulse ? 140 : 680, now);
+      const peak = isPulse ? 0.052 : 0.028, dur = isPulse ? 0.45 : 1.55;
+      gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(peak, now + 0.04); gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(filter); sub.connect(filter); filter.connect(gain); gain.connect(ambience.master);
+      osc.start(now); sub.start(now); osc.stop(now + dur + 0.05); sub.stop(now + dur + 0.05);
+    }
+
+    function startNoirScore() {
+      if (scoreTimer) return;
+      scoreTimer = setInterval(() => {
+        if (muted || !audioCtx || audioCtx.state !== "running") return;
+        const notes = NOIR_SCALES[currentScoreMood] || NOIR_SCALES.study;
+        if (stepIndex % 2 === 0 || currentScoreMood === "critical") playNoirNote(notes[stepIndex % notes.length], false);
+        if ((currentScoreMood === "tense" || currentScoreMood === "critical") && stepIndex % 3 === 0) playNoirNote(55.0, true);
+        stepIndex++;
+      }, 950);
+    }
 
     function ensureAmbience() {
       if (muted) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
-        if (ambience) return;
-
-        const master = audioCtx.createGain();
-        master.gain.value = 0.85;
-        master.connect(audioCtx.destination);
-
+        if (ambience) { startNoirScore(); return; }
+        const master = audioCtx.createGain(); master.gain.value = 0.85; master.connect(audioCtx.destination);
         const drone = audioCtx.createOscillator(), droneFilter = audioCtx.createBiquadFilter(), droneGain = audioCtx.createGain();
-        drone.type = "triangle"; drone.frequency.value = 73.42;
-        droneFilter.type = "lowpass"; droneFilter.frequency.value = 180;
-        droneGain.gain.value = 0.032;
+        drone.type = "triangle"; drone.frequency.value = 73.42; droneFilter.type = "lowpass"; droneFilter.frequency.value = 180; droneGain.gain.value = 0.032;
         drone.connect(droneFilter); droneFilter.connect(droneGain); droneGain.connect(master); drone.start();
-
         const pad = audioCtx.createOscillator(), padFilter = audioCtx.createBiquadFilter(), padGain = audioCtx.createGain();
-        pad.type = "sine"; pad.frequency.value = 110.0;
-        padFilter.type = "lowpass"; padFilter.frequency.value = 320;
-        padGain.gain.value = 0.014;
+        pad.type = "sine"; pad.frequency.value = 110.0; padFilter.type = "lowpass"; padFilter.frequency.value = 320; padGain.gain.value = 0.014;
         pad.connect(padFilter); padFilter.connect(padGain); padGain.connect(master); pad.start();
-
-        const len = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const ch = buf.getChannelData(0);
+        const len = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate), ch = buf.getChannelData(0);
         for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
         const noise = audioCtx.createBufferSource(); noise.buffer = buf; noise.loop = true;
         const noiseFilter = audioCtx.createBiquadFilter(); noiseFilter.type = "bandpass"; noiseFilter.frequency.value = 1050; noiseFilter.Q.value = 0.65;
         const noiseGain = audioCtx.createGain(); noiseGain.gain.value = 0.022;
         noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(master); noise.start();
-
         ambience = { master, drone, droneFilter, droneGain, pad, padGain, noiseFilter, noiseGain };
+        startNoirScore();
       } catch (e) {}
     }
 
     function applyAmbienceMood(moodKey) {
+      currentScoreMood = moodKey;
       if (!ambience || !audioCtx || muted) return;
       const t = audioCtx.currentTime;
       const presets = {
-        study:        { drone: 73.42, pad: 110.0, padG: 0.014, nFreq: 950,  nQ: 0.7,  nG: 0.024 },
-        conservatory: { drone: 82.41, pad: 164.8, padG: 0.022, nFreq: 1650, nQ: 1.1,  nG: 0.032 },
-        hallway:      { drone: 65.41, pad: 98.0,  padG: 0.012, nFreq: 520,  nQ: 1.5,  nG: 0.020 },
-        tense:        { drone: 73.42, pad: 103.8, padG: 0.024, nFreq: 1250, nQ: 0.85, nG: 0.028 },
-        critical:     { drone: 55.0,  pad: 77.8,  padG: 0.032, nFreq: 1500, nQ: 0.55, nG: 0.035 }
+        study:        { drone:73.42, pad:110.0, padG:0.014, nFreq:950,  nQ:0.7,  nG:0.024 },
+        conservatory: { drone:82.41, pad:164.8, padG:0.022, nFreq:1650, nQ:1.1,  nG:0.032 },
+        hallway:      { drone:65.41, pad:98.0,  padG:0.012, nFreq:520,  nQ:1.5,  nG:0.020 },
+        tense:        { drone:73.42, pad:103.8, padG:0.024, nFreq:1250, nQ:0.85, nG:0.028 },
+        critical:     { drone:55.0,  pad:77.8,  padG:0.032, nFreq:1500, nQ:0.55, nG:0.035 }
       };
       const p = presets[moodKey] || presets.study;
-      ambience.drone.frequency.setTargetAtTime(p.drone, t, 0.35);
-      ambience.pad.frequency.setTargetAtTime(p.pad, t, 0.45);
-      ambience.padGain.gain.setTargetAtTime(p.padG, t, 0.4);
-      ambience.noiseFilter.frequency.setTargetAtTime(p.nFreq, t, 0.4);
-      ambience.noiseFilter.Q.setTargetAtTime(p.nQ, t, 0.4);
-      ambience.noiseGain.gain.setTargetAtTime(p.nG, t, 0.4);
+      ambience.drone.frequency.setTargetAtTime(p.drone, t, 0.35); ambience.pad.frequency.setTargetAtTime(p.pad, t, 0.45);
+      ambience.padGain.gain.setTargetAtTime(p.padG, t, 0.4); ambience.noiseFilter.frequency.setTargetAtTime(p.nFreq, t, 0.4);
+      ambience.noiseFilter.Q.setTargetAtTime(p.nQ, t, 0.4); ambience.noiseGain.gain.setTargetAtTime(p.nG, t, 0.4);
     }
 
     function sfx(type) {
@@ -480,171 +220,106 @@
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.connect(gain); gain.connect(audioCtx.destination);
         const now = audioCtx.currentTime;
-        if (type === "tap") {
-          osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.08);
-          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          osc.start(now); osc.stop(now + 0.09);
-        } else if (type === "flip") {
-          osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(760, now + 0.12);
-          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-          osc.start(now); osc.stop(now + 0.13);
-        } else if (type === "sting") {
-          osc.type = "sawtooth"; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.35);
-          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-          osc.start(now); osc.stop(now + 0.38);
-        }
+        if (type === "tap") { osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.08); gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09); osc.start(now); osc.stop(now + 0.09); }
+        else if (type === "flip") { osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(760, now + 0.12); gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13); osc.start(now); osc.stop(now + 0.13); }
+        else if (type === "sting") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.35); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38); osc.start(now); osc.stop(now + 0.38); }
       } catch (e) {}
     }
 
+    function triggerDrama(redFlash = true) {
+      if (redFlash) { const f = document.getElementById("flashOverlay"); f.classList.add("active"); setTimeout(() => f.classList.remove("active"), 180); }
+      const p = document.querySelector(".portrait-lg");
+      if (p) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); }
+    }
+
     const ROOMS = {
-      study: {
-        title: "THE STUDY", mood: "STIFLING SILENCE", moodKey: "study", img: ASSET_URLS.study,
-        items: [
-          { id: "watch", name: "Stopped Pocket Watch", real: true, x: 61, y: 70, w: 12, h: 16,
-            front: "Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.",
-            back: "Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge. Locks Time of Death at 10:04 PM." },
-          { id: "ledger", name: "Torn Study Ledger", real: true, x: 6, y: 76, w: 15, h: 18,
-            front: "Charred accounting sheets pulled from the edge of the fireplace hearth.",
-            back: "Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'. Proves Marcus's embezzlement motive." },
-          { id: "lamp", name: "Green Banker Lamp", real: false, x: 73, y: 49, w: 14, h: 25,
-            front: "Still warm to the touch. Whoever was here didn't bother extinguishing it.",
-            back: "Nothing unusual underneath—just dust and a frayed brass cord." },
-          { id: "chair", name: "Velvet Armchair", real: false, x: 15, y: 47, w: 16, h: 29,
-            front: "A deep crimson armchair beside the window. Slightly angled toward the fireplace.",
-            back: "A loose brass button rests between the cushions. Old, tarnished—unrelated to tonight." }
-        ]
-      },
-      conservatory: {
-        title: "THE CONSERVATORY", mood: "HUMID & STILL", moodKey: "conservatory", img: ASSET_URLS.conservatory,
-        items: [
-          { id: "shears", name: "Iron Pruning Shears", real: true, x: 63, y: 70, w: 15, h: 22,
-            front: "Heavy iron shears resting in damp soil below the potting bench. Dark smudge near the pivot.",
-            back: "Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust—the murder weapon." },
-          { id: "receipt", name: "Greenhouse Receipt", real: true, x: 48, y: 80, w: 12, h: 15,
-            front: "A damp, crumpled supply slip tucked beside the wooden orchid crate.",
-            back: "Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'. Places Elena inside the Conservatory." },
-          { id: "orchids", name: "Rare Orchid Shelf", real: false, x: 12, y: 31, w: 18, h: 36,
-            front: "Prize orchids lining the cedar rack. Several blooms were freshly trimmed tonight.",
-            back: "Just nursery price tags. Someone has been selling cuttings quietly." },
-          { id: "can", name: "Tin Watering Can", real: false, x: 70, y: 62, w: 12, h: 18,
-            front: "Half-full of rainwater. Cool to the touch.", back: "Clear spout, no marks or residue." }
-        ]
-      },
-      hallway: {
-        title: "THE HALLWAY", mood: "ECHOING & DRAFTY", moodKey: "hallway", img: ASSET_URLS.hallway,
-        items: [
-          { id: "register", name: "Hallway Guest Register", real: true, x: 13, y: 47, w: 16, h: 18,
-            front: "Open leather-bound arrival book on the side console. Hurried cursive fills tonight's page.",
-            back: "Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
-          { id: "key", name: "Brass Study Key", real: true, x: 29, y: 82, w: 11, h: 13,
-            front: "A tarnished brass skeleton key dropped beside the edge of the crimson runner rug.",
-            back: "Frayed tag reads: 'Spare — North Latch'. Zero fresh oil residue on the teeth—unused tonight." },
-          { id: "clock", name: "Grandfather Clock", real: false, x: 45, y: 31, w: 7, h: 27,
-            front: "Steady pendulum swing. Shows the exact current time.", back: "Door latch is locked from dust buildup." },
-          { id: "portraits", name: "Ancestral Portraits", real: false, x: 11, y: 12, w: 13, h: 28,
-            front: "Old oil paintings of the Vance family staring down the corridor.", back: "Nothing hidden behind the gilt frame." }
-        ]
-      }
+      study: { title:"THE STUDY", mood:"STIFLING SILENCE", moodKey:"study", img:ASSET_URLS.study, items:[
+        { id:"watch", name:"Stopped Pocket Watch", real:true, x:61, y:70, w:12, h:16, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge. Locks Time of Death at 10:04 PM." },
+        { id:"ledger", name:"Torn Study Ledger", real:true, x:6, y:76, w:15, h:18, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'. Proves Marcus's embezzlement motive." },
+        { id:"lamp", name:"Green Banker Lamp", real:false, x:73, y:49, w:14, h:25, front:"Still warm to the touch. Whoever was here didn't bother extinguishing it.", back:"Nothing unusual underneath—just dust and a frayed brass cord." },
+        { id:"chair", name:"Velvet Armchair", real:false, x:15, y:47, w:16, h:29, front:"A deep crimson armchair beside the window. Slightly angled toward the fireplace.", back:"A loose brass button rests between the cushions. Old, tarnished—unrelated to tonight." }
+      ]},
+      conservatory: { title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory", img:ASSET_URLS.conservatory, items:[
+        { id:"shears", name:"Iron Pruning Shears", real:true, x:63, y:70, w:15, h:22, front:"Heavy iron shears resting in damp soil below the potting bench. Dark smudge near the pivot.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust—the murder weapon." },
+        { id:"receipt", name:"Greenhouse Receipt", real:true, x:48, y:80, w:12, h:15, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'. Places Elena inside the Conservatory." },
+        { id:"orchids", name:"Rare Orchid Shelf", real:false, x:12, y:31, w:18, h:36, front:"Prize orchids lining the cedar rack. Several blooms were freshly trimmed tonight.", back:"Just nursery price tags. Someone has been selling cuttings quietly." },
+        { id:"can", name:"Tin Watering Can", real:false, x:70, y:62, w:12, h:18, front:"Half-full of rainwater. Cool to the touch.", back:"Clear spout, no marks or residue." }
+      ]},
+      hallway: { title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway", img:ASSET_URLS.hallway, items:[
+        { id:"register", name:"Hallway Guest Register", real:true, x:13, y:47, w:16, h:18, front:"Open leather-bound arrival book on the side console. Hurried cursive fills tonight's page.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
+        { id:"key", name:"Brass Study Key", real:true, x:29, y:82, w:11, h:13, front:"A tarnished brass skeleton key dropped beside the edge of the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Zero fresh oil residue on the teeth—unused tonight." },
+        { id:"clock", name:"Grandfather Clock", real:false, x:45, y:31, w:7, h:27, front:"Steady pendulum swing. Shows the exact current time.", back:"Door latch is locked from dust buildup." },
+        { id:"portraits", name:"Ancestral Portraits", real:false, x:11, y:12, w:13, h:28, front:"Old oil paintings of the Vance family staring down the corridor.", back:"Nothing hidden behind the gilt frame." }
+      ]}
     };
 
     const SUSPECTS = {
-      elena: {
-        name: "Elena Vance", role: "The Niece", img: ASSET_URLS.elena,
-        alibi: "I was in the Conservatory from 9:45 PM to 10:30 PM tending the orchids.",
-        pressReply: "Fine! I wasn't just watering—I was packing orchid cuttings for a private buyer to clear my debts. I swear I never touched the Study!",
-        topics: [
-          { q: "Where were you at 10:00 PM?", a: "In the Conservatory the entire time. Nobody came in." },
-          { q: "Were the iron shears on the bench?", a: "I left them by the potting bench at 9:30. Later they were down in the dirt." },
-          { q: "How were things with Lord Arthur?", a: "Strained. He watched every penny in the estate." }
-        ],
-        presentReactions: {
-          receipt: { msg: "You checked the back? That 22:12 timestamp is mine—I was locked inside the Conservatory!", flag: "elenaCleared" },
-          shears: { msg: "I didn't leave them on the floor! Someone moved them after 9:30!" }
-        }
+      elena: { name:"Elena Vance", role:"The Niece", img:ASSET_URLS.elena,
+        expr:{ neutral:ASSET_URLS.elena, pressed:ASSET_URLS.elena_shaken, cornered:ASSET_URLS.elena_shaken, smug:ASSET_URLS.elena },
+        alibi:"I was in the Conservatory from 9:45 PM to 10:30 PM tending the orchids.",
+        pressReply:"Fine! I wasn't just watering—I was packing orchid cuttings for a private buyer to clear my debts. I swear I never touched the Study!",
+        topics:[ {q:"Where were you at 10:00 PM?", a:"In the Conservatory the entire time. Nobody came in."}, {q:"Were the iron shears on the bench?", a:"I left them by the potting bench at 9:30. Later they were down in the dirt."}, {q:"How were things with Lord Arthur?", a:"Strained. He watched every penny in the estate."} ],
+        presentReactions:{ receipt:{msg:"You checked the back? That 22:12 timestamp is mine—I was locked inside the Conservatory!", flag:"elenaCleared"}, shears:{msg:"I didn't leave them on the floor! Someone moved them after 9:30!"} }
       },
-      clara: {
-        name: "Clara Higgins", role: "The Maid", img: ASSET_URLS.clara,
-        alibi: "I stayed in the East Pantry polishing silver until 10:15 PM.",
-        pressReply: "All right! I stepped into the Service Wing at 10:01 to fetch a cloth—I was terrified you'd blame me for losing the master keyring last week!",
-        topics: [
-          { q: "Where were you at 10:00 PM?", a: "In the East Pantry polishing silver." },
-          { q: "Did you hear anyone in the West Wing?", a: "Heavy footsteps passed the Conservatory door right before ten." },
-          { q: "Have you seen the spare Study key?", a: "N-no! I wouldn't know anything about a spare key." }
-        ],
-        presentReactions: {
-          register: { msg: "Thank heaven—the C.H. 22:01 line proves I was only in the Service Wing!", flag: "claraCleared" },
-          key: { msg: "I dropped it out of panic! The tag says zero oil residue—I never unlocked the Study!" }
-        }
+      clara: { name:"Clara Higgins", role:"The Maid", img:ASSET_URLS.clara,
+        expr:{ neutral:ASSET_URLS.clara, pressed:ASSET_URLS.clara, cleared:ASSET_URLS.clara_relieved, cornered:ASSET_URLS.clara_relieved, smug:ASSET_URLS.clara },
+        alibi:"I stayed in the East Pantry polishing silver until 10:15 PM.",
+        pressReply:"All right! I stepped into the Service Wing at 10:01 to fetch a cloth—I was terrified you'd blame me for losing the master keyring last week!",
+        topics:[ {q:"Where were you at 10:00 PM?", a:"In the East Pantry polishing silver."}, {q:"Did you hear anyone in the West Wing?", a:"Heavy footsteps passed the Conservatory door right before ten."}, {q:"Have you seen the spare Study key?", a:"N-no! I wouldn't know anything about a spare key."} ],
+        presentReactions:{ register:{msg:"Thank heaven—the C.H. 22:01 line proves I was only in the Service Wing!", flag:"claraCleared"}, key:{msg:"I dropped it out of panic! The tag says zero oil residue—I never unlocked the Study!"} }
       },
-      marcus: {
-        name: "Marcus Sterling", role: "Business Partner", img: ASSET_URLS.marcus,
-        alibi: "I left the Study at 9:00 PM sharp and never returned to the West Wing.",
-        pressReply: "Look, detective, I signed out downstairs and stayed in the smoking lounge. Nobody saw me anywhere near the West Corridor.",
-        topics: [
-          { q: "When did you last see Arthur?", a: "Nine o'clock. Not a minute later." },
-          { q: "What did you argue about?", a: "Routine quarterly figures. Nothing worth losing sleep over." },
-          { q: "Did you go near the Conservatory?", a: "Why on earth would I step into a damp greenhouse?" }
-        ],
-        presentReactions: {
-          register: { msg: "A clerical mistake! Someone forged 'M.S. 21:58' on that blotter!", flag: "marcusAlibiBroken" },
-          ledger: { msg: "You pulled that from the hearth? That wire transfer was—Arthur misunderstood!", flag: "marcusMotiveExposed" },
-          watch: { msg: "That watch could have stopped hours earlier. Means nothing." }
-        }
+      marcus: { name:"Marcus Sterling", role:"Business Partner", img:ASSET_URLS.marcus,
+        expr:{ neutral:ASSET_URLS.marcus, pressed:ASSET_URLS.marcus_smug, cornered:ASSET_URLS.marcus_cornered, smug:ASSET_URLS.marcus_smug },
+        alibi:"I left the Study at 9:00 PM sharp and never returned to the West Wing.",
+        pressReply:"Look, detective, I signed out downstairs and stayed in the smoking lounge. Nobody saw me anywhere near the West Corridor.",
+        topics:[ {q:"When did you last see Arthur?", a:"Nine o'clock. Not a minute later."}, {q:"What did you argue about?", a:"Routine quarterly figures. Nothing worth losing sleep over."}, {q:"Did you go near the Conservatory?", a:"Why on earth would I step into a damp greenhouse?"} ],
+        presentReactions:{ register:{msg:"A clerical mistake! Someone forged 'M.S. 21:58' on that blotter!", flag:"marcusAlibiBroken"}, ledger:{msg:"You pulled that from the hearth? That wire transfer was—Arthur misunderstood!", flag:"marcusMotiveExposed"}, watch:{msg:"That watch could have stopped hours earlier. Means nothing."} }
       }
     };
 
+    const getPortrait = (id, mood="neutral") => (SUSPECTS[id].expr && SUSPECTS[id].expr[mood]) || SUSPECTS[id].img;
+
     const state = {
-      room: "study", found: new Set(), flipped: new Set(), hints: 3, shields: 3,
-      elenaCleared: false, claraCleared: false, marcusAlibiBroken: false, marcusMotiveExposed: false, weaponProven: false,
-      journal: ["Cold Open: Lord Arthur Vance found dead in the locked Study at 10:04 PM."],
-      showdownDone: { alibi: false, motive: false, weapon: false }
+      room:"study", found:new Set(), flipped:new Set(), logged:new Set(), hints:3, shields:3,
+      elenaCleared:false, claraCleared:false, marcusAlibiBroken:false, marcusMotiveExposed:false, weaponProven:false,
+      journal:["Cold Open: Lord Arthur Vance found dead in the locked Study at 10:04 PM."],
+      showdownDone:{ alibi:false, motive:false, weapon:false }
     };
 
     const allItems = () => [...ROOMS.study.items, ...ROOMS.conservatory.items, ...ROOMS.hallway.items];
-    function addJournal(msg) {
+    function addJournal(msg, key=null) {
+      if (key && state.logged.has(key)) return;
       if (!state.journal.includes(msg)) state.journal.unshift(msg);
+      if (key) state.logged.add(key);
       document.getElementById("journalCount").textContent = state.journal.length;
     }
-    function setNarration(label, text) {
-      document.getElementById("narrationLabel").textContent = label;
-      document.getElementById("narrationBody").textContent = text;
-    }
+    function setNarration(label, text) { document.getElementById("narrationLabel").textContent = label; document.getElementById("narrationBody").textContent = text; }
+
     function updateStatus() {
       const realFound = allItems().filter(i => i.real && state.found.has(i.id)).length;
       const clearedCount = (state.elenaCleared ? 1 : 0) + (state.claraCleared ? 1 : 0);
       const alibiCount = state.marcusAlibiBroken ? 1 : 0;
       const weaponDone = state.flipped.has("shears") || state.weaponProven;
-      let pct = Math.min(100, Math.round((realFound * 10) + (clearedCount * 10) + (alibiCount * 10) + (weaponDone ? 10 : 0)));
-
-      document.getElementById("progressBar").style.width = pct + "%";
-      document.getElementById("progressPct").textContent = pct + "%";
-      document.getElementById("truthLabel").textContent = `Truth ${pct}%`;
-      document.getElementById("evCount").textContent = state.found.size;
-
+      const pct = Math.min(100, Math.round((realFound * 10) + (clearedCount * 10) + (alibiCount * 10) + (weaponDone ? 10 : 0)));
+      document.getElementById("progressBar").style.width = pct + "%"; document.getElementById("progressPct").textContent = pct + "%";
+      document.getElementById("truthLabel").textContent = `Truth ${pct}%`; document.getElementById("evCount").textContent = state.found.size;
       const setPill = (id, text, done) => { const el = document.getElementById(id); el.textContent = text; el.classList.toggle("done", done); };
-      setPill("mClues", `Key Clues: ${realFound}/6`, realFound === 6);
-      setPill("mWeapon", `Weapon: ${weaponDone ? "Shears ✓" : "?"}`, weaponDone);
-      setPill("mAlibi", `False Alibi: ${alibiCount}/1`, alibiCount === 1);
-      setPill("mCleared", `Cleared: ${clearedCount}/2`, clearedCount === 2);
+      setPill("mClues", `Key Clues: ${realFound}/6`, realFound === 6); setPill("mWeapon", `Weapon: ${weaponDone ? "Shears ✓" : "?"}`, weaponDone);
+      setPill("mAlibi", `False Alibi: ${alibiCount}/1`, alibiCount === 1); setPill("mCleared", `Cleared: ${clearedCount}/2`, clearedCount === 2);
       setPill("mCulprit", `Culprit: ${state.showdownDone.alibi && state.showdownDone.weapon ? "Marcus ✓" : "?"}`, state.showdownDone.alibi && state.showdownDone.weapon);
-
       const badge = document.getElementById("moodBadge"), box = document.getElementById("sceneBox");
-      box.classList.remove("tense", "critical"); badge.classList.remove("tense", "critical");
+      box.classList.remove("tense","critical"); badge.classList.remove("tense","critical");
       let activeMood = ROOMS[state.room].moodKey;
-      if (state.marcusAlibiBroken && state.marcusMotiveExposed) {
-        badge.textContent = "FRACTURED"; badge.classList.add("critical"); box.classList.add("critical"); activeMood = "critical";
-      } else if (state.marcusAlibiBroken || state.marcusMotiveExposed || state.flipped.has("shears")) {
-        badge.textContent = "CORNERED"; badge.classList.add("tense"); box.classList.add("tense"); activeMood = "tense";
-      } else { badge.textContent = ROOMS[state.room].mood; }
+      if (state.marcusAlibiBroken && state.marcusMotiveExposed) { badge.textContent="FRACTURED"; badge.classList.add("critical"); box.classList.add("critical"); activeMood="critical"; }
+      else if (state.marcusAlibiBroken || state.marcusMotiveExposed || state.flipped.has("shears")) { badge.textContent="CORNERED"; badge.classList.add("tense"); box.classList.add("tense"); activeMood="tense"; }
+      else badge.textContent = ROOMS[state.room].mood;
       applyAmbienceMood(activeMood);
     }
 
     function renderRoom(roomId) {
-      state.room = roomId;
-      const room = ROOMS[roomId];
+      state.room = roomId; const room = ROOMS[roomId];
       document.querySelectorAll(".room-btn[data-room]").forEach(b => b.classList.toggle("active", b.dataset.room === roomId));
-      document.getElementById("roomTitle").textContent = room.title;
-      document.getElementById("sceneImg").src = room.img;
+      document.getElementById("roomTitle").textContent = room.title; document.getElementById("sceneImg").src = room.img;
       const foundInRoom = room.items.filter(i => state.found.has(i.id)).length;
       document.getElementById("roomSub").textContent = `Objects inspected here: ${foundInRoom}/${room.items.length} — no markers, tap directly on the scene.`;
       const layer = document.getElementById("hotspotsLayer"); layer.innerHTML = "";
@@ -652,9 +327,7 @@
         const btn = document.createElement("button");
         btn.className = "hotspot" + (state.found.has(item.id) ? " collected" : "");
         btn.style.left = item.x + "%"; btn.style.top = item.y + "%"; btn.style.width = item.w + "%"; btn.style.height = item.h + "%";
-        btn.setAttribute("aria-label", item.name);
-        btn.onclick = () => inspectItem(item);
-        layer.appendChild(btn);
+        btn.setAttribute("aria-label", item.name); btn.onclick = () => inspectItem(item); layer.appendChild(btn);
       });
       updateStatus();
     }
@@ -662,147 +335,122 @@
     function renderSuspects() {
       const grid = document.getElementById("suspectsGrid"); grid.innerHTML = "";
       Object.entries(SUSPECTS).forEach(([id, s]) => {
-        let statusText = "UNVERIFIED", statusCls = "tag-status";
-        if (id === "elena" && state.elenaCleared) { statusText = "CLEARED"; statusCls += " cleared"; }
-        if (id === "clara" && state.claraCleared) { statusText = "CLEARED"; statusCls += " cleared"; }
-        if (id === "marcus" && (state.marcusAlibiBroken || state.marcusMotiveExposed)) {
+        let statusText="UNVERIFIED", statusCls="tag-status", src=s.img;
+        if (id==="elena" && state.elenaCleared) { statusText="CLEARED"; statusCls+=" cleared"; }
+        if (id==="clara" && state.claraCleared) { statusText="CLEARED"; statusCls+=" cleared"; src=getPortrait("clara","cleared"); }
+        if (id==="marcus" && (state.marcusAlibiBroken || state.marcusMotiveExposed)) {
           statusText = state.marcusAlibiBroken && state.marcusMotiveExposed ? "CORNERED" : "SHAKEN";
-          statusCls += " broken";
+          statusCls += " broken"; src = getPortrait("marcus","cornered");
         }
         const card = document.createElement("div"); card.className = "suspect-card";
-        card.innerHTML = `<img src="${s.img}" alt="${s.name}" /><strong>${s.name.split(" ")[0]}</strong><span>${s.role}</span><div class="${statusCls}">${statusText}</div>`;
-        card.onclick = () => openInterrogation(id);
-        grid.appendChild(card);
+        card.innerHTML = `<img src="${src}" onerror="this.src='${s.img}'" alt="${s.name}" /><strong>${s.name.split(" ")[0]}</strong><span>${s.role}</span><div class="${statusCls}">${statusText}</div>`;
+        card.onclick = () => openInterrogation(id); grid.appendChild(card);
       });
     }
 
-    function openModal(title, html) {
-      document.getElementById("modalTitle").textContent = title;
-      document.getElementById("modalContent").innerHTML = html;
-      document.getElementById("modalBackdrop").classList.add("open");
-    }
+    function openModal(title, html) { document.getElementById("modalTitle").textContent = title; document.getElementById("modalContent").innerHTML = html; document.getElementById("modalBackdrop").classList.add("open"); }
     const closeModal = () => document.getElementById("modalBackdrop").classList.remove("open");
 
     function inspectItem(item) {
       sfx("tap");
-      if (!state.found.has(item.id)) {
-        state.found.add(item.id);
-        addJournal(`${item.real ? "CLUE" : "NOTE"}: Examined ${item.name} in ${ROOMS[state.room].title}.`);
-      }
-      setNarration(`EXAMINING — ${item.name.toUpperCase()}`, item.front);
-      renderRoom(state.room);
-      showItemDetail(item);
+      state.found.add(item.id);
+      addJournal(`${item.real ? "CLUE" : "NOTE"}: Examined ${item.name} in ${ROOMS[state.room].title}.`, "found:" + item.id);
+      setNarration(`EXAMINING — ${item.name.toUpperCase()}`, item.front); renderRoom(state.room); showItemDetail(item);
     }
 
     function showItemDetail(item) {
       const isFlipped = state.flipped.has(item.id);
+      const evImg = ASSET_URLS[item.id] || "";
       openModal(item.name, `
-        <div class="evidence-card ${item.real ? "" : "red-herring"}">
-          <div class="ev-title">${item.real ? "PHYSICAL RECORD" : "OBSERVATION"} — FRONT VIEW</div>
-          <div class="ev-desc">${item.front}</div>
-          ${isFlipped ? `<div class="ev-flip-box"><strong>180° REVERSE:</strong> ${item.back}</div>` : ""}
-        </div>
-        <button class="btn btn-gold" style="width:100%;" id="btnFlipItem">${isFlipped ? "Flipped 180° ✓" : "Flip 180° to Inspect Reverse"}</button>
+        ${evImg ? `<div class="ev-stage"><div class="ev-flip-card ${isFlipped?"flipped":""}"><div class="ev-face"><img src="${evImg}" alt="${item.name}" onerror="this.closest('.ev-stage').style.display='none'" /></div><div class="ev-face ev-back"><div><strong>180° REVERSE:</strong><br/>${item.back}</div></div></div></div>` : ""}
+        <div class="evidence-card ${item.real?"":"red-herring"}"><div class="ev-title">${item.real?"PHYSICAL RECORD":"OBSERVATION"} — FRONT VIEW</div><div class="ev-desc">${item.front}</div>${isFlipped?`<div class="ev-flip-box"><strong>180° REVERSE:</strong> ${item.back}</div>`:""}</div>
+        <button class="btn btn-gold" style="width:100%;" id="btnFlipItem">${isFlipped?"Flipped 180° ✓":"Flip 180° to Inspect Reverse"}</button>
       `);
       document.getElementById("btnFlipItem").onclick = () => {
         sfx("flip"); state.flipped.add(item.id);
-        if (item.id === "shears") addJournal("WEAPON CONFIRMED: Iron Pruning Shears carry Vance Estate #04 mark & fresh resin.");
-        if (item.id === "register") addJournal("TIMELINE LOGGED: West Corridor — M.S. 21:58 inside Guest Register.");
-        if (item.id === "ledger") addJournal("MOTIVE LOGGED: Sterling Holdings — M.S. 21:55 stamp on charred ledger.");
+        if (item.id==="shears") addJournal("WEAPON CONFIRMED: Iron Pruning Shears carry Vance Estate #04 mark & fresh resin.", "flip:shears");
+        if (item.id==="register") addJournal("TIMELINE LOGGED: West Corridor — M.S. 21:58 inside Guest Register.", "flip:register");
+        if (item.id==="ledger") addJournal("MOTIVE LOGGED: Sterling Holdings — M.S. 21:55 stamp on charred ledger.", "flip:ledger");
         updateStatus(); showItemDetail(item);
       };
     }
 
     function openLocker() {
-      sfx("tap");
-      const items = allItems().filter(i => state.found.has(i.id));
+      sfx("tap"); const items = allItems().filter(i => state.found.has(i.id));
       if (!items.length) return openModal("Evidence Locker", `<p style="font-size:12px;color:var(--muted);">No items collected yet. Tap objects directly inside the rooms to inspect them.</p>`);
-      openModal("Evidence Locker", items.map(i => `
-        <div class="evidence-card ${i.real ? "" : "red-herring"}">
-          <div class="ev-title">${i.name} ${state.flipped.has(i.id) ? "· 180° ✓" : ""}</div>
-          <div class="ev-desc">${i.front}</div>
-          <button class="btn btn-gold" onclick='showItemDetailById("${i.id}")'>Inspect / Flip 180°</button>
-        </div>`).join(""));
+      openModal("Evidence Locker", items.map(i => {
+        const evImg = ASSET_URLS[i.id] || "";
+        return `<div class="evidence-card ${i.real?"":"red-herring"}">${evImg?`<img class="ev-thumb" src="${evImg}" alt="${i.name}" onerror="this.style.display='none'" />`:""}<div class="ev-title">${i.name} ${state.flipped.has(i.id)?"· 180° ✓":""}</div><div class="ev-desc">${i.front}</div><button class="btn btn-gold" onclick='showItemDetailById("${i.id}")'>Inspect / Flip 180°</button></div>`;
+      }).join(""));
     }
     window.showItemDetailById = (id) => { const item = allItems().find(i => i.id === id); if (item) showItemDetail(item); };
 
     function openInterrogation(id) {
-      sfx("tap");
-      const s = SUSPECTS[id], inv = allItems().filter(i => state.found.has(i.id));
-      openModal(`Interrogate: ${s.name}`, `
-        <img class="portrait-lg" src="${s.img}" alt="${s.name}" />
-        <div class="ev-desc" id="suspectReply"><strong>Alibi:</strong> "${s.alibi}"</div>
-        <div class="choice-list">
-          ${s.topics.map((t, idx) => `<button class="choice-btn" onclick="askTopic('${id}', ${idx})">Ask: ${t.q}</button>`).join("")}
-          <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi</button>
-          <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence from Locker (${inv.length})</button>
-        </div>`);
+      sfx("tap"); const s = SUSPECTS[id], inv = allItems().filter(i => state.found.has(i.id));
+      const baseMood = (id==="clara" && state.claraCleared) ? "cleared" : (id==="marcus" && state.marcusAlibiBroken) ? "cornered" : "neutral";
+      openModal(`Interrogate: ${s.name}`, `<img class="portrait-lg" id="interrogateImg" src="${getPortrait(id,baseMood)}" onerror="this.src='${s.img}'" alt="${s.name}" /><div class="ev-desc" id="suspectReply"><strong>Alibi:</strong> "${s.alibi}"</div><div class="choice-list">${s.topics.map((t,idx)=>`<button class="choice-btn" onclick="askTopic('${id}',${idx})">Ask: ${t.q}</button>`).join("")}<button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi</button><button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence from Locker (${inv.length})</button></div>`);
     }
     window.askTopic = (id, idx) => { sfx("tap"); document.getElementById("suspectReply").innerHTML = `<strong>${SUSPECTS[id].name}:</strong> "${SUSPECTS[id].topics[idx].a}"`; };
     window.pressSuspect = (id) => {
-      sfx("sting");
-      document.getElementById("suspectReply").innerHTML = `<strong>PRESS — ${SUSPECTS[id].name}:</strong> "${SUSPECTS[id].pressReply}"`;
-      addJournal(`PRESSED ${SUSPECTS[id].name}: Revealed hesitation under questioning.`);
+      sfx("sting"); const s = SUSPECTS[id], img = document.getElementById("interrogateImg");
+      if (img) img.src = getPortrait(id, "pressed");
+      triggerDrama(true);
+      document.getElementById("suspectReply").innerHTML = `<strong>PRESS — ${s.name}:</strong> "${s.pressReply}"`;
+      addJournal(`PRESSED ${s.name}: Revealed hesitation under questioning.`, "press:" + id);
     };
     window.openPresentMenu = (id) => {
       const inv = allItems().filter(i => state.found.has(i.id));
       if (!inv.length) { document.getElementById("suspectReply").innerHTML = `<em>You have no evidence in your Locker yet.</em>`; return; }
-      openModal(`Present to ${SUSPECTS[id].name}`, inv.map(i => `<button class="choice-btn" style="margin-bottom:6px;" onclick="presentEvidence('${id}', '${i.id}')">${i.name} ${state.flipped.has(i.id) ? "(180° Flipped ✓)" : "(Front Only)"}</button>`).join(""));
+      openModal(`Present to ${SUSPECTS[id].name}`, inv.map(i => `<button class="choice-btn" style="margin-bottom:6px;" onclick="presentEvidence('${id}','${i.id}')">${i.name} ${state.flipped.has(i.id)?"(180° Flipped ✓)":"(Front Only)"}</button>`).join(""));
     };
     window.presentEvidence = (sid, eid) => {
       const s = SUSPECTS[sid], rx = s.presentReactions[eid];
       if (rx) {
         sfx("sting"); if (rx.flag) state[rx.flag] = true;
-        addJournal(`CONTRADICTION: Presented ${eid} to ${s.name}.`);
+        addJournal(`CONTRADICTION: Presented ${eid} to ${s.name}.`, `contra:${sid}:${eid}`);
         setNarration(`OBJECTION! — ${s.name.toUpperCase()}`, rx.msg);
         renderSuspects(); updateStatus();
-        openModal(`${s.name} — Reacts`, `<img class="portrait-lg" src="${s.img}" alt="${s.name}" /><div class="ev-flip-box">${rx.msg}</div><button class="btn btn-gold" style="margin-top:10px;width:100%;" onclick="closeModal()">Continue Investigation</button>`);
+        const reactMood = sid==="clara" ? "cleared" : "cornered";
+        openModal(`${s.name} — Reacts`, `<img class="portrait-lg" src="${getPortrait(sid,reactMood)}" onerror="this.src='${s.img}'" alt="${s.name}" /><div class="ev-flip-box">${rx.msg}</div><button class="btn btn-gold" style="margin-top:10px;width:100%;" onclick="closeModal()">Continue Investigation</button>`);
+        triggerDrama(true);
       } else {
         sfx("tap");
-        openModal("No Match", `<p style="font-size:12px;">${s.name} shrugs: "That doesn't prove anything about my statement."</p><button class="btn" style="width:100%;" onclick="openInterrogation('${sid}')">Back to Interrogation</button>`);
+        openModal("No Match", `<img class="portrait-lg" src="${getPortrait(sid,'smug')}" onerror="this.src='${s.img}'" alt="${s.name}" /><p style="font-size:12px;">${s.name} smirks: "That doesn't prove anything about my statement."</p><button class="btn" style="width:100%;" onclick="openInterrogation('${sid}')">Back to Interrogation</button>`);
+        triggerDrama(false);
       }
     };
 
     function openHall() {
       sfx("sting");
-      openModal("GRAND HALL — FINAL DEDUCTION", `
-        <div class="shields">Credibility Shields: ${"🛡️".repeat(state.shields)}</div>
-        <p style="font-size:12px;color:var(--muted);margin-top:0;">Attack Marcus Sterling's 3 claims in <strong>any order</strong> to lock the case.</p>
-        <div class="choice-list">
-          <button class="choice-btn" ${state.showdownDone.alibi ? "disabled" : ""} onclick="attackClaim('alibi')">${state.showdownDone.alibi ? "✓ Alibi Shattered (21:58 West Corridor)" : "1. Break Marcus's 9:00 PM Alibi"}</button>
-          <button class="choice-btn" ${state.showdownDone.motive ? "disabled" : ""} onclick="attackClaim('motive')">${state.showdownDone.motive ? "✓ Motive Exposed (Sterling Holdings)" : "2. Expose Marcus's Motive"}</button>
-          <button class="choice-btn" ${state.showdownDone.weapon ? "disabled" : ""} onclick="attackClaim('weapon')">${state.showdownDone.weapon ? "✓ Murder Weapon Proven (Iron Shears)" : "3. Prove the Murder Weapon"}</button>
-        </div>`);
+      openModal("GRAND HALL — FINAL DEDUCTION", `<div class="shields">Credibility Shields: ${"🛡️".repeat(state.shields)}</div><p style="font-size:12px;color:var(--muted);margin-top:0;">Attack Marcus Sterling's 3 claims in <strong>any order</strong> to lock the case.</p><div class="choice-list"><button class="choice-btn" ${state.showdownDone.alibi?"disabled":""} onclick="attackClaim('alibi')">${state.showdownDone.alibi?"✓ Alibi Shattered (21:58 West Corridor)":"1. Break Marcus's 9:00 PM Alibi"}</button><button class="choice-btn" ${state.showdownDone.motive?"disabled":""} onclick="attackClaim('motive')">${state.showdownDone.motive?"✓ Motive Exposed (Sterling Holdings)":"2. Expose Marcus's Motive"}</button><button class="choice-btn" ${state.showdownDone.weapon?"disabled":""} onclick="attackClaim('weapon')">${state.showdownDone.weapon?"✓ Murder Weapon Proven (Iron Shears)":"3. Prove the Murder Weapon"}</button></div>`);
     }
     window.attackClaim = (claim) => {
       const inv = allItems().filter(i => state.found.has(i.id));
-      const labels = { alibi: "Which item shatters Marcus's 9:00 PM alibi?", motive: "Which item proves Marcus's financial motive?", weapon: "Which item is the real murder weapon?" };
-      openModal("Present Counter-Evidence", `<p style="font-size:12px;">${labels[claim]}</p>${inv.length ? inv.map(i => `<button class="choice-btn" style="margin-bottom:6px;" onclick="resolveClaim('${claim}', '${i.id}')">${i.name}</button>`).join("") : `<p style="font-size:12px;color:#ff9c9c;">You have no evidence in your Locker! Gather clues first.</p>`}`);
+      const labels = { alibi:"Which item shatters Marcus's 9:00 PM alibi?", motive:"Which item proves Marcus's financial motive?", weapon:"Which item is the real murder weapon?" };
+      openModal("Present Counter-Evidence", `<p style="font-size:12px;">${labels[claim]}</p>${inv.length?inv.map(i=>`<button class="choice-btn" style="margin-bottom:6px;" onclick="resolveClaim('${claim}','${i.id}')">${i.name}</button>`).join(""):`<p style="font-size:12px;color:#ff9c9c;">You have no evidence in your Locker! Gather clues first.</p>`}`);
     };
     window.resolveClaim = (claim, itemId) => {
-      const correctMap = { alibi: "register", motive: "ledger", weapon: "shears" };
+      const correctMap = { alibi:"register", motive:"ledger", weapon:"shears" };
       if (correctMap[claim] === itemId) {
         sfx("sting"); state.showdownDone[claim] = true;
-        if (claim === "alibi") state.marcusAlibiBroken = true;
-        if (claim === "motive") state.marcusMotiveExposed = true;
-        if (claim === "weapon") state.weaponProven = true;
+        if (claim==="alibi") state.marcusAlibiBroken = true;
+        if (claim==="motive") state.marcusMotiveExposed = true;
+        if (claim==="weapon") state.weaponProven = true;
         renderSuspects(); updateStatus();
         if (state.showdownDone.alibi && state.showdownDone.motive && state.showdownDone.weapon) {
           const trueEnd = state.elenaCleared && state.claraCleared;
-          openModal(trueEnd ? "TRUE ENDING — THE FINAL DEDUCTION" : "NARROW CONVICTION", `
-            <img class="portrait-lg" src="${ASSET_URLS.marcus}" alt="Marcus Sterling" />
-            <div class="ev-flip-box">Marcus breaks completely under the weight of the Guest Register, the charred Sterling Holdings ledger, and the Vance Estate iron shears.<br/><br/><strong>${trueEnd ? "Both Elena and Clara were completely cleared—truth and justice achieved." : "Marcus is arrested, though unanswered shadows remain over the innocent suspects."}</strong></div>
-            <button class="btn btn-gold" style="margin-top:10px;width:100%;" onclick="location.reload()">Replay Case 001</button>`);
-          return;
+          openModal(trueEnd?"TRUE ENDING — THE FINAL DEDUCTION":"NARROW CONVICTION", `<img class="portrait-lg" src="${getPortrait('marcus','cornered')}" onerror="this.src='${ASSET_URLS.marcus}'" alt="Marcus Sterling" /><div class="ev-flip-box">Marcus breaks completely under the weight of the Guest Register, the charred Sterling Holdings ledger, and the Vance Estate iron shears.<br/><br/><strong>${trueEnd?"Both Elena and Clara were completely cleared—truth and justice achieved.":"Marcus is arrested, though unanswered shadows remain over the innocent suspects."}</strong></div><button class="btn btn-gold" style="margin-top:10px;width:100%;" onclick="location.reload()">Replay Case 001</button>`);
+          triggerDrama(true); return;
         }
-        openHall();
+        openHall(); triggerDrama(true);
       } else {
         state.shields -= 1; sfx("tap");
         if (state.shields <= 0) {
-          openModal("BAD ENDING — MISCARRIAGE OF JUSTICE", `<p style="font-size:12px;color:#ff9c9c;">Your credibility collapsed. Marcus Sterling walks free.</p><button class="btn btn-red" style="width:100%;" onclick="location.reload()">Restart Case</button>`);
+          openModal("BAD ENDING — MISCARRIAGE OF JUSTICE", `<img class="portrait-lg" src="${getPortrait('marcus','smug')}" onerror="this.src='${ASSET_URLS.marcus}'" alt="Marcus Sterling" /><p style="font-size:12px;color:#ff9c9c;">Your credibility collapsed. Marcus Sterling walks free.</p><button class="btn btn-red" style="width:100%;" onclick="location.reload()">Restart Case</button>`);
         } else {
-          openModal("Objection Overruled", `<p style="font-size:12px;">Wrong evidence! You lost 1 Credibility Shield (${state.shields} left).</p><button class="btn btn-gold" style="width:100%;" onclick="openHall()">Try Again</button>`);
+          openModal("Objection Overruled", `<img class="portrait-lg" src="${getPortrait('marcus','smug')}" onerror="this.src='${ASSET_URLS.marcus}'" alt="Marcus Sterling" /><p style="font-size:12px;">Wrong evidence! You lost 1 Credibility Shield (${state.shields} left).</p><button class="btn btn-gold" style="width:100%;" onclick="openHall()">Try Again</button>`);
         }
+        triggerDrama(true);
       }
     };
 
@@ -831,7 +479,9 @@
       setNarration("HINT", `Look closely for the ${unfound.name} inside ${room.title}.`);
     };
 
-    document.getElementById("detAvatar").src = ASSET_URLS.detective;
+    const detEl = document.getElementById("detAvatar");
+    detEl.onerror = () => { detEl.src = ASSET_URLS.marcus; };
+    detEl.src = ASSET_URLS.detective;
     renderRoom("study");
     renderSuspects();
   </script>
