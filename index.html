@@ -88,9 +88,8 @@
     .suspect-card img { width:100%; aspect-ratio:3/4; object-fit:cover; object-position:50% 15%; display:block; background:#0a0c10; }
     .suspect-card strong { display:block; font-size:11px; margin-top:5px; color:var(--text); }
     .suspect-card span { display:block; font-size:9px; color:var(--muted); }
-    .tag-status { display:inline-block; margin-top:3px; font-size:9px; font-weight:700; padding:1px 5px; border-radius:4px; color:var(--gold); background:rgba(212,175,55,0.14); }
-    .tag-status.cleared { color:#8ee5c2; background:rgba(46,139,106,0.22); }
-    .tag-status.broken { color:#ff9c9c; background:rgba(184,50,50,0.28); }
+    .tag-status { display:inline-block; margin-top:3px; font-size:9px; font-weight:700; padding:1px 6px; border-radius:4px; color:var(--muted); background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); }
+    .tag-status.logged { color:var(--gold); background:rgba(212,175,55,0.12); border-color:rgba(212,175,55,0.35); }
     .narration-dock { margin:0 10px 14px; padding:10px; background:var(--panel); border:1px solid var(--border); border-radius:10px; display:flex; gap:10px; align-items:flex-start; }
     .det-avatar { width:54px; height:68px; border-radius:6px; object-fit:cover; object-position:50% 15%; border:1px solid var(--gold-dim); flex-shrink:0; background:#0a0c10; }
     .narration-text { min-width:0; flex:1; }
@@ -152,18 +151,23 @@
       .interrogate-layout .portrait-lg { max-height:250px; height:250px; margin-bottom:0; }
       .interrogate-layout .choice-list { margin-top:6px; gap:5px; }
       .interrogate-layout .choice-btn { padding:7px 9px; font-size:11.5px; }
+      .ev-detail-modal .ev-stage { margin-bottom:6px; }
+      .ev-detail-modal .ev-flip-card { max-height:54dvh; aspect-ratio:auto; height:54dvh; }
+      .ev-detail-modal .evidence-card { padding:7px 9px; margin-bottom:4px; }
+      .ev-detail-modal .ev-desc { margin:2px 0; font-size:11.5px; }
     }
 
-    .ev-stage { perspective:950px; margin-bottom:10px; cursor:pointer; }
-    .ev-flip-card { position:relative; width:100%; aspect-ratio:16/10; transform-style:preserve-3d; transition:transform 0.6s cubic-bezier(0.22,1,0.36,1); border-radius:8px; border:1px solid var(--border); background:#090b10; }
+    .ev-stage { perspective:950px; margin-bottom:8px; cursor:pointer; }
+    .ev-flip-card { position:relative; width:100%; aspect-ratio:16/9; transform-style:preserve-3d; transition:transform 0.6s cubic-bezier(0.22,1,0.36,1); border-radius:8px; border:1px solid var(--border); background:#090b10; }
     .ev-flip-card.flipped { transform:rotateY(180deg); }
     .ev-face { position:absolute; inset:0; backface-visibility:hidden; overflow:hidden; border-radius:8px; }
     .ev-face img { width:100%; height:100%; object-fit:cover; display:block; }
     .ev-back { transform:rotateY(180deg); background:#0b0f17; }
-    .ev-back-caption { position:absolute; left:0; right:0; bottom:0; padding:8px 10px; background:linear-gradient(transparent,rgba(6,8,12,0.92)); color:#f3dfb0; font-size:11px; line-height:1.35; }
+    .ev-back-caption { position:absolute; left:0; right:0; bottom:0; padding:6px 10px; background:linear-gradient(transparent,rgba(6,8,12,0.92)); color:#f3dfb0; font-size:10.5px; line-height:1.3; }
+    .ev-flip-tip { font-size:10.5px; color:var(--muted); text-align:center; margin-top:2px; }
     .ev-thumb { width:100%; max-height:130px; object-fit:cover; border-radius:6px; border:1px solid rgba(255,255,255,0.1); margin-bottom:6px; display:block; }
     .evidence-card { background:var(--panel-2); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; margin-bottom:8px; }
-    .ev-title { font-size:13px; font-weight:700; color:var(--gold); }
+    .ev-title { font-size:12.5px; font-weight:700; color:var(--gold); }
     .ev-desc { font-size:12px; color:var(--text); margin:5px 0; line-height:1.4; }
     .choice-list { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
     .choice-btn { width:100%; text-align:left; padding:9px 10px; border-radius:7px; background:var(--panel-2); border:1px solid rgba(255,255,255,0.14); color:var(--text); font-size:12px; cursor:pointer; }
@@ -174,8 +178,6 @@
     .hall-scene img { width:100%; height:100%; object-fit:cover; display:block; }
     .hall-hotspot { position:absolute; bottom:0; top:20%; transform:translateX(-50%); width:22%; background:transparent; border:none; cursor:pointer; padding:0; }
     .hall-tag { position:absolute; bottom:8px; transform:translateX(-50%); font-size:9.5px; font-weight:700; padding:3px 7px; border-radius:99px; background:rgba(10,12,16,0.88); border:1px solid rgba(212,175,55,0.5); color:var(--text); white-space:nowrap; pointer-events:none; }
-    .hall-tag.cleared { border-color:var(--emerald); color:#8ee5c2; }
-    .hall-tag.cornered { border-color:#d94a4a; color:#ffb3b3; }
     .speaker-box { display:flex; gap:10px; align-items:flex-start; background:#0e131c; border:1px solid var(--border); border-radius:8px; padding:9px; margin-bottom:8px; }
     .speaker-avatar { width:62px; height:76px; border-radius:6px; object-fit:cover; object-position:50% 15%; border:1px solid var(--gold); flex-shrink:0; background:#080a0e; }
     .speaker-name { font-size:10.5px; font-weight:700; color:var(--gold); letter-spacing:0.6px; margin-bottom:3px; }
@@ -307,7 +309,6 @@
     <div class="progress-row"><div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div><strong id="progressPct">0%</strong><span style="color:var(--muted)">|</span><span id="truthLabel">Inquiry</span></div>
     <div class="milestones" id="milestoneStrip">
       <div class="pill done">✓ Arrival</div>
-      <div class="pill" id="mCleared">Cleared: 0/2</div>
       <div class="pill" id="mVerdict">Verdict: ?</div>
     </div>
   </section>
@@ -331,7 +332,7 @@
       </footer>
     </div>
   </div>
-  <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h3 id="modalTitle">Modal</h3><button class="btn" id="btnCloseModal">Close</button></div><div id="modalContent"></div></div></div>
+  <div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalBox"><div class="modal-head"><h3 id="modalTitle">Modal</h3><button class="btn" id="btnCloseModal">Close</button></div><div id="modalContent"></div></div></div>
 
   <script>
     const SAVE_KEY = "mystique_final_deduction_save_v1";
@@ -364,16 +365,16 @@
 
     const GUIDE_CARDS = [
       { title:"1 / 4 · Zero-Marker Rooms", text:"Switch between the Study, Greenhouse, and Hallway using the room bar. Tap objects directly inside the artwork—there are no glowing outlines or markers." },
-      { title:"2 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap an item or Flip 180° to check the reverse side for hidden stamps, dates, and ink impressions—flip both ways anytime." },
-      { title:"3 / 4 · Suspects & Mood Remarks", text:"Tap any suspect card to read their stance, Press them on weak spots, and only then Present proof. Watch room mood remarks and portraits shift." },
-      { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Tap Final Deduction when ready to summon the Superintendent of Police. Tap silhouettes to submit real evidence, clear the innocent, and accuse the culprit." }
+      { title:"2 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap directly on an evidence card to flip 180° and inspect the reverse side for hidden stamps, dates, and ink impressions." },
+      { title:"3 / 4 · Suspects & Mood Remarks", text:"Tap any suspect card to read their stance, ask about their relationship with the victim, Press them on weak spots, and only then Present proof." },
+      { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Tap Final Deduction when ready to summon the Superintendent of Police. Tap silhouettes to submit real evidence and decide who is responsible." }
     ];
 
     const ACHIEVEMENTS = [
       { id:"first_flip", title:"Reverse Angle", desc:"Flip any piece of evidence 180° to inspect its backside." },
-      { id:"innocents_cleared", title:"Presumption of Innocence", desc:"Clear both Elena and Clara with proof in front of the SP." },
+      { id:"innocents_cleared", title:"Presumption of Innocence", desc:"Verify both Elena and Clara's alibi records in front of the SP." },
       { id:"case_closed", title:"Case 001 Closed", desc:"Convict Marcus Sterling in the Grand Hall." },
-      { id:"master_deduction", title:"Master Deduction", desc:"Solve Case 001 with both innocents cleared and all 3 shields intact." }
+      { id:"master_deduction", title:"Master Deduction", desc:"Solve Case 001 with both alibis verified and all 3 shields intact." }
     ];
 
     let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0;
@@ -518,7 +519,7 @@
         bothRevealedReply:"Fine—you have both the glasshouse slip and the orchid tag. I was selling private cuttings to clear my debts, but I never set foot inside the Study.",
         topics:[
           {q:"Where were you at 10:00 PM?", a:"I was in the Conservatory from 9:45 PM to 10:30 PM tending the orchids."},
-          {q:"Were the iron shears on the bench?", a:"I left them near the potting bench before the storm picked up."}
+          {q:"How was your relationship with Lord Arthur?", a:"Strained. He threatened to cut my allowance unless I balanced my accounts."}
         ],
         requiresPressForReveal:true
       },
@@ -531,7 +532,7 @@
         revealReply:"Alright—I slipped into the Service Wing at 10:01 for a cloth because I lost the spare key last week. I never unlocked the Study!",
         topics:[
           {q:"Where were you at 10:00 PM?", a:"I stayed in the East Pantry polishing silver until 10:15 PM."},
-          {q:"Did you hear footsteps?", a:"Only heavy boots crossing near the glasshouse before ten."}
+          {q:"How was your relationship with Lord Arthur?", a:"Strict and unforgiving. One missing key could cost me my wages and reference."}
         ],
         requiresPressForReveal:true,
         clearEvidence:["register"]
@@ -544,7 +545,7 @@
         pressReply:"I signed out downstairs and stayed in the smoking lounge. Nobody saw me near the West Corridor.",
         topics:[
           {q:"When did you last see Arthur?", a:"Nine o'clock. Not a minute later."},
-          {q:"What did you argue about?", a:"Quarterly figures."}
+          {q:"How was your relationship with Lord Arthur?", a:"Partners on paper, rivals in practice. He questioned every transfer."}
         ],
         requiresPressForReveal:false
       }
@@ -557,7 +558,7 @@
         room:"study", found:new Set(), flipped:new Set(), logged:new Set(), pressed:new Set(), shields:3,
         elenaCleared:false, elenaOrchidExposed:false, claraCleared:false, marcusHits:new Set(), verdict:null,
         journal:["9:30 PM — Summoned to Vance Estate ahead of the codicil signing."],
-        hallSpeaker:{ name:"DETECTIVE", avatar:ASSET_URLS.detective, line:"Superintendent, everyone is present. Tap a silhouette to submit evidence, clear the innocent, and expose the culprit." },
+        hallSpeaker:{ name:"DETECTIVE", avatar:ASSET_URLS.detective, line:"Superintendent, everyone is present. Tap a silhouette to submit evidence and test each account." },
         spNote:"Present physical proof—unsupported claims will be rejected."
       };
     }
@@ -610,9 +611,9 @@
       document.getElementById("progressBar").style.width = pct + "%";
       document.getElementById("progressPct").textContent = pct + "%";
       document.getElementById("evCount").textContent = state.found.size;
-      const setPill = (id, text, done) => { const el = document.getElementById(id); el.textContent = text; el.classList.toggle("done", done); };
-      setPill("mCleared", `Cleared: ${clearedCount}/2`, clearedCount === 2);
-      setPill("mVerdict", `Verdict: ${state.verdict ? "Sealed ✓" : "?"}`, !!state.verdict);
+      const verdictEl = document.getElementById("mVerdict");
+      verdictEl.textContent = state.verdict ? "Verdict: Sealed" : "Verdict: ?";
+      verdictEl.classList.toggle("done", !!state.verdict);
       const badge = document.getElementById("moodBadge"), box = document.getElementById("sceneBox");
       box.classList.remove("tense","critical"); badge.classList.remove("tense","critical");
       let activeMood = ROOMS[state.room].moodKey;
@@ -640,25 +641,25 @@
     function renderSuspects() {
       const grid = document.getElementById("suspectsGrid"); grid.innerHTML = "";
       Object.entries(SUSPECTS).forEach(([id, s]) => {
-        let statusText="UNVERIFIED", statusCls="tag-status", src=s.img;
-        if (id==="elena") {
-          if (state.elenaCleared && state.elenaOrchidExposed) { statusText="CLEARED · SECRET"; statusCls+=" cleared"; }
-          else if (state.elenaCleared) { statusText="CLEARED"; statusCls+=" cleared"; }
-          else if (state.elenaOrchidExposed) { statusText="SECRET EXPOSED"; statusCls+=" broken"; src=getPortrait("elena","pressed"); }
-        }
-        if (id==="clara" && state.claraCleared) { statusText="CLEARED"; statusCls+=" cleared"; src=getPortrait("clara","cleared"); }
-        if (id==="marcus" && state.marcusHits.size > 0) {
-          statusText = state.marcusHits.size >= 2 ? "CORNERED" : "SHAKEN";
-          statusCls += " broken"; src = getPortrait("marcus","cornered");
-        }
+        const hasLogged = state.pressed.has(id) || (id==="elena" && (state.elenaCleared || state.elenaOrchidExposed)) || (id==="clara" && state.claraCleared) || (id==="marcus" && state.marcusHits.size > 0);
+        const statusText = hasLogged ? "LOGGED" : "UNVERIFIED";
+        const statusCls = "tag-status" + (hasLogged ? " logged" : "");
         const card = document.createElement("div"); card.className = "suspect-card";
-        card.innerHTML = `<img src="${src}" onerror="this.src='${s.img}'" alt="${s.name}" /><strong>${s.name.split(" ")[0]}</strong><span>${s.role}</span><div class="${statusCls}">${statusText}</div>`;
+        card.innerHTML = `<img src="${s.img}" alt="${s.name}" /><strong>${s.name.split(" ")[0]}</strong><span>${s.role}</span><div class="${statusCls}">${statusText}</div>`;
         card.onclick = () => openInterrogation(id); grid.appendChild(card);
       });
     }
 
-    function openModal(title, html) { document.getElementById("modalTitle").textContent = title; document.getElementById("modalContent").innerHTML = html; document.getElementById("modalBackdrop").classList.add("open"); }
-    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+    function openModal(title, html, isEvidenceDetail = false) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBox").classList.toggle("ev-detail-modal", isEvidenceDetail);
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() {
+      document.getElementById("modalBox").classList.remove("ev-detail-modal");
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
 
     function openFieldGuide(idx = 0) {
       guideIdx = idx; const g = GUIDE_CARDS[idx]; const isLast = idx === GUIDE_CARDS.length - 1;
@@ -725,17 +726,16 @@
             <div class="ev-face"><img src="${frontImg}" alt="${item.name}" onerror="this.closest('.ev-stage').style.display='none'" /></div>
             <div class="ev-face ev-back"><img src="${backImg}" alt="${item.name} reverse" onerror="this.src='${frontImg}'" /><div class="ev-back-caption">${item.back}</div></div>
           </div>
+          <div class="ev-flip-tip">Tap the evidence to flip 180° / view reverse</div>
         </div>
         <div class="evidence-card"><div class="ev-title">${isFlipped ? "180° REVERSE" : "FRONT"}</div><div class="ev-desc">${isFlipped ? item.back : item.front}</div></div>
-        <button class="btn btn-gold" style="width:100%;" id="btnFlipItem">${isFlipped ? "↻ Flip 180° Back to Front" : "↻ Flip 180° to Reverse"}</button>
-      `);
+      `, true);
       const toggleFlip = () => {
         sfx("flip");
         if (state.flipped.has(item.id)) state.flipped.delete(item.id);
         else { state.flipped.add(item.id); unlockAch("first_flip"); }
         updateStatus(); showItemDetail(item);
       };
-      document.getElementById("btnFlipItem").onclick = toggleFlip;
       const stage = document.getElementById("flipStage"); if (stage) stage.onclick = toggleFlip;
     }
 
@@ -744,7 +744,7 @@
       if (!items.length) return openModal("Evidence Locker", `<p style="font-size:12px;color:var(--muted);">No items collected yet. Tap objects directly inside the rooms to inspect them.</p>`);
       openModal("Evidence Locker", items.map(i => {
         const evImg = ASSET_URLS[i.id] || "";
-        return `<div class="evidence-card">${evImg ? `<img class="ev-thumb" src="${evImg}" alt="${i.name}" onerror="this.style.display='none'" />` : ""}<div class="ev-title">${i.name} ${state.flipped.has(i.id) ? "· 180° ✓" : ""}</div><div class="ev-desc">${i.front}</div><button class="btn btn-gold" onclick='showItemDetailById("${i.id}")'>Inspect / Flip 180°</button></div>`;
+        return `<div class="evidence-card">${evImg ? `<img class="ev-thumb" src="${evImg}" alt="${i.name}" onerror="this.style.display='none'" />` : ""}<div class="ev-title">${i.name}</div><div class="ev-desc">${i.front}</div><button class="btn btn-gold" onclick='showItemDetailById("${i.id}")'>Inspect</button></div>`;
       }).join(""));
     }
     window.showItemDetailById = (id) => { const item = allItems().find(i => i.id === id); if (item) showItemDetail(item); };
@@ -752,7 +752,6 @@
     function openInterrogation(id) {
       sfx("tap"); const s = SUSPECTS[id], inv = allItems().filter(i => state.found.has(i.id));
       const wasPressed = state.pressed.has(id);
-      const baseMood = (id==="clara" && state.claraCleared) ? "cleared" : (id==="marcus" && state.marcusHits.size>0) ? "cornered" : (id==="elena" && state.elenaOrchidExposed) ? "pressed" : "neutral";
       let currentLine = s.opening;
       if (id === "elena") {
         if (state.elenaCleared && state.elenaOrchidExposed) currentLine = s.bothRevealedReply;
@@ -767,13 +766,13 @@
       openModal(`Interrogate: ${s.name}`, `
         <div class="interrogate-layout">
           <div>
-            <img class="portrait-lg" id="interrogateImg" src="${getPortrait(id,baseMood)}" onerror="this.src='${s.img}'" alt="${s.name}" />
+            <img class="portrait-lg" id="interrogateImg" src="${s.img}" alt="${s.name}" />
           </div>
           <div>
             <div class="ev-desc" id="suspectReply"><strong>${s.name}:</strong> "${currentLine}"</div>
             <div class="choice-list">
               ${s.topics.map((t,idx)=>`<button class="choice-btn" onclick="askTopic('${id}',${idx})">Ask: ${t.q}</button>`).join("")}
-              <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi ${wasPressed ? "(Pressed ✓)" : ""}</button>
+              <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi</button>
               <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence (${inv.length})</button>
             </div>
           </div>
@@ -787,6 +786,7 @@
       triggerDrama(true);
       document.getElementById("suspectReply").innerHTML = `<strong>PRESS — ${s.name}:</strong> "${s.pressReply}"`;
       addJournal(`PRESSED ${s.name}: Refused to give more without proof.`, "press:"+id);
+      renderSuspects();
     };
     window.openPresentMenu = (id) => {
       const inv = allItems().filter(i => state.found.has(i.id));
@@ -797,37 +797,37 @@
       const s = SUSPECTS[sid];
       if (s.requiresPressForReveal && !state.pressed.has(sid)) {
         sfx("tap");
-        openModal("Too Soon", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait(sid,'neutral')}" onerror="this.src='${s.img}'" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} turns away: "<strong>${s.opening}</strong>" Press them on their alibi before presenting evidence.</p><button class="btn btn-gold" style="width:100%;" onclick="openInterrogation('${sid}')">Back to Interrogation</button></div></div>`);
+        openModal("Too Soon", `<div class="interrogate-layout"><img class="portrait-lg" src="${s.img}" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} turns away: "<strong>${s.opening}</strong>" Press them on their alibi before presenting evidence.</p><button class="btn btn-gold" style="width:100%;" onclick="openInterrogation('${sid}')">Back to Interrogation</button></div></div>`);
         return;
       }
       if (sid === "elena" && eid === "receipt") {
         sfx("sting"); state.elenaCleared = true;
-        addJournal("ALIBI CHECKED: Greenhouse receipt clears Elena's 22:12 window (secret orchid trade still unconfirmed).", "clear:elena:receipt");
+        addJournal("RECORD LOGGED: Greenhouse receipt presented to Elena.", "clear:elena:receipt");
         renderSuspects(); updateStatus();
         const msg = state.elenaOrchidExposed ? s.bothRevealedReply : s.receiptOnlyReply;
-        openModal("Elena Vance — Window Accounted", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('elena','neutral')}" onerror="this.src='${s.img}'" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
+        openModal("Elena Vance — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${s.img}" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
         triggerDrama(true); return;
       }
       if (sid === "elena" && eid === "orchid_tag") {
         sfx("sting"); state.elenaOrchidExposed = true;
-        addJournal("SECRET EXPOSED: Orchid tag links Elena to private cuttings (murder window still unverified).", "secret:elena:orchid");
+        addJournal("RECORD LOGGED: Orchid price tag presented to Elena.", "secret:elena:orchid");
         renderSuspects(); updateStatus();
         const msg = state.elenaCleared ? s.bothRevealedReply : s.orchidOnlyReply;
-        openModal("Elena Vance — Secret Exposed", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('elena','pressed')}" onerror="this.src='${s.img}'" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
+        openModal("Elena Vance — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('elena','pressed')}" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
         triggerDrama(true); return;
       }
       if (sid === "clara" && eid === "register") {
-        sfx("sting"); state.claraCleared = true; addJournal("CLEARED CLARA with Guest Register.", "clear:clara"); renderSuspects(); updateStatus();
-        openModal("Clara Higgins — Opens Up", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('clara','cleared')}" onerror="this.src='${s.img}'" alt="Clara" /><div><div class="evidence-card"><div class="ev-desc">${s.revealReply}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
+        sfx("sting"); state.claraCleared = true; addJournal("RECORD LOGGED: Guest register presented to Clara.", "clear:clara"); renderSuspects(); updateStatus();
+        openModal("Clara Higgins — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('clara','cleared')}" alt="Clara" /><div><div class="evidence-card"><div class="ev-desc">${s.revealReply}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
         triggerDrama(true); return;
       }
       if (sid === "marcus" && (eid === "register" || eid === "ledger" || eid === "shears")) {
-        sfx("sting"); state.marcusHits.add(eid); addJournal(`CONTRADICTION: ${eid} → Marcus.`, `contra:marcus:${eid}`); renderSuspects(); updateStatus();
-        openModal("Marcus Sterling — Shaken", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('marcus','cornered')}" onerror="this.src='${s.img}'" alt="Marcus" /><div><div class="evidence-card"><div class="ev-desc">That record doesn't belong in your hands!</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
+        sfx("sting"); state.marcusHits.add(eid); addJournal(`RECORD LOGGED: ${eid} presented to Marcus.`, `contra:marcus:${eid}`); renderSuspects(); updateStatus();
+        openModal("Marcus Sterling — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('marcus','cornered')}" alt="Marcus" /><div><div class="evidence-card"><div class="ev-desc">That record doesn't belong in your hands!</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
         triggerDrama(true); return;
       }
       sfx("tap");
-      openModal("No Match", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait(sid,'smug')}" onerror="this.src='${s.img}'" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} smirks: "That does nothing to challenge my account."</p><button class="btn" style="width:100%;" onclick="openInterrogation('${sid}')">Back</button></div></div>`);
+      openModal("No Match", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait(sid,'smug')}" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} smirks: "That does nothing to challenge my account."</p><button class="btn" style="width:100%;" onclick="openInterrogation('${sid}')">Back</button></div></div>`);
       triggerDrama(false);
     };
 
@@ -836,18 +836,15 @@
     function openGrandHall() {
       document.getElementById("callPoliceOverlay").classList.remove("open");
       sfx("sting");
-      const elenaCls = state.elenaCleared ? "cleared" : "";
-      const claraCls = state.claraCleared ? "cleared" : "";
-      const marcusCls = state.marcusHits.size >= 2 ? "cornered" : "";
       openModal("GRAND HALL — SP SHOWDOWN", `
         <div class="hall-scene">
           <img src="${ASSET_URLS.grand_hall}" onerror="this.src='${ASSET_URLS.hallway}'" alt="Grand Hall Silhouettes" />
           <button class="hall-hotspot" style="left:36%;" aria-label="Elena Vance" onclick="confrontInHall('elena')"></button>
           <button class="hall-hotspot" style="left:50%;" aria-label="Clara Higgins" onclick="confrontInHall('clara')"></button>
           <button class="hall-hotspot" style="left:68%;" aria-label="Marcus Sterling" onclick="confrontInHall('marcus')"></button>
-          <div class="hall-tag ${elenaCls}" style="left:36%;">${state.elenaCleared ? "Elena ✓" : "Elena"}</div>
-          <div class="hall-tag ${claraCls}" style="left:50%;">${state.claraCleared ? "Clara ✓" : "Clara"}</div>
-          <div class="hall-tag ${marcusCls}" style="left:68%;">${marcusCls ? "Marcus !" : "Marcus"}</div>
+          <div class="hall-tag" style="left:36%;">Elena</div>
+          <div class="hall-tag" style="left:50%;">Clara</div>
+          <div class="hall-tag" style="left:68%;">Marcus</div>
         </div>
         <div class="sp-strip">
           <img src="${ASSET_URLS.sp_police}" onerror="this.src='${ASSET_URLS.detective}'" alt="SP of Police" />
@@ -872,7 +869,7 @@
       const inv = allItems().filter(i => state.found.has(i.id));
       openModal(`Present Exhibit to SP — ${SUSPECTS[sid].name}`, `
         <p style="font-size:12px;color:var(--muted);">Choose an exhibit from your Locker for <strong>${SUSPECTS[sid].name}</strong>.</p>
-        ${inv.length ? inv.map(i => `<button class="choice-btn" style="margin-bottom:6px;" onclick="submitHallExhibit('${sid}','${i.id}')">${i.name} ${state.flipped.has(i.id)?"· 180° ✓":""}</button>`).join("") : `<p style="font-size:12px;color:#ff9c9c;">Your Locker is empty.</p>`}
+        ${inv.length ? inv.map(i => `<button class="choice-btn" style="margin-bottom:6px;" onclick="submitHallExhibit('${sid}','${i.id}')">${i.name}</button>`).join("") : `<p style="font-size:12px;color:#ff9c9c;">Your Locker is empty.</p>`}
         <button class="btn" style="width:100%;margin-top:6px;" onclick="openGrandHall()">← Back to Hall</button>
       `);
     };
@@ -881,33 +878,33 @@
       sfx("sting");
       if (sid === "elena" && eid === "receipt") {
         state.elenaCleared = true;
-        state.spNote = "Glasshouse supply slip verified. Elena Vance is cleared of the murder window.";
-        state.hallSpeaker = { name:"ELENA VANCE (RELIEVED)", avatar:getPortrait("elena","neutral"), line:"Thank you, Superintendent—I was ordering stock at 22:12." };
+        state.spNote = "Glasshouse supply slip entered into the record.";
+        state.hallSpeaker = { name:"ELENA VANCE", avatar:getPortrait("elena","neutral"), line:"I was ordering stock at 22:12—just as the slip says." };
         if (state.elenaCleared && state.claraCleared) unlockAch("innocents_cleared");
         renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
       }
       if (sid === "elena" && eid === "orchid_tag") {
         state.elenaOrchidExposed = true;
-        state.spNote = "Nursery tag noted: Elena was trading orchids privately, though motive alone isn't murder.";
-        state.hallSpeaker = { name:"ELENA VANCE (EXPOSED)", avatar:getPortrait("elena","pressed"), line:"Yes, I sold cuttings behind Arthur's back—but I didn't kill him!" };
+        state.spNote = "Nursery tag entered into the record.";
+        state.hallSpeaker = { name:"ELENA VANCE", avatar:getPortrait("elena","pressed"), line:"Yes, I sold cuttings behind Arthur's back—that doesn't prove murder!" };
         renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
       }
       if (sid === "clara" && eid === "register") {
         state.claraCleared = true;
-        state.spNote = "Blotter entry verified. Clara Higgins is cleared of suspicion.";
-        state.hallSpeaker = { name:"CLARA HIGGINS (RELIEVED)", avatar:getPortrait("clara","cleared"), line:"Thank heaven you checked the back of the register, detective!" };
+        state.spNote = "Blotter entry entered into the record.";
+        state.hallSpeaker = { name:"CLARA HIGGINS", avatar:getPortrait("clara","cleared"), line:"The Service Wing line matches my route." };
         if (state.elenaCleared && state.claraCleared) unlockAch("innocents_cleared");
         renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
       }
       if (sid === "marcus" && (eid === "register" || eid === "ledger" || eid === "shears")) {
         state.marcusHits.add(eid);
-        state.spNote = `Exhibit logged against Marcus Sterling (${state.marcusHits.size} strong proofs).`;
-        state.hallSpeaker = { name:"MARCUS STERLING (CORNERED)", avatar:getPortrait("marcus","cornered"), line:"No—that record was supposed to stay buried!" };
+        state.spNote = "Exhibit entered into the record.";
+        state.hallSpeaker = { name:"MARCUS STERLING", avatar:getPortrait("marcus","cornered"), line:"No—that record was supposed to stay buried!" };
         renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
       }
       state.shields -= 1;
-      state.spNote = `Irrelevant submission. Credibility reduced (${state.shields} remaining).`;
-      state.hallSpeaker = { name:SUSPECTS[sid].name.toUpperCase()+" (SMUG)", avatar:getPortrait(sid,"smug"), line:"You called the Superintendent for that? It proves nothing." };
+      state.spNote = `Submission rejected. Credibility reduced (${state.shields} remaining).`;
+      state.hallSpeaker = { name:SUSPECTS[sid].name.toUpperCase(), avatar:getPortrait(sid,"smug"), line:"You called the Superintendent for that? It proves nothing." };
       if (state.shields <= 0) {
         state.verdict = "dismissed"; updateStatus();
         openModal("BAD ENDING — CASE DISMISSED", `
@@ -939,13 +936,13 @@
         if (bothCleared && solidCase && state.shields === 3) {
           unlockAch("master_deduction"); state.verdict = "true";
           openModal("TRUE ENDING — MASTER DEDUCTION", `
-            <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" onerror="this.src='${ASSET_URLS.marcus}'" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">Every piece laid bare before the SP.</div></div></div>
+            <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">Every piece laid bare before the SP.</div></div></div>
             <button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
           `);
         } else if (solidCase) {
           state.verdict = "narrow";
           openModal("RESOLVED — NARROW CONVICTION", `
-            <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" onerror="this.src='${ASSET_URLS.marcus}'" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">Arrested—though loose ends remain.</div></div></div>
+            <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">Arrested—though loose ends remain.</div></div></div>
             <button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
           `);
         } else {
@@ -958,7 +955,7 @@
       } else {
         state.verdict = "wrong";
         openModal("BAD ENDING — WRONGFUL ARREST", `
-          <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait(who,'pressed')}" onerror="this.src='${ASSET_URLS[who]}'" alt="${SUSPECTS[who].name}" /><div><div class="speaker-name">${SUSPECTS[who].name.toUpperCase()}</div><div class="speaker-line">The real killer slips away into the storm.</div></div></div>
+          <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait(who,'pressed')}" alt="${SUSPECTS[who].name}" /><div><div class="speaker-name">${SUSPECTS[who].name.toUpperCase()}</div><div class="speaker-line">The real killer slips away into the storm.</div></div></div>
           <button class="btn btn-red" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
         `);
       }
