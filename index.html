@@ -9,11 +9,11 @@
     :root { --bg:#0c0e13; --panel:#141821; --panel-2:#1b212d; --gold:#d4af37; --gold-dim:#8c7224; --crimson:#b83232; --emerald:#2e8b6a; --text:#ece6d9; --muted:#9da3b0; --border:rgba(212,175,55,0.28); }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; overflow-x:hidden; }
-    .flash-overlay { position:fixed; inset:0; background:rgba(184,32,32,0.48); pointer-events:none; opacity:0; z-index:99; transition:opacity 0.25s ease; }
+    .flash-overlay { position:fixed; inset:0; background:rgba(184,32,32,0.48); pointer-events:none; opacity:0; z-index:110; transition:opacity 0.25s ease; }
     .flash-overlay.active { opacity:1; }
 
     /* Always-accessible Fullscreen toggle from frame 1 */
-    .global-fs-btn { position:fixed; top:10px; right:10px; z-index:120; background:rgba(10,12,16,0.88); color:var(--gold); border:1px solid var(--gold-dim); border-radius:7px; padding:6px 9px; font-size:12px; font-weight:700; cursor:pointer; backdrop-filter:blur(6px); }
+    .global-fs-btn { position:fixed; top:10px; right:10px; z-index:130; background:rgba(10,12,16,0.88); color:var(--gold); border:1px solid var(--gold-dim); border-radius:7px; padding:6px 9px; font-size:12px; font-weight:700; cursor:pointer; backdrop-filter:blur(6px); }
     .global-fs-btn:active { transform:scale(0.95); }
 
     .topbar { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 46px 8px 10px; background:#0a0c10; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:30; }
@@ -21,7 +21,7 @@
     .brand h1 { margin:0; font-size:12px; letter-spacing:0.4px; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .brand span { display:block; font-size:9.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .nav-btns { display:flex; gap:4px; flex-shrink:0; }
-    .btn { background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 7px; font-size:10.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .btn { background:var(--panel-2); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-size:10.5px; font-weight:600; cursor:pointer; white-space:nowrap; }
     .btn:active { transform:scale(0.96); }
     .btn-gold { background:rgba(212,175,55,0.16); border-color:var(--gold); color:var(--gold); }
     .btn-red { background:rgba(184,50,50,0.25); border-color:#d94a4a; color:#ffcccc; }
@@ -65,10 +65,11 @@
     .pill.done { border-color:var(--emerald); color:#8ee5c2; background:rgba(46,139,106,0.14); }
     .rooms { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:8px 10px; background:#10131a; }
     .room-btn { min-width:0; padding:7px 4px; border-radius:7px; background:var(--panel); border:1px solid rgba(255,255,255,0.1); color:var(--muted); text-align:center; cursor:pointer; }
-    .room-btn strong { display:block; font-size:10.5px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .room-btn span { display:block; font-size:9px; margin-top:1px; }
+    .room-btn strong { display:block; font-size:10px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .room-btn span { display:block; font-size:8.8px; margin-top:1px; }
     .room-btn.active { border-color:var(--gold); background:rgba(212,175,55,0.12); }
-    .room-btn.hall { border-color:rgba(184,50,50,0.6); background:rgba(184,50,50,0.12); }
+    .room-btn.hall { border-color:rgba(184,50,50,0.65); background:rgba(184,50,50,0.16); }
+    .room-btn.hall strong { color:#ffd0d0; }
     .stage-header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px 4px; }
     .stage-header h2 { margin:0; font-size:14px; color:var(--gold); letter-spacing:0.5px; }
     .mood-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:99px; border:1px solid var(--gold-dim); color:var(--gold); background:rgba(212,175,55,0.1); white-space:nowrap; text-transform:uppercase; }
@@ -98,6 +99,7 @@
     .narration-label { font-size:10px; font-weight:700; color:var(--gold); letter-spacing:0.6px; margin-bottom:3px; }
     .narration-body { font-size:12px; line-height:1.4; color:var(--text); white-space:normal; word-wrap:break-word; }
 
+    /* Storybox / Call Police Intermission */
     .story-overlay { position:fixed; inset:0; background:#07090d; z-index:80; display:none; flex-direction:column; justify-content:space-between; padding:14px 14px 18px; }
     .story-overlay.open { display:flex; }
     .story-top { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-right:42px; }
@@ -115,7 +117,7 @@
     .story-dot { width:8px; height:8px; border-radius:99px; background:rgba(255,255,255,0.2); }
     .story-dot.active { background:var(--gold); width:18px; }
 
-    .modal-backdrop { position:fixed; inset:0; background:rgba(6,8,12,0.88); display:none; align-items:center; justify-content:center; padding:12px; z-index:100; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(6,8,12,0.9); display:none; align-items:center; justify-content:center; padding:12px; z-index:100; }
     .modal-backdrop.open { display:flex; }
     .modal { width:100%; max-width:450px; max-height:92vh; overflow-y:auto; background:var(--panel); border:1px solid var(--gold); border-radius:12px; padding:14px; }
     .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px; }
@@ -133,22 +135,30 @@
     .ev-desc { font-size:12px; color:var(--text); margin:5px 0; line-height:1.4; }
     .choice-list { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
     .choice-btn { width:100%; text-align:left; padding:9px 10px; border-radius:7px; background:var(--panel-2); border:1px solid rgba(255,255,255,0.14); color:var(--text); font-size:12px; cursor:pointer; }
+    .choice-btn:active { border-color:var(--gold); }
     .portrait-lg { width:100%; max-height:220px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid var(--border); margin-bottom:8px; }
     .journal-entry { font-size:11.5px; padding:7px 9px; border-left:2px solid var(--gold-dim); background:#10141c; margin-bottom:6px; border-radius:4px; }
     .shields { display:flex; gap:6px; align-items:center; font-size:12px; color:var(--gold); margin-bottom:8px; }
     .hall-scene { position:relative; width:100%; aspect-ratio:16/9; border-radius:8px; overflow:hidden; border:1px solid var(--border); background:#080a0e; margin-bottom:10px; }
     .hall-scene img { width:100%; height:100%; object-fit:cover; display:block; }
-    .hall-tag { position:absolute; bottom:8px; transform:translateX(-50%); font-size:9.5px; font-weight:700; padding:3px 7px; border-radius:99px; background:rgba(10,12,16,0.85); border:1px solid rgba(212,175,55,0.45); color:var(--text); white-space:nowrap; }
+    .hall-hotspot { position:absolute; bottom:0; top:20%; transform:translateX(-50%); width:22%; background:transparent; border:none; cursor:pointer; padding:0; }
+    .hall-tag { position:absolute; bottom:8px; transform:translateX(-50%); font-size:9.5px; font-weight:700; padding:3px 7px; border-radius:99px; background:rgba(10,12,16,0.88); border:1px solid rgba(212,175,55,0.5); color:var(--text); white-space:nowrap; pointer-events:none; }
     .hall-tag.cleared { border-color:var(--emerald); color:#8ee5c2; }
     .hall-tag.cornered { border-color:#d94a4a; color:#ffb3b3; }
-    .speaker-box { display:flex; gap:10px; align-items:flex-start; background:#0e131c; border:1px solid var(--border); border-radius:8px; padding:9px; margin-bottom:10px; }
+    .speaker-box { display:flex; gap:10px; align-items:flex-start; background:#0e131c; border:1px solid var(--border); border-radius:8px; padding:9px; margin-bottom:8px; }
     .speaker-avatar { width:62px; height:76px; border-radius:6px; object-fit:cover; object-position:top; border:1px solid var(--gold); flex-shrink:0; background:#080a0e; }
     .speaker-name { font-size:10.5px; font-weight:700; color:var(--gold); letter-spacing:0.6px; margin-bottom:3px; }
     .speaker-line { font-size:12px; line-height:1.42; color:var(--text); }
+    .sp-strip { display:flex; gap:8px; align-items:center; padding:7px 9px; border-radius:8px; background:#0b1019; border:1px solid rgba(142,181,255,0.28); margin-bottom:8px; }
+    .sp-strip img { width:38px; height:46px; border-radius:5px; object-fit:cover; object-position:top; border:1px solid rgba(212,175,55,0.5); flex-shrink:0; }
+    .sp-strip div { font-size:11px; line-height:1.35; color:#d7e3ff; }
     .ach-item { padding:9px 10px; border-radius:8px; background:#0f131b; border:1px solid rgba(255,255,255,0.09); margin-bottom:8px; }
     .ach-item.unlocked { border-color:var(--emerald); background:rgba(46,139,106,0.12); }
     .ach-item strong { display:block; font-size:12.5px; color:var(--gold); }
     .ach-item span { display:block; font-size:11px; color:var(--muted); margin-top:2px; }
+    .guide-card { background:#0e131d; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; }
+    .guide-card h4 { margin:0 0 6px; font-size:13.5px; color:var(--gold); }
+    .guide-card p { margin:0; font-size:12px; line-height:1.48; color:var(--text); }
   </style>
 </head>
 <body>
@@ -178,7 +188,7 @@
       <div class="menu-stack">
         <button class="menu-btn primary" id="menuNewGame"><span>New Game</span><span>Case Select →</span></button>
         <button class="menu-btn" id="menuLoadSave"><span>Save / Load Game</span><span id="saveMeta">No Save</span></button>
-        <button class="menu-btn" id="menuOptions"><span>Options</span><span>Audio &amp; FX</span></button>
+        <button class="menu-btn" id="menuOptions"><span>Options</span><span>⚙ Settings</span></button>
         <button class="menu-btn" id="menuAchievements"><span>Achievements</span><span id="achMeta">0/4</span></button>
       </div>
     </div>
@@ -199,20 +209,14 @@
           <img src="./assets/study.jpg" onerror="this.style.display='none'" alt="Case 001" />
           <div class="case-slot-body">
             <strong>Case 001: The Midnight Study</strong>
-            <span>Vance Estate · 3 Rooms · Prologue, Flipside &amp; Grand Hall</span>
+            <span>Vance Estate · 3 Rooms · Prologue, Flipside &amp; SP Showdown</span>
           </div>
         </button>
         <div class="case-slot locked">
-          <div class="case-slot-body">
-            <strong>Case 002</strong>
-            <span>Coming Soon in Future Updates</span>
-          </div>
+          <div class="case-slot-body"><strong>Case 002</strong><span>Coming Soon in Future Updates</span></div>
         </div>
         <div class="case-slot locked">
-          <div class="case-slot-body">
-            <strong>Case 003</strong>
-            <span>Coming Soon in Future Updates</span>
-          </div>
+          <div class="case-slot-body"><strong>Case 003</strong><span>Coming Soon in Future Updates</span></div>
         </div>
       </div>
     </div>
@@ -223,7 +227,7 @@
     <div class="story-top">
       <div class="story-tag" id="storyCounter">PROLOGUE · 1 / 4</div>
       <div style="display:flex;gap:6px;">
-        <button class="btn" id="btnStoryMute">🔊</button>
+        <button class="btn" id="btnStoryOptions" title="Options">⚙</button>
         <button class="btn" id="btnSkipStory">Skip</button>
       </div>
     </div>
@@ -238,32 +242,50 @@
     </div>
   </section>
 
+  <!-- Call Police Intermission -->
+  <section class="story-overlay" id="callPoliceOverlay" aria-label="Call Police Transition">
+    <div class="story-top">
+      <div class="story-tag">FINAL DEDUCTION · SUMMON POLICE</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" id="btnCancelCall">← Back</button>
+      </div>
+    </div>
+    <div class="story-stage" id="callPoliceStage">
+      <img src="./assets/call_police.jpg" onerror="this.src='./assets/hallway.jpg'" alt="Calling the Police" />
+    </div>
+    <div class="story-box" id="callPoliceBox">
+      <div class="story-title">DETECTIVE</div>
+      <div class="story-line">"Let's call the police now. It's time to gather everyone in the Grand Hall in front of the Superintendent."</div>
+      <div class="story-actions">
+        <span style="font-size:10.5px;color:var(--muted);">Unlocks Grand Hall Showdown</span>
+        <button class="btn btn-gold" id="btnEnterGrandHall">Tap to Enter Hall →</button>
+      </div>
+    </div>
+  </section>
+
   <!-- Main Investigation HUD -->
   <header class="topbar">
     <div class="brand"><h1>FINAL DEDUCTION</h1><span>A Mystique Point Initiative</span></div>
     <div class="nav-btns">
-      <button class="btn" id="btnMenuHUD">Menu</button>
       <button class="btn" id="btnNotebook">Log <span id="journalCount">1</span></button>
       <button class="btn btn-gold" id="btnEvidence">Locker <span id="evCount">0</span></button>
-      <button class="btn" id="btnMute" title="Toggle Ambience & Audio">🔊</button>
+      <button class="btn" id="btnOptionsHUD" title="Options & Guide">⚙</button>
     </div>
   </header>
   <section class="status-wrap">
     <div class="progress-row"><div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div><strong id="progressPct">0%</strong><span style="color:var(--muted)">|</span><span id="truthLabel">Truth 0%</span></div>
     <div class="milestones" id="milestoneStrip">
       <div class="pill done">✓ Arrival</div>
-      <div class="pill" id="mClues">Key Clues: 0/6</div>
-      <div class="pill" id="mWeapon">Weapon: ?</div>
-      <div class="pill" id="mAlibi">False Alibi: 0/1</div>
+      <div class="pill" id="mClues">Clues: 0/6</div>
       <div class="pill" id="mCleared">Cleared: 0/2</div>
-      <div class="pill" id="mCulprit">Culprit: ?</div>
+      <div class="pill" id="mVerdict">Verdict: ?</div>
     </div>
   </section>
   <nav class="rooms">
     <button class="room-btn active" data-room="study"><strong>Study</strong><span>Crime Scene</span></button>
     <button class="room-btn" data-room="conservatory"><strong>Greenhouse</strong><span>Glasshouse</span></button>
     <button class="room-btn" data-room="hallway"><strong>Hallway</strong><span>West Wing</span></button>
-    <button class="room-btn hall" id="btnHall"><strong>Grand Hall</strong><span>Gather All</span></button>
+    <button class="room-btn hall" id="btnHall"><strong>Final Deduction</strong><span>Call Police</span></button>
   </nav>
   <div class="stage-header"><h2 id="roomTitle">THE STUDY</h2><div class="mood-badge" id="moodBadge">STIFLING SILENCE</div></div>
   <div class="scene-sub" id="roomSub">Tap objects directly inside the scene to investigate. Zero markers.</div>
@@ -271,18 +293,20 @@
   <section class="suspects-grid" id="suspectsGrid"></section>
   <footer class="narration-dock">
     <img class="det-avatar" id="detAvatar" src="" alt="Detective" />
-    <div class="narration-text"><div class="narration-label" id="narrationLabel">DETECTIVE — COLD OPEN</div><div class="narration-body" id="narrationBody">Tap objects inside each room to gather evidence, flip items 180° both ways in your Locker, clear the innocent in the Grand Hall, then break Marcus Sterling.</div></div>
+    <div class="narration-text"><div class="narration-label" id="narrationLabel">DETECTIVE — COLD OPEN</div><div class="narration-body" id="narrationBody">Tap objects inside each room to gather evidence, flip items 180° in your Locker, question suspects, then tap Final Deduction when you're ready to summon the SP of Police.</div></div>
   </footer>
   <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><div class="modal-head"><h3 id="modalTitle">Modal</h3><button class="btn" id="btnCloseModal">Close</button></div><div id="modalContent"></div></div></div>
 
   <script>
     const SAVE_KEY = "mystique_final_deduction_save_v1";
     const ACH_KEY = "mystique_final_deduction_ach_v1";
+    const GUIDE_SEEN_KEY = "mystique_final_deduction_guide_seen_v1";
+
     const ASSET_URLS = {
       study: "./assets/study.jpg", conservatory: "./assets/conservatory.jpg", hallway: "./assets/hallway.jpg",
       prologue_arrival: "./assets/prologue_arrival.jpg", prologue_doors: "./assets/prologue_doors.jpg",
       prologue_chime: "./assets/prologue_chime.jpg", murder_reveal: "./assets/murder_reveal.jpg",
-      grand_hall: "./assets/grand_hall.jpg",
+      call_police: "./assets/call_police.jpg", grand_hall: "./assets/grand_hall.jpg", sp_police: "./assets/sp_police.jpg",
       detective: "./assets/detective.jpg", elena: "./assets/elena.jpg", marcus: "./assets/marcus.jpg", clara: "./assets/clara.jpg",
       elena_shaken: "./assets/elena_shaken.jpg", clara_relieved: "./assets/clara_relieved.jpg",
       marcus_cornered: "./assets/marcus_cornered.jpg", marcus_smug: "./assets/marcus_smug.jpg",
@@ -301,14 +325,21 @@
       { title:"10:04 PM — THE SCREAM IN THE STUDY", img:ASSET_URLS.murder_reveal, fallback:ASSET_URLS.study, reveal:true, line:"A sudden flash, a shattered candlestick, and Lord Arthur's final cry cut short behind locked oak." }
     ];
 
+    const GUIDE_CARDS = [
+      { title:"1 / 4 · Zero-Marker Rooms", text:"Switch between the Study, Greenhouse, and Hallway using the room bar. Tap objects directly inside the artwork—there are no glowing outlines or markers." },
+      { title:"2 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap an item or Flip 180° to check the reverse side for hidden stamps, dates, and ink impressions—flip both ways anytime." },
+      { title:"3 / 4 · Suspects & Mood Remarks", text:"Tap any suspect card below the scene to ask questions, Press them on weak spots, or Present an exhibit. Watch the room mood remark and portrait expressions shift as pressure builds." },
+      { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Tap Final Deduction when you are ready to call the Superintendent of Police. Inside the Grand Hall, tap silhouettes to submit real evidence, clear the innocent, and accuse the culprit. Wrong exhibits cost Credibility Shields." }
+    ];
+
     const ACHIEVEMENTS = [
       { id:"first_flip", title:"Reverse Angle", desc:"Flip any piece of evidence 180° to inspect its backside." },
-      { id:"innocents_cleared", title:"Presumption of Innocence", desc:"Clear both Elena and Clara in the Grand Hall." },
+      { id:"innocents_cleared", title:"Presumption of Innocence", desc:"Clear both Elena and Clara with proof in front of the SP." },
       { id:"case_closed", title:"Case 001 Closed", desc:"Convict Marcus Sterling in the Grand Hall." },
       { id:"master_deduction", title:"Master Deduction", desc:"Solve Case 001 with both innocents cleared and all 3 shields intact." }
     ];
 
-    let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0;
+    let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0;
     const NOIR_SCALES = {
       study:        [146.83, 174.61, 220.00, 261.63, 220.00, 196.00],
       conservatory: [164.81, 196.00, 246.94, 293.66, 246.94, 220.00],
@@ -317,9 +348,7 @@
       critical:     [110.00, 116.54, 155.56, 164.81, 146.83, 110.00]
     };
 
-    function loadUnlockedAch() {
-      try { return new Set(JSON.parse(localStorage.getItem(ACH_KEY) || "[]")); } catch { return new Set(); }
-    }
+    function loadUnlockedAch() { try { return new Set(JSON.parse(localStorage.getItem(ACH_KEY) || "[]")); } catch { return new Set(); } }
     let unlockedAch = loadUnlockedAch();
     function unlockAch(id) {
       if (!unlockedAch.has(id)) {
@@ -450,35 +479,32 @@
     function createFreshState() {
       return {
         room:"study", found:new Set(), flipped:new Set(), logged:new Set(), shields:3,
-        elenaCleared:false, claraCleared:false, elenaExplained:false, claraExplained:false,
-        marcusAlibiBroken:false, marcusMotiveExposed:false, weaponProven:false,
+        elenaCleared:false, claraCleared:false, marcusHits:new Set(), verdict:null,
         journal:["9:30 PM — Summoned to Vance Estate ahead of the codicil signing."],
-        showdownDone:{ alibi:false, motive:false, weapon:false },
-        hallSpeaker:{ name:"DETECTIVE", avatar:ASSET_URLS.detective, line:"Everyone is gathered in the Grand Hall. Clear the innocent with proof—then break Marcus Sterling." }
+        hallSpeaker:{ name:"DETECTIVE", avatar:ASSET_URLS.detective, line:"Superintendent, everyone is present. Tap a silhouette to submit evidence, clear the innocent, and expose the culprit." },
+        spNote:"Present physical proof—unsupported claims will be rejected."
       };
     }
     let state = createFreshState();
 
     function saveGame() {
-      const payload = {
-        ...state,
-        found:[...state.found], flipped:[...state.flipped], logged:[...state.logged],
-        savedAt:new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" })
-      };
+      const payload = { ...state, found:[...state.found], flipped:[...state.flipped], logged:[...state.logged], marcusHits:[...state.marcusHits], savedAt:new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }) };
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(payload)); updateMenuMeta(); return true; } catch { return false; }
     }
     function loadGame() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return false;
+        const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
         const p = JSON.parse(raw);
-        state = { ...createFreshState(), ...p, found:new Set(p.found||[]), flipped:new Set(p.flipped||[]), logged:new Set(p.logged||[]) };
+        state = { ...createFreshState(), ...p, found:new Set(p.found||[]), flipped:new Set(p.flipped||[]), logged:new Set(p.logged||[]), marcusHits:new Set(p.marcusHits||[]) };
         renderRoom(state.room || "study"); renderSuspects(); document.getElementById("journalCount").textContent = state.journal.length;
         return true;
       } catch { return false; }
     }
 
     function showScreen(id) {
+      closeModal();
+      document.getElementById("storyOverlay").classList.remove("open");
+      document.getElementById("callPoliceOverlay").classList.remove("open");
       ["splashScreen","menuScreen","caseScreen"].forEach(s => document.getElementById(s).classList.toggle("open", s === id));
     }
 
@@ -486,15 +512,11 @@
       const urls = [...new Set(Object.values(ASSET_URLS))];
       let done = 0;
       const update = () => {
-        done++;
-        const pct = Math.min(100, Math.round((done / urls.length) * 100));
+        done++; const pct = Math.min(100, Math.round((done / urls.length) * 100));
         document.getElementById("loadFill").style.width = pct + "%";
         document.getElementById("loadStatus").textContent = `Loading case assets... ${pct}%`;
       };
-      urls.forEach(u => {
-        const im = new Image();
-        im.onload = update; im.onerror = update; im.src = u;
-      });
+      urls.forEach(u => { const im = new Image(); im.onload = update; im.onerror = update; im.src = u; });
     }
 
     const allItems = () => [...ROOMS.study.items, ...ROOMS.conservatory.items, ...ROOMS.hallway.items];
@@ -508,21 +530,19 @@
 
     function updateStatus() {
       const realFound = allItems().filter(i => i.real && state.found.has(i.id)).length;
-      const clearedCount = (state.elenaCleared || state.elenaExplained ? 1 : 0) + (state.claraCleared || state.claraExplained ? 1 : 0);
-      const alibiCount = state.marcusAlibiBroken ? 1 : 0;
-      const weaponDone = state.flipped.has("shears") || state.weaponProven;
-      const pct = Math.min(100, Math.round((realFound * 10) + (clearedCount * 10) + (alibiCount * 10) + (weaponDone ? 10 : 0)));
+      const clearedCount = (state.elenaCleared ? 1 : 0) + (state.claraCleared ? 1 : 0);
+      const pct = Math.min(100, Math.round((realFound * 10) + (clearedCount * 10) + (state.marcusHits.size * 6.5)));
       document.getElementById("progressBar").style.width = pct + "%"; document.getElementById("progressPct").textContent = pct + "%";
       document.getElementById("truthLabel").textContent = `Truth ${pct}%`; document.getElementById("evCount").textContent = state.found.size;
       const setPill = (id, text, done) => { const el = document.getElementById(id); el.textContent = text; el.classList.toggle("done", done); };
-      setPill("mClues", `Key Clues: ${realFound}/6`, realFound === 6); setPill("mWeapon", `Weapon: ${weaponDone ? "Shears ✓" : "?"}`, weaponDone);
-      setPill("mAlibi", `False Alibi: ${alibiCount}/1`, alibiCount === 1); setPill("mCleared", `Cleared: ${clearedCount}/2`, clearedCount === 2);
-      setPill("mCulprit", `Culprit: ${state.showdownDone.alibi && state.showdownDone.weapon ? "Marcus ✓" : "?"}`, state.showdownDone.alibi && state.showdownDone.weapon);
+      setPill("mClues", `Clues: ${realFound}/6`, realFound === 6);
+      setPill("mCleared", `Cleared: ${clearedCount}/2`, clearedCount === 2);
+      setPill("mVerdict", `Verdict: ${state.verdict ? "Sealed ✓" : "?"}`, !!state.verdict);
       const badge = document.getElementById("moodBadge"), box = document.getElementById("sceneBox");
       box.classList.remove("tense","critical"); badge.classList.remove("tense","critical");
       let activeMood = ROOMS[state.room].moodKey;
-      if (state.marcusAlibiBroken && state.marcusMotiveExposed) { badge.textContent="FRACTURED"; badge.classList.add("critical"); box.classList.add("critical"); activeMood="critical"; }
-      else if (state.marcusAlibiBroken || state.marcusMotiveExposed || state.flipped.has("shears")) { badge.textContent="CORNERED"; badge.classList.add("tense"); box.classList.add("tense"); activeMood="tense"; }
+      if (state.marcusHits.size >= 2) { badge.textContent="FRACTURED"; badge.classList.add("critical"); box.classList.add("critical"); activeMood="critical"; }
+      else if (state.marcusHits.size >= 1 || state.flipped.has("shears")) { badge.textContent="CORNERED"; badge.classList.add("tense"); box.classList.add("tense"); activeMood="tense"; }
       else badge.textContent = ROOMS[state.room].mood;
       applyAmbienceMood(activeMood);
     }
@@ -547,10 +567,10 @@
       const grid = document.getElementById("suspectsGrid"); grid.innerHTML = "";
       Object.entries(SUSPECTS).forEach(([id, s]) => {
         let statusText="UNVERIFIED", statusCls="tag-status", src=s.img;
-        if (id==="elena" && (state.elenaCleared || state.elenaExplained)) { statusText="CLEARED"; statusCls+=" cleared"; }
-        if (id==="clara" && (state.claraCleared || state.claraExplained)) { statusText="CLEARED"; statusCls+=" cleared"; src=getPortrait("clara","cleared"); }
-        if (id==="marcus" && (state.marcusAlibiBroken || state.marcusMotiveExposed)) {
-          statusText = state.marcusAlibiBroken && state.marcusMotiveExposed ? "CORNERED" : "SHAKEN";
+        if (id==="elena" && state.elenaCleared) { statusText="CLEARED"; statusCls+=" cleared"; }
+        if (id==="clara" && state.claraCleared) { statusText="CLEARED"; statusCls+=" cleared"; src=getPortrait("clara","cleared"); }
+        if (id==="marcus" && state.marcusHits.size > 0) {
+          statusText = state.marcusHits.size >= 2 ? "CORNERED" : "SHAKEN";
           statusCls += " broken"; src = getPortrait("marcus","cornered");
         }
         const card = document.createElement("div"); card.className = "suspect-card";
@@ -560,16 +580,41 @@
     }
 
     function openModal(title, html) { document.getElementById("modalTitle").textContent = title; document.getElementById("modalContent").innerHTML = html; document.getElementById("modalBackdrop").classList.add("open"); }
-    const closeModal = () => document.getElementById("modalBackdrop").classList.remove("open");
+    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+
+    function openFieldGuide(idx = 0) {
+      guideIdx = idx;
+      const g = GUIDE_CARDS[idx];
+      const isLast = idx === GUIDE_CARDS.length - 1;
+      openModal("Field Guide — How to Play", `
+        <div class="guide-card"><h4>${g.title}</h4><p>${g.text}</p></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" onclick="try{localStorage.setItem(GUIDE_SEEN_KEY,'1')}catch{};closeModal();">Skip Guide</button>
+          <button class="btn btn-gold" style="flex:1;" onclick="${isLast ? "try{localStorage.setItem(GUIDE_SEEN_KEY,'1')}catch{};closeModal();" : `openFieldGuide(${idx+1})`}">${isLast ? "Start Investigating ✓" : "Next Tip →"}</button>
+        </div>
+      `);
+    }
+    window.openFieldGuide = openFieldGuide;
+
+    function openOptionsModal() {
+      sfx("tap");
+      openModal("Options & Pause", `
+        <div class="choice-list">
+          <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="closeModal()">▶ Resume Game</button>
+          <button class="choice-btn" onclick="openFieldGuide(0)">📘 Field Guide (UI &amp; Controls)</button>
+          <button class="choice-btn" onclick="toggleMute();openOptionsModal();">🔊 Audio &amp; SFX: ${muted ? "OFF" : "ON"}</button>
+          <button class="choice-btn" onclick="redFlashEnabled=!redFlashEnabled;openOptionsModal();">⚡ Red Flash FX: ${redFlashEnabled ? "ON" : "OFF"}</button>
+          <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="saveGame();showScreen('menuScreen');">💾 Save &amp; Exit to Main Menu</button>
+        </div>
+      `);
+    }
+    window.openOptionsModal = openOptionsModal;
 
     function renderStoryBeat(idx) {
       storyIndex = idx;
-      const beat = STORY_BEATS[idx];
-      const isLast = idx === STORY_BEATS.length - 1;
+      const beat = STORY_BEATS[idx], isLast = idx === STORY_BEATS.length - 1;
       document.getElementById("storyCounter").textContent = beat.reveal ? "MURDER REVEAL · 10:04 PM" : `PROLOGUE · ${idx + 1} / ${STORY_BEATS.length}`;
-      const img = document.getElementById("storyImg");
-      img.onerror = () => { img.src = beat.fallback; };
-      img.src = beat.img;
+      const img = document.getElementById("storyImg"); img.onerror = () => { img.src = beat.fallback; }; img.src = beat.img;
       document.getElementById("storyStage").classList.toggle("reveal", beat.reveal);
       document.getElementById("storyBox").classList.toggle("reveal", beat.reveal);
       document.getElementById("storyTitle").textContent = beat.title;
@@ -578,11 +623,14 @@
       document.getElementById("storyDots").innerHTML = STORY_BEATS.map((_, i) => `<div class="story-dot ${i === idx ? "active" : ""}"></div>`).join("");
       if (beat.reveal) { sfx("sting"); triggerDrama(true); }
     }
-
     function advanceStory() {
       sfx("tap");
       if (storyIndex < STORY_BEATS.length - 1) renderStoryBeat(storyIndex + 1);
-      else { document.getElementById("storyOverlay").classList.remove("open"); renderRoom("study"); saveGame(); }
+      else {
+        document.getElementById("storyOverlay").classList.remove("open");
+        renderRoom("study"); saveGame();
+        if (!localStorage.getItem(GUIDE_SEEN_KEY)) openFieldGuide(0);
+      }
     }
 
     function inspectItem(item) {
@@ -608,12 +656,7 @@
       const toggleFlip = () => {
         sfx("flip");
         if (state.flipped.has(item.id)) state.flipped.delete(item.id);
-        else {
-          state.flipped.add(item.id); unlockAch("first_flip");
-          if (item.id === "shears") addJournal("WEAPON CONFIRMED: Iron Pruning Shears carry Vance Estate #04 mark.", "flip:shears");
-          if (item.id === "register") addJournal("TIMELINE LOGGED: West Corridor — M.S. 21:58 inside Guest Register.", "flip:register");
-          if (item.id === "ledger") addJournal("MOTIVE LOGGED: Sterling Holdings — M.S. 21:55 stamp.", "flip:ledger");
-        }
+        else { state.flipped.add(item.id); unlockAch("first_flip"); }
         updateStatus(); showItemDetail(item);
       };
       document.getElementById("btnFlipItem").onclick = toggleFlip;
@@ -632,16 +675,20 @@
 
     function openInterrogation(id) {
       sfx("tap"); const s = SUSPECTS[id], inv = allItems().filter(i => state.found.has(i.id));
-      const baseMood = (id === "clara" && (state.claraCleared || state.claraExplained)) ? "cleared" : (id === "marcus" && state.marcusAlibiBroken) ? "cornered" : "neutral";
-      openModal(`Interrogate: ${s.name}`, `<img class="portrait-lg" id="interrogateImg" src="${getPortrait(id,baseMood)}" onerror="this.src='${s.img}'" alt="${s.name}" /><div class="ev-desc" id="suspectReply"><strong>Alibi:</strong> "${s.alibi}"</div><div class="choice-list">${s.topics.map((t,idx)=>`<button class="choice-btn" onclick="askTopic('${id}',${idx})">Ask: ${t.q}</button>`).join("")}<button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi</button><button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence from Locker (${inv.length})</button></div>`);
+      const baseMood = (id==="clara" && state.claraCleared) ? "cleared" : (id==="marcus" && state.marcusHits.size>0) ? "cornered" : "neutral";
+      openModal(`Interrogate: ${s.name}`, `<img class="portrait-lg" id="interrogateImg" src="${getPortrait(id,baseMood)}" onerror="this.src='${s.img}'" alt="${s.name}" /><div class="ev-desc" id="suspectReply"><strong>Alibi:</strong> "${s.alibi}"</div><div class="choice-list">${s.topics.map((t,idx)=>`<button class="choice-btn" onclick="askTopic('${id}',${idx})">Ask: ${t.q}</button>`).join("")}<button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi</button><button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence (${inv.length})</button></div>`);
     }
     window.askTopic = (id, idx) => { sfx("tap"); document.getElementById("suspectReply").innerHTML = `<strong>${SUSPECTS[id].name}:</strong> "${SUSPECTS[id].topics[idx].a}"`; };
-    window.pressSuspect = (id) => { sfx("sting"); const s = SUSPECTS[id], img = document.getElementById("interrogateImg"); if (img) img.src = getPortrait(id,"pressed"); triggerDrama(true); document.getElementById("suspectReply").innerHTML = `<strong>PRESS — ${s.name}:</strong> "${s.pressReply}"`; addJournal(`PRESSED ${s.name}: Revealed hesitation under questioning.`, "press:"+id); };
+    window.pressSuspect = (id) => { sfx("sting"); const s = SUSPECTS[id], img = document.getElementById("interrogateImg"); if (img) img.src = getPortrait(id,"pressed"); triggerDrama(true); document.getElementById("suspectReply").innerHTML = `<strong>PRESS — ${s.name}:</strong> "${s.pressReply}"`; addJournal(`PRESSED ${s.name}.`, "press:"+id); };
     window.openPresentMenu = (id) => { const inv = allItems().filter(i => state.found.has(i.id)); if (!inv.length) { document.getElementById("suspectReply").innerHTML = `<em>No evidence in Locker yet.</em>`; return; } openModal(`Present to ${SUSPECTS[id].name}`, inv.map(i => `<button class="choice-btn" style="margin-bottom:6px;" onclick="presentEvidence('${id}','${i.id}')">${i.name}</button>`).join("")); };
     window.presentEvidence = (sid, eid) => {
       const s = SUSPECTS[sid], rx = s.presentReactions[eid];
       if (rx) {
-        sfx("sting"); if (rx.flag) state[rx.flag] = true; addJournal(`CONTRADICTION: Presented ${eid} to ${s.name}.`, `contra:${sid}:${eid}`); renderSuspects(); updateStatus();
+        sfx("sting");
+        if (sid==="elena" && eid==="receipt") state.elenaCleared = true;
+        if (sid==="clara" && eid==="register") state.claraCleared = true;
+        if (sid==="marcus" && (eid==="register"||eid==="ledger")) state.marcusHits.add(eid);
+        addJournal(`CONTRADICTION: ${eid} → ${s.name}.`, `contra:${sid}:${eid}`); renderSuspects(); updateStatus();
         openModal(`${s.name} — Reacts`, `<img class="portrait-lg" src="${getPortrait(sid,sid==='clara'?'cleared':'cornered')}" onerror="this.src='${s.img}'" alt="${s.name}" /><div class="evidence-card"><div class="ev-desc">${rx.msg}</div></div><button class="btn btn-gold" style="margin-top:10px;width:100%;" onclick="closeModal()">Continue Investigation</button>`);
         triggerDrama(true);
       } else {
@@ -649,64 +696,147 @@
       }
     };
 
-    function openHall() {
+    /* Final Deduction: Call Police -> Spoiler-free SP Showdown */
+    function openCallPolice() {
       sfx("sting");
-      const elenaCls = state.elenaExplained || state.elenaCleared ? "cleared" : "";
-      const claraCls = state.claraExplained || state.claraCleared ? "cleared" : "";
-      const marcusCls = state.showdownDone.alibi && state.showdownDone.weapon ? "cornered" : "";
-      openModal("GRAND HALL — GATHERING", `
+      document.getElementById("callPoliceOverlay").classList.add("open");
+    }
+
+    function openGrandHall() {
+      document.getElementById("callPoliceOverlay").classList.remove("open");
+      sfx("sting");
+      const elenaCls = state.elenaCleared ? "cleared" : "";
+      const claraCls = state.claraCleared ? "cleared" : "";
+      const marcusCls = state.marcusHits.size >= 2 ? "cornered" : "";
+      openModal("GRAND HALL — SP SHOWDOWN", `
         <div class="hall-scene">
           <img src="${ASSET_URLS.grand_hall}" onerror="this.src='${ASSET_URLS.hallway}'" alt="Grand Hall Silhouettes" />
-          <div class="hall-tag ${elenaCls}" style="left:36%;">${state.elenaExplained ? "Elena ✓" : "Elena"}</div>
-          <div class="hall-tag ${claraCls}" style="left:50%;">${state.claraExplained ? "Clara ✓" : "Clara"}</div>
-          <div class="hall-tag ${marcusCls}" style="left:68%;">${marcusCls ? "Marcus ✕" : "Marcus"}</div>
+          <button class="hall-hotspot" style="left:36%;" aria-label="Elena Vance" onclick="confrontInHall('elena')"></button>
+          <button class="hall-hotspot" style="left:50%;" aria-label="Clara Higgins" onclick="confrontInHall('clara')"></button>
+          <button class="hall-hotspot" style="left:68%;" aria-label="Marcus Sterling" onclick="confrontInHall('marcus')"></button>
+          <div class="hall-tag ${elenaCls}" style="left:36%;">${state.elenaCleared ? "Elena ✓" : "Elena"}</div>
+          <div class="hall-tag ${claraCls}" style="left:50%;">${state.claraCleared ? "Clara ✓" : "Clara"}</div>
+          <div class="hall-tag ${marcusCls}" style="left:68%;">${marcusCls ? "Marcus !" : "Marcus"}</div>
         </div>
-        <div class="speaker-box"><img class="speaker-avatar" src="${state.hallSpeaker.avatar}" onerror="this.src='${ASSET_URLS.detective}'" alt="${state.hallSpeaker.name}" /><div><div class="speaker-name">${state.hallSpeaker.name}</div><div class="speaker-line">${state.hallSpeaker.line}</div></div></div>
+        <div class="sp-strip">
+          <img src="${ASSET_URLS.sp_police}" onerror="this.src='${ASSET_URLS.detective}'" alt="SP of Police" />
+          <div><strong>SP OF POLICE:</strong> ${state.spNote}</div>
+        </div>
+        <div class="speaker-box">
+          <img class="speaker-avatar" src="${state.hallSpeaker.avatar}" onerror="this.src='${ASSET_URLS.detective}'" alt="${state.hallSpeaker.name}" />
+          <div><div class="speaker-name">${state.hallSpeaker.name}</div><div class="speaker-line">${state.hallSpeaker.line}</div></div>
+        </div>
         <div class="shields">Credibility Shields: ${"🛡️".repeat(state.shields)}</div>
         <div class="choice-list">
-          <button class="choice-btn" onclick="explainInnocent('elena')">${state.elenaExplained ? "✓ Cleared Elena (22:12 Botanical Slip)" : "Clear Elena Vance — Explain Her Alibi"}</button>
-          <button class="choice-btn" onclick="explainInnocent('clara')">${state.claraExplained ? "✓ Cleared Clara (22:01 Service Wing)" : "Clear Clara Higgins — Explain Her Alibi"}</button>
-          <button class="choice-btn" ${state.showdownDone.alibi?"disabled":""} onclick="attackClaim('alibi')">${state.showdownDone.alibi?"✓ Alibi Shattered (21:58 West Corridor)":"Break Marcus's 9:00 PM Alibi"}</button>
-          <button class="choice-btn" ${state.showdownDone.motive?"disabled":""} onclick="attackClaim('motive')">${state.showdownDone.motive?"✓ Motive Exposed (Sterling Holdings)":"Expose Marcus's Motive"}</button>
-          <button class="choice-btn" ${state.showdownDone.weapon?"disabled":""} onclick="attackClaim('weapon')">${state.showdownDone.weapon?"✓ Weapon Proven (Iron Shears)":"Prove the Murder Weapon"}</button>
+          <button class="choice-btn" onclick="confrontInHall('elena')">Submit Evidence — Elena Vance</button>
+          <button class="choice-btn" onclick="confrontInHall('clara')">Submit Evidence — Clara Higgins</button>
+          <button class="choice-btn" onclick="confrontInHall('marcus')">Submit Evidence — Marcus Sterling</button>
+          <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openAccusationMenu()">⚖ Name the Culprit (Final Verdict)</button>
         </div>
       `);
     }
-    window.explainInnocent = (who) => {
-      sfx("tap");
-      if (who === "elena") { state.elenaExplained = true; state.hallSpeaker = { name:"ELENA VANCE (RELIEVED)", avatar:getPortrait("elena","pressed"), line:"Thank you, detective—the greenhouse receipt proves I was locked inside at 22:12." }; addJournal("CLEARED ELENA in Grand Hall.", "hall:elena"); }
-      else { state.claraExplained = true; state.hallSpeaker = { name:"CLARA HIGGINS (RELIEVED)", avatar:getPortrait("clara","cleared"), line:"The Service Wing entry at 22:01 matches my route." }; addJournal("CLEARED CLARA in Grand Hall.", "hall:clara"); }
-      if (state.elenaExplained && state.claraExplained) unlockAch("innocents_cleared");
-      renderSuspects(); updateStatus(); openHall();
-    };
-    window.attackClaim = (claim) => {
+    window.openGrandHall = openGrandHall;
+
+    window.confrontInHall = (sid) => {
       const inv = allItems().filter(i => state.found.has(i.id));
-      const labels = { alibi:"Which item shatters Marcus's 9:00 PM alibi?", motive:"Which item proves Marcus's financial motive?", weapon:"Which item is the real murder weapon?" };
-      openModal("Present Counter-Evidence", `<p style="font-size:12px;">${labels[claim]}</p>${inv.length?inv.map(i=>`<button class="choice-btn" style="margin-bottom:6px;" onclick="resolveClaim('${claim}','${i.id}')">${i.name}</button>`).join(""):`<p style="font-size:12px;color:#ff9c9c;">No evidence in Locker yet.</p>`}`);
+      openModal(`Present Exhibit to SP — ${SUSPECTS[sid].name}`, `
+        <p style="font-size:12px;color:var(--muted);">Choose an exhibit from your Locker to submit against or for <strong>${SUSPECTS[sid].name}</strong>.</p>
+        ${inv.length ? inv.map(i => `<button class="choice-btn" style="margin-bottom:6px;" onclick="submitHallExhibit('${sid}','${i.id}')">${i.name} ${state.flipped.has(i.id)?"· 180° ✓":""}</button>`).join("") : `<p style="font-size:12px;color:#ff9c9c;">Your Locker is empty. Gather clues in the rooms first.</p>`}
+        <button class="btn" style="width:100%;margin-top:6px;" onclick="openGrandHall()">← Back to Hall</button>
+      `);
     };
-    window.resolveClaim = (claim, itemId) => {
-      const correctMap = { alibi:"register", motive:"ledger", weapon:"shears" };
-      if (correctMap[claim] === itemId) {
-        sfx("sting"); state.showdownDone[claim] = true;
-        if (claim==="alibi") state.marcusAlibiBroken = true; if (claim==="motive") state.marcusMotiveExposed = true; if (claim==="weapon") state.weaponProven = true;
-        state.hallSpeaker = { name:"MARCUS STERLING (CORNERED)", avatar:getPortrait("marcus","cornered"), line:"No—that record was supposed to stay buried in the hearth!" };
-        renderSuspects(); updateStatus();
-        if (state.showdownDone.alibi && state.showdownDone.motive && state.showdownDone.weapon) {
-          unlockAch("case_closed");
-          const bothCleared = state.elenaExplained && state.claraExplained;
-          if (bothCleared && state.shields === 3) unlockAch("master_deduction");
-          const outcome = bothCleared && state.shields === 3 ? "TRUE ENDING — MASTER DEDUCTION" : bothCleared ? "RESOLVED ENDING — INNOCENTS VINDICATED" : "PARTIAL CONVICTION";
-          openModal(outcome, `<div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" onerror="this.src='${ASSET_URLS.marcus}'" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">Case 001 is sealed.</div></div></div><button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Menu</button>`);
-          triggerDrama(true); return;
-        }
-        openHall(); triggerDrama(true);
-      } else {
-        state.shields -= 1; sfx("tap");
-        state.hallSpeaker = { name:"MARCUS STERLING (SMUG)", avatar:getPortrait("marcus","smug"), line:"Reach further, detective." };
-        if (state.shields <= 0) openModal("BAD ENDING — CASE DISMISSED", `<button class="btn btn-red" style="width:100%;" onclick="showScreen('menuScreen')">Return to Menu</button>`);
-        else openModal("Contradiction Rejected", `<p style="font-size:12px;">1 Credibility Shield lost (${state.shields} left).</p><button class="btn btn-gold" style="width:100%;" onclick="openHall()">Back</button>`);
-        triggerDrama(true);
+
+    window.submitHallExhibit = (sid, eid) => {
+      sfx("sting");
+      if (sid === "elena" && eid === "receipt") {
+        state.elenaCleared = true;
+        state.spNote = "Timestamp noted. Elena Vance is officially cleared of suspicion.";
+        state.hallSpeaker = { name:"ELENA VANCE (RELIEVED)", avatar:getPortrait("elena","pressed"), line:"Thank you, Superintendent—I never left the glasshouse during the chime." };
+        if (state.elenaCleared && state.claraCleared) unlockAch("innocents_cleared");
+        renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true);
+        return;
       }
+      if (sid === "clara" && eid === "register") {
+        state.claraCleared = true;
+        state.spNote = "Blotter entry verified. Clara Higgins is cleared of suspicion.";
+        state.hallSpeaker = { name:"CLARA HIGGINS (RELIEVED)", avatar:getPortrait("clara","cleared"), line:"Thank heaven you checked the back of the register, detective!" };
+        if (state.elenaCleared && state.claraCleared) unlockAch("innocents_cleared");
+        renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true);
+        return;
+      }
+      if (sid === "marcus" && (eid === "register" || eid === "ledger" || eid === "shears")) {
+        state.marcusHits.add(eid);
+        const lineMap = {
+          register:"Forged?! That blotter places you on the West Corridor at 21:58—minutes before the scream!",
+          ledger:"A stamped transfer under Sterling Holdings—your motive was burning in the hearth!",
+          shears:"Estate iron shears pulled from the dirt—your alibi no longer covers the weapon!"
+        };
+        state.spNote = `Exhibit logged against Marcus Sterling (${state.marcusHits.size}/3 strong proofs).`;
+        state.hallSpeaker = { name:"MARCUS STERLING (CORNERED)", avatar:getPortrait("marcus","cornered"), line:lineMap[eid] };
+        renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true);
+        return;
+      }
+      state.shields -= 1;
+      state.spNote = `Irrelevant submission. Credibility reduced (${state.shields} remaining).`;
+      state.hallSpeaker = { name:SUSPECTS[sid].name.toUpperCase()+" (SMUG)", avatar:getPortrait(sid,"smug"), line:"You called the Superintendent for that? It proves nothing." };
+      if (state.shields <= 0) {
+        state.verdict = "dismissed"; updateStatus();
+        openModal("BAD ENDING — CASE DISMISSED", `
+          <div class="sp-strip"><img src="${ASSET_URLS.sp_police}" onerror="this.src='${ASSET_URLS.detective}'" alt="SP" /><div><strong>SP OF POLICE:</strong> Too many baseless claims. I am closing this inquiry without an arrest.</div></div>
+          <button class="btn btn-red" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
+        `);
+      } else openGrandHall();
+      triggerDrama(true);
+    };
+
+    window.openAccusationMenu = () => {
+      openModal("Final Verdict — Name the Culprit", `
+        <div class="sp-strip"><img src="${ASSET_URLS.sp_police}" onerror="this.src='${ASSET_URLS.detective}'" alt="SP" /><div><strong>SP OF POLICE:</strong> One name, detective. Who murdered Lord Arthur Vance?</div></div>
+        <div class="choice-list">
+          <button class="choice-btn" onclick="finalizeVerdict('elena')">Accuse Elena Vance</button>
+          <button class="choice-btn" onclick="finalizeVerdict('clara')">Accuse Clara Higgins</button>
+          <button class="choice-btn" onclick="finalizeVerdict('marcus')">Accuse Marcus Sterling</button>
+        </div>
+        <button class="btn" style="width:100%;margin-top:8px;" onclick="openGrandHall()">← Cancel</button>
+      `);
+    };
+
+    window.finalizeVerdict = (who) => {
+      sfx("sting");
+      if (who === "marcus") {
+        unlockAch("case_closed");
+        const bothCleared = state.elenaCleared && state.claraCleared;
+        const solidCase = state.marcusHits.size >= 2;
+        if (bothCleared && solidCase && state.shields === 3) {
+          unlockAch("master_deduction");
+          state.verdict = "true";
+          openModal("TRUE ENDING — MASTER DEDUCTION", `
+            <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" onerror="this.src='${ASSET_URLS.marcus}'" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">I had the codicil—and still you laid every piece bare before the SP.</div></div></div>
+            <div class="evidence-card"><div class="ev-desc">Both Elena and Clara were formally cleared with proof, and Marcus was convicted with zero wasted shields.</div></div>
+            <button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
+          `);
+        } else if (solidCase) {
+          state.verdict = "narrow";
+          openModal("RESOLVED — NARROW CONVICTION", `
+            <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" onerror="this.src='${ASSET_URLS.marcus}'" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">You caught me—though your report left loose ends across the estate.</div></div></div>
+            <div class="evidence-card"><div class="ev-desc">Marcus is arrested, though ${bothCleared ? "credibility took blows during the inquiry." : "not every innocent suspect was formally cleared with evidence."}</div></div>
+            <button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
+          `);
+        } else {
+          state.verdict = "weak";
+          openModal("FLAWED VERDICT — APPEAL PENDING", `
+            <div class="sp-strip"><img src="${ASSET_URLS.sp_police}" onerror="this.src='${ASSET_URLS.detective}'" alt="SP" /><div><strong>SP OF POLICE:</strong> You named the right man, detective, but with almost no proof on the record. His lawyer will appeal by morning.</div></div>
+            <button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
+          `);
+        }
+      } else {
+        state.verdict = "wrong";
+        openModal("BAD ENDING — WRONGFUL ARREST", `
+          <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait(who,'pressed')}" onerror="this.src='${ASSET_URLS[who]}'" alt="${SUSPECTS[who].name}" /><div><div class="speaker-name">${SUSPECTS[who].name.toUpperCase()}</div><div class="speaker-line">You arrested the wrong person while the real killer slips away into the storm!</div></div></div>
+          <button class="btn btn-red" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
+        `);
+      }
+      updateStatus(); triggerDrama(true);
     };
 
     function toggleFullscreenSafe() {
@@ -715,9 +845,9 @@
       catch { setNarration("FULLSCREEN", "Use Chrome menu → Add to Home screen for app-mode fullscreen."); }
     }
     function toggleMute() {
-      muted = !muted; const lbl = muted ? "🔇" : "🔊";
-      document.getElementById("btnMute").textContent = lbl; document.getElementById("btnStoryMute").textContent = lbl;
-      if (muted && audioCtx && audioCtx.state === "running") audioCtx.suspend(); else if (!muted) { ensureAmbience(); updateStatus(); }
+      muted = !muted;
+      if (muted && audioCtx && audioCtx.state === "running") audioCtx.suspend();
+      else if (!muted) { ensureAmbience(); updateStatus(); }
     }
 
     document.getElementById("btnGlobalFullscreen").onclick = toggleFullscreenSafe;
@@ -733,32 +863,28 @@
       openModal("Save / Load Game", `
         <p style="font-size:12px;color:var(--muted);">Browser local storage saves your active Case 001 progress.</p>
         <div class="choice-list">
-          <button class="choice-btn" onclick="if(loadGame()){closeModal();showScreen(null);}">Load Saved Game</button>
+          <button class="choice-btn" onclick="if(loadGame()){showScreen(null);}">Load Saved Game</button>
           <button class="choice-btn" onclick="if(saveGame()){openModal('Saved','<p style=font-size:12px;>Progress saved locally.</p>');}">Save Current Progress</button>
         </div>
       `);
     };
-    document.getElementById("menuOptions").onclick = () => {
-      sfx("tap");
-      openModal("Options", `
-        <div class="choice-list">
-          <button class="choice-btn" onclick="toggleMute();openModal('Options','<p style=font-size:12px;>Audio toggled.</p>');">Audio: ${muted ? "Muted" : "Active"}</button>
-          <button class="choice-btn" onclick="redFlashEnabled=!redFlashEnabled;menuOptions.click();">Red Flash FX: ${redFlashEnabled ? "ON" : "OFF"}</button>
-        </div>
-      `);
-    };
+    document.getElementById("menuOptions").onclick = openOptionsModal;
+    document.getElementById("btnOptionsHUD").onclick = openOptionsModal;
+    document.getElementById("btnStoryOptions").onclick = openOptionsModal;
     document.getElementById("menuAchievements").onclick = () => {
       sfx("tap");
       openModal("Achievements", ACHIEVEMENTS.map(a => `<div class="ach-item ${unlockedAch.has(a.id)?'unlocked':''}"><strong>${unlockedAch.has(a.id)?'✓ ':''}${a.title}</strong><span>${a.desc}</span></div>`).join(""));
     };
 
     document.querySelectorAll(".room-btn[data-room]").forEach(btn => { btn.onclick = () => { sfx("tap"); renderRoom(btn.dataset.room); }; });
-    document.getElementById("btnMenuHUD").onclick = () => { saveGame(); showScreen("menuScreen"); };
-    document.getElementById("btnHall").onclick = openHall;
+    document.getElementById("btnHall").onclick = openCallPolice;
+    document.getElementById("btnCancelCall").onclick = () => { sfx("tap"); document.getElementById("callPoliceOverlay").classList.remove("open"); };
+    document.getElementById("btnEnterGrandHall").onclick = openGrandHall;
+    document.getElementById("callPoliceStage").onclick = openGrandHall;
+    document.getElementById("callPoliceBox").onclick = (e) => { if (!e.target.closest("button")) openGrandHall(); };
+
     document.getElementById("btnEvidence").onclick = openLocker;
     document.getElementById("btnCloseModal").onclick = closeModal;
-    document.getElementById("btnMute").onclick = toggleMute;
-    document.getElementById("btnStoryMute").onclick = toggleMute;
     document.getElementById("btnStoryNext").onclick = advanceStory;
     document.getElementById("storyStage").onclick = advanceStory;
     document.getElementById("storyBox").onclick = (e) => { if (!e.target.closest("button")) advanceStory(); };
