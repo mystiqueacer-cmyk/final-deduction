@@ -144,9 +144,9 @@
     .modal-head h3 { margin:0; font-size:14.5px; color:var(--gold); }
     .portrait-lg { width:100%; max-height:220px; object-fit:cover; object-position:50% 15%; border-radius:8px; border:1px solid var(--border); margin-bottom:8px; }
 
-    /* Landscape Interrogation & Evidence Modals: side-by-side so full art & choices fit */
+    /* Landscape Interrogation, Evidence & SP Showdown Modals */
     @media (orientation: landscape) {
-      .modal { max-width:760px; }
+      .modal { max-width:780px; }
       .interrogate-layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:12px; align-items:start; }
       .interrogate-layout .portrait-lg { max-height:250px; height:250px; margin-bottom:0; }
       .interrogate-layout .choice-list { margin-top:6px; gap:5px; max-height:210px; overflow-y:auto; padding-right:2px; }
@@ -155,7 +155,24 @@
       .ev-detail-layout .ev-stage { margin-bottom:0; }
       .ev-detail-layout .ev-flip-card { aspect-ratio:16/9; max-height:62dvh; }
       .ev-detail-layout .evidence-card { margin-bottom:0; }
+      .showdown-stage { display:grid; grid-template-columns:165px minmax(0,1fr); gap:12px; align-items:start; }
     }
+
+    .justice-wrap { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:11px; color:var(--gold); font-weight:700; }
+    .justice-bar { flex:1; height:10px; background:#090b10; border:1px solid rgba(212,175,55,0.45); border-radius:99px; overflow:hidden; }
+    .justice-fill { height:100%; background:linear-gradient(90deg,#b83232,#d4af37,#2e8b6a); transition:width 0.35s ease; }
+    .sp-banner { display:flex; gap:10px; align-items:center; padding:9px 10px; border-radius:9px; background:#0b1019; border:1px solid rgba(212,175,55,0.45); margin-bottom:10px; }
+    .sp-banner.positive { border-color:var(--emerald); background:rgba(46,139,106,0.14); }
+    .sp-banner.negative { border-color:#d94a4a; background:rgba(184,50,50,0.2); }
+    .sp-banner img { width:56px; height:68px; border-radius:7px; object-fit:cover; object-position:50% 15%; border:1px solid var(--gold); flex-shrink:0; }
+    .det-stage-box { background:#0e131c; border:1px solid var(--border); border-radius:9px; padding:10px; text-align:center; }
+    .det-stage-box img { width:100%; max-height:170px; object-fit:cover; object-position:50% 15%; border-radius:7px; border:1px solid var(--gold-dim); }
+    .pick-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px; }
+    .pick-card { background:var(--panel-2); border:1px solid rgba(255,255,255,0.14); border-radius:8px; overflow:hidden; cursor:pointer; color:var(--text); padding:0 0 8px; text-align:center; }
+    .pick-card:hover, .pick-card:active { border-color:var(--gold); }
+    .pick-card img { width:100%; aspect-ratio:3/4; object-fit:cover; object-position:50% 15%; display:block; }
+    .pick-card strong { display:block; font-size:11.5px; color:var(--gold); margin-top:6px; }
+    .pick-card span { display:block; font-size:9.5px; color:var(--muted); }
 
     .ev-stage { perspective:950px; margin-bottom:8px; cursor:pointer; }
     .ev-flip-card { position:relative; width:100%; aspect-ratio:16/9; transform-style:preserve-3d; transition:transform 0.6s cubic-bezier(0.22,1,0.36,1); border-radius:8px; border:1px solid var(--border); background:#090b10; }
@@ -169,22 +186,14 @@
     .evidence-card { background:var(--panel-2); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; margin-bottom:8px; }
     .ev-title { font-size:12.5px; font-weight:700; color:var(--gold); }
     .ev-desc { font-size:12px; color:var(--text); margin:5px 0; line-height:1.4; }
-    .choice-list { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
+    .choice-list { display:flex; flex-direction:column; gap:7px; margin-top:8px; }
     .choice-btn { width:100%; text-align:left; padding:9px 10px; border-radius:7px; background:var(--panel-2); border:1px solid rgba(255,255,255,0.14); color:var(--text); font-size:12px; cursor:pointer; }
     .choice-btn:active { border-color:var(--gold); }
     .journal-entry { font-size:11.5px; padding:7px 9px; border-left:2px solid var(--gold-dim); background:#10141c; margin-bottom:6px; border-radius:4px; }
-    .shields { display:flex; gap:6px; align-items:center; font-size:12px; color:var(--gold); margin-bottom:8px; }
-    .hall-scene { position:relative; width:100%; aspect-ratio:16/9; border-radius:8px; overflow:hidden; border:1px solid var(--border); background:#080a0e; margin-bottom:10px; }
-    .hall-scene img { width:100%; height:100%; object-fit:cover; display:block; }
-    .hall-hotspot { position:absolute; bottom:0; top:20%; transform:translateX(-50%); width:22%; background:transparent; border:none; cursor:pointer; padding:0; }
-    .hall-tag { position:absolute; bottom:8px; transform:translateX(-50%); font-size:9.5px; font-weight:700; padding:3px 7px; border-radius:99px; background:rgba(10,12,16,0.88); border:1px solid rgba(212,175,55,0.5); color:var(--text); white-space:nowrap; pointer-events:none; }
     .speaker-box { display:flex; gap:10px; align-items:flex-start; background:#0e131c; border:1px solid var(--border); border-radius:8px; padding:9px; margin-bottom:8px; }
     .speaker-avatar { width:62px; height:76px; border-radius:6px; object-fit:cover; object-position:50% 15%; border:1px solid var(--gold); flex-shrink:0; background:#080a0e; }
     .speaker-name { font-size:10.5px; font-weight:700; color:var(--gold); letter-spacing:0.6px; margin-bottom:3px; }
     .speaker-line { font-size:12px; line-height:1.42; color:var(--text); }
-    .sp-strip { display:flex; gap:8px; align-items:center; padding:7px 9px; border-radius:8px; background:#0b1019; border:1px solid rgba(142,181,255,0.28); margin-bottom:8px; }
-    .sp-strip img { width:38px; height:46px; border-radius:5px; object-fit:cover; object-position:50% 15%; border:1px solid rgba(212,175,55,0.5); flex-shrink:0; }
-    .sp-strip div { font-size:11px; line-height:1.35; color:#d7e3ff; }
     .ach-item { padding:9px 10px; border-radius:8px; background:#0f131b; border:1px solid rgba(255,255,255,0.09); margin-bottom:8px; }
     .ach-item.unlocked { border-color:var(--emerald); background:rgba(46,139,106,0.12); }
     .ach-item strong { display:block; font-size:12.5px; color:var(--gold); }
@@ -288,10 +297,31 @@
     </div>
     <div class="story-box" id="callPoliceBox">
       <div class="story-title">DETECTIVE</div>
-      <div class="story-line">"Let's call the police now. It's time to gather everyone in the Grand Hall in front of the Superintendent."</div>
+      <div class="story-line">"Let's call the police now. It's time to gather everyone in the Grand Hall before the Superintendent."</div>
       <div class="story-actions">
-        <span style="font-size:10.5px;color:var(--muted);">Unlocks Grand Hall Showdown</span>
-        <button class="btn btn-gold" id="btnEnterGrandHall">Tap to Enter Hall →</button>
+        <span style="font-size:10.5px;color:var(--muted);">Summons Grand Hall Gathering</span>
+        <button class="btn btn-gold" id="btnEnterSilhouettes">Tap to Gather →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grand Hall Silhouette Gathering Beat -->
+  <section class="story-overlay" id="silhouetteOverlay" aria-label="Grand Hall Gathering">
+    <div class="story-top">
+      <div class="story-tag">GRAND HALL · ALL PRESENT</div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" id="btnBackFromSilhouettes">← Back</button>
+      </div>
+    </div>
+    <div class="story-stage" id="silhouetteStage">
+      <img src="./assets/grand_hall.jpg" onerror="this.src='./assets/hallway.jpg'" alt="Grand Hall Silhouettes" />
+    </div>
+    <div class="story-box" id="silhouetteBox">
+      <div class="story-title">SUPERINTENDENT OF POLICE</div>
+      <div class="story-line">"Doors bolted. Nobody leaves this hall until the truth stands on record. Detective—begin."</div>
+      <div class="story-actions">
+        <span style="font-size:10.5px;color:var(--muted);">SP Showdown</span>
+        <button class="btn btn-gold" id="btnStartShowdown">Face the SP →</button>
       </div>
     </div>
   </section>
@@ -367,14 +397,14 @@
       { title:"1 / 4 · Zero-Marker Rooms", text:"Switch between the Study, Greenhouse, and Hallway using the room bar. Tap objects directly inside the artwork—there are no glowing outlines or markers." },
       { title:"2 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap directly on an evidence card to flip 180° and inspect the reverse side for hidden stamps, dates, and ink impressions." },
       { title:"3 / 4 · Suspects & Decision Trees", text:"Tap any suspect card to explore their question tree, Argue or Counter-Argue points, Press on weak spots, and only then Present proof." },
-      { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Tap Final Deduction when ready to summon the Superintendent of Police. Tap silhouettes to submit real evidence and decide who is responsible." }
+      { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Summon the SP of Police to face the room. Submit evidence, pick a suspect portrait to accuse, and survive the 3-round showdown on the Justice Bar." }
     ];
 
     const ACHIEVEMENTS = [
       { id:"first_flip", title:"Reverse Angle", desc:"Flip any piece of evidence 180° to inspect its backside." },
       { id:"innocents_cleared", title:"Presumption of Innocence", desc:"Verify both Elena and Clara's alibi records in front of the SP." },
-      { id:"case_closed", title:"Case 001 Closed", desc:"Convict Marcus Sterling in the Grand Hall." },
-      { id:"master_deduction", title:"Master Deduction", desc:"Solve Case 001 with both alibis verified and all 3 shields intact." }
+      { id:"case_closed", title:"Case 001 Closed", desc:"Convict Marcus Sterling in the Grand Hall showdown." },
+      { id:"master_deduction", title:"Master Deduction", desc:"Convict Marcus with the Justice Bar at 100%." }
     ];
 
     let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0;
@@ -517,35 +547,23 @@
         orchidOnlyReply:"That tag... Lord Arthur never sold orchids. Fine, I was selling cuttings quietly behind his back—that doesn't make me a killer!",
         bothRevealedReply:"Fine—you have both the glasshouse slip and the orchid tag. I was selling private cuttings to clear my debts, but I never set foot inside the Study.",
         tree: {
-          root: {
-            prompt:"Where do you start?",
-            options:[
-              { label:"Where were you at 10:00 PM?", reply:"Inside the Conservatory from 9:45 PM to 10:30 PM tending the orchids.", next:"alibiBranch" },
-              { label:"How was your relationship with Lord Arthur?", reply:"Strained. He threatened to cut my allowance unless I balanced my accounts.", next:"motiveBranch" },
-              { label:"Did you handle the pruning shears?", reply:"Only earlier on the bench. Anyone could carry them out.", next:"shearsBranch" }
-            ]
-          },
-          alibiBranch: {
-            prompt:"Follow-up",
-            options:[
-              { label:"Argue: The storm was loud—nobody saw you stay inside.", reply:"Counter-argue: A witness doesn't need to watch every minute if the potting bench stays damp.", next:"root" },
-              { label:"Counter-argue: Then why was the Study bolt locked?", reply:"Argue: Ask whoever had a reason to reach the desk before the chime.", next:"root" }
-            ]
-          },
-          motiveBranch: {
-            prompt:"Follow-up",
-            options:[
-              { label:"Argue: Cut allowances drive heirs to desperation.", reply:"Counter-argue: Spite doesn't explain a forged corridor entry.", next:"root" },
-              { label:"Counter-argue: You had no need to burn his ledger.", reply:"Argue: I wasn't even in the Study when the hearth was touched.", next:"root" }
-            ]
-          },
-          shearsBranch: {
-            prompt:"Follow-up",
-            options:[
-              { label:"Argue: Estate rivets don't lie.", reply:"Counter-argue: Anyone on the grounds can pick up a tool.", next:"root" },
-              { label:"Back to main questions", reply:"Ask what you like—it won't change the night.", next:"root" }
-            ]
-          }
+          root: { prompt:"Where do you start?", options:[
+            { label:"Where were you at 10:00 PM?", reply:"Inside the Conservatory from 9:45 PM to 10:30 PM tending the orchids.", next:"alibiBranch" },
+            { label:"How was your relationship with Lord Arthur?", reply:"Strained. He threatened to cut my allowance unless I balanced my accounts.", next:"motiveBranch" },
+            { label:"Did you handle the pruning shears?", reply:"Only earlier on the bench. Anyone could carry them out.", next:"shearsBranch" }
+          ]},
+          alibiBranch: { prompt:"Follow-up", options:[
+            { label:"Argue: The storm was loud—nobody saw you stay inside.", reply:"Counter-argue: A witness doesn't need to watch every minute if the potting bench stays damp.", next:"root" },
+            { label:"Counter-argue: Then why was the Study bolt locked?", reply:"Argue: Ask whoever had a reason to reach the desk before the chime.", next:"root" }
+          ]},
+          motiveBranch: { prompt:"Follow-up", options:[
+            { label:"Argue: Cut allowances drive heirs to desperation.", reply:"Counter-argue: Spite doesn't explain a forged corridor entry.", next:"root" },
+            { label:"Counter-argue: You had no need to burn his ledger.", reply:"Argue: I wasn't even in the Study when the hearth was touched.", next:"root" }
+          ]},
+          shearsBranch: { prompt:"Follow-up", options:[
+            { label:"Argue: Estate rivets don't lie.", reply:"Counter-argue: Anyone on the grounds can pick up a tool.", next:"root" },
+            { label:"Back to main questions", reply:"Ask what you like—it won't change the night.", next:"root" }
+          ]}
         },
         requiresPressForReveal:true
       },
@@ -556,35 +574,23 @@
         pressReply:"Please, sir, don't twist my words! I'm not admitting to anything without proof on the table.",
         revealReply:"Alright—I slipped into the Service Wing at 10:01 for a cloth because I lost the spare key last week. I never unlocked the Study!",
         tree: {
-          root: {
-            prompt:"Where do you start?",
-            options:[
-              { label:"Where were you at 10:00 PM?", reply:"In the East Pantry polishing silver until 10:15 PM.", next:"alibiBranch" },
-              { label:"How was your relationship with Lord Arthur?", reply:"Strict and unforgiving. One missing key could cost me my wages and reference.", next:"motiveBranch" },
-              { label:"What about the spare Study key?", reply:"I've never carried the master latch—only service linens.", next:"keyBranch" }
-            ]
-          },
-          alibiBranch: {
-            prompt:"Follow-up",
-            options:[
-              { label:"Argue: Pantry silver doesn't explain a hallway detour.", reply:"Counter-argue: A maid moves where the stains are—not where the guests plot.", next:"root" },
-              { label:"Counter-argue: Did you hear boots near the glasshouse?", reply:"Argue: Heavy boots before ten, then the chime.", next:"root" }
-            ]
-          },
-          motiveBranch: {
-            prompt:"Follow-up",
-            options:[
-              { label:"Argue: Fear of dismissal makes people panic.", reply:"Counter-argue: Panic isn't a murder weapon.", next:"root" },
-              { label:"Back to main questions", reply:"I'm telling you the truth, sir.", next:"root" }
-            ]
-          },
-          keyBranch: {
-            prompt:"Follow-up",
-            options:[
-              { label:"Argue: A dry key still fits a lock.", reply:"Counter-argue: Check the oil and the register before accusing me.", next:"root" },
-              { label:"Back to main questions", reply:"Please check the record.", next:"root" }
-            ]
-          }
+          root: { prompt:"Where do you start?", options:[
+            { label:"Where were you at 10:00 PM?", reply:"In the East Pantry polishing silver until 10:15 PM.", next:"alibiBranch" },
+            { label:"How was your relationship with Lord Arthur?", reply:"Strict and unforgiving. One missing key could cost me my wages and reference.", next:"motiveBranch" },
+            { label:"What about the spare Study key?", reply:"I've never carried the master latch—only service linens.", next:"keyBranch" }
+          ]},
+          alibiBranch: { prompt:"Follow-up", options:[
+            { label:"Argue: Pantry silver doesn't explain a hallway detour.", reply:"Counter-argue: A maid moves where the stains are—not where the guests plot.", next:"root" },
+            { label:"Counter-argue: Did you hear boots near the glasshouse?", reply:"Argue: Heavy boots before ten, then the chime.", next:"root" }
+          ]},
+          motiveBranch: { prompt:"Follow-up", options:[
+            { label:"Argue: Fear of dismissal makes people panic.", reply:"Counter-argue: Panic isn't a murder weapon.", next:"root" },
+            { label:"Back to main questions", reply:"I'm telling you the truth, sir.", next:"root" }
+          ]},
+          keyBranch: { prompt:"Follow-up", options:[
+            { label:"Argue: A dry key still fits a lock.", reply:"Counter-argue: Check the oil and the register before accusing me.", next:"root" },
+            { label:"Back to main questions", reply:"Please check the record.", next:"root" }
+          ]}
         },
         requiresPressForReveal:true,
         clearEvidence:["register"]
@@ -595,35 +601,23 @@
         opening:"A tragic night. Let the constables handle the paperwork.",
         pressReply:"I signed out downstairs and stayed in the smoking lounge. Nobody saw me near the West Corridor.",
         tree: {
-          root: {
-            prompt:"Where do you start?",
-            options:[
-              { label:"When did you last see Arthur?", reply:"Nine o'clock. Not a minute later.", next:"alibiBranch" },
-              { label:"How was your relationship with Lord Arthur?", reply:"Partners on paper, rivals in practice. He questioned every transfer.", next:"motiveBranch" },
-              { label:"Why were your ledgers near the hearth?", reply:"Routine reconciliation—hardly a crime.", next:"ledgerBranch" }
-            ]
-          },
-          alibiBranch: {
-            prompt:"Follow-up",
-            options:[
-              { label:"Argue: A smoking lounge isn't the West Corridor.", reply:"Counter-argue: Memories blur in a storm; produce proof, not guesses.", next:"root" },
-              { label:"Counter-argue: You knew the codicil was changing.", reply:"Argue: Business disputes happen in every firm.", next:"root" }
-            ]
-          },
-          motiveBranch: {
-            prompt:"Follow-up",
-            options:[
-              { label:"Argue: Audits expose liabilities fast.", reply:"Counter-argue: You're speculating without a signed voucher.", next:"root" },
-              { label:"Back to main questions", reply:"Ask carefully, detective.", next:"root" }
-            ]
-          },
-          ledgerBranch: {
-            prompt:"Follow-up",
-            options:[
-              { label:"Argue: Charred margins don't look accidental.", reply:"Counter-argue: Fireplaces hold ash—bring it to the Superintendent.", next:"root" },
-              { label:"Back to main questions", reply:"I've answered you.", next:"root" }
-            ]
-          }
+          root: { prompt:"Where do you start?", options:[
+            { label:"When did you last see Arthur?", reply:"Nine o'clock. Not a minute later.", next:"alibiBranch" },
+            { label:"How was your relationship with Lord Arthur?", reply:"Partners on paper, rivals in practice. He questioned every transfer.", next:"motiveBranch" },
+            { label:"Why were your ledgers near the hearth?", reply:"Routine reconciliation—hardly a crime.", next:"ledgerBranch" }
+          ]},
+          alibiBranch: { prompt:"Follow-up", options:[
+            { label:"Argue: A smoking lounge isn't the West Corridor.", reply:"Counter-argue: Memories blur in a storm; produce proof, not guesses.", next:"root" },
+            { label:"Counter-argue: You knew the codicil was changing.", reply:"Argue: Business disputes happen in every firm.", next:"root" }
+          ]},
+          motiveBranch: { prompt:"Follow-up", options:[
+            { label:"Argue: Audits expose liabilities fast.", reply:"Counter-argue: You're speculating without a signed voucher.", next:"root" },
+            { label:"Back to main questions", reply:"Ask carefully, detective.", next:"root" }
+          ]},
+          ledgerBranch: { prompt:"Follow-up", options:[
+            { label:"Argue: Charred margins don't look accidental.", reply:"Counter-argue: Fireplaces hold ash—bring it to the Superintendent.", next:"root" },
+            { label:"Back to main questions", reply:"I've answered you.", next:"root" }
+          ]}
         },
         requiresPressForReveal:false
       }
@@ -633,11 +627,13 @@
 
     function createFreshState() {
       return {
-        room:"study", found:new Set(), flipped:new Set(), logged:new Set(), pressed:new Set(), shields:3,
-        elenaCleared:false, elenaOrchidExposed:false, claraCleared:false, marcusHits:new Set(), verdict:null,
+        room:"study", found:new Set(), flipped:new Set(), logged:new Set(), pressed:new Set(),
+        justice:100, elenaCleared:false, elenaOrchidExposed:false, claraCleared:false, marcusHits:new Set(), verdict:null,
         journal:["9:30 PM — Summoned to Vance Estate ahead of the codicil signing."],
-        hallSpeaker:{ name:"DETECTIVE", avatar:ASSET_URLS.detective, line:"Superintendent, everyone is present. Tap a silhouette to submit evidence and test each account." },
-        spNote:"Present physical proof—unsupported claims will be rejected."
+        spLine:"Superintendent, I want physical evidence on the table—not speeches.",
+        spTone:"",
+        detLine:"Ready to present an exhibit or name the culprit before the Superintendent.",
+        showdown: { active:false, accused:null, round:"alibi", wrongPresses:0 }
       };
     }
     let state = createFreshState();
@@ -651,7 +647,7 @@
       try {
         const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
         const p = JSON.parse(raw);
-        state = { ...createFreshState(), ...p, found:new Set(p.found||[]), flipped:new Set(p.flipped||[]), logged:new Set(p.logged||[]), pressed:new Set(p.pressed||[]), marcusHits:new Set(p.marcusHits||[]) };
+        state = { ...createFreshState(), ...p, showdown:{ ...createFreshState().showdown, ...(p.showdown||{}) }, found:new Set(p.found||[]), flipped:new Set(p.flipped||[]), logged:new Set(p.logged||[]), pressed:new Set(p.pressed||[]), marcusHits:new Set(p.marcusHits||[]) };
         renderRoom(state.room || "study"); renderSuspects(); document.getElementById("journalCount").textContent = state.journal.length;
         return true;
       } catch { return false; }
@@ -659,8 +655,7 @@
 
     function showScreen(id) {
       closeModal();
-      document.getElementById("storyOverlay").classList.remove("open");
-      document.getElementById("callPoliceOverlay").classList.remove("open");
+      ["storyOverlay","callPoliceOverlay","silhouetteOverlay"].forEach(o => document.getElementById(o).classList.remove("open"));
       ["splashScreen","menuScreen","caseScreen"].forEach(s => document.getElementById(s).classList.toggle("open", s === id));
     }
 
@@ -721,22 +716,21 @@
       const grid = document.getElementById("suspectsGrid"); grid.innerHTML = "";
       Object.entries(SUSPECTS).forEach(([id, s]) => {
         const hasLogged = state.pressed.has(id) || (id==="elena" && (state.elenaCleared || state.elenaOrchidExposed)) || (id==="clara" && state.claraCleared) || (id==="marcus" && state.marcusHits.size > 0);
-        const statusText = hasLogged ? "LOGGED" : "UNVERIFIED";
-        const statusCls = "tag-status" + (hasLogged ? " logged" : "");
         const card = document.createElement("div"); card.className = "suspect-card";
-        card.innerHTML = `<img src="${s.img}" alt="${s.name}" /><strong>${s.name.split(" ")[0]}</strong><span>${s.role}</span><div class="${statusCls}">${statusText}</div>`;
+        card.innerHTML = `<img src="${s.img}" alt="${s.name}" /><strong>${s.name.split(" ")[0]}</strong><span>${s.role}</span><div class="tag-status ${hasLogged ? "logged" : ""}">${hasLogged ? "LOGGED" : "UNVERIFIED"}</div>`;
         card.onclick = () => openInterrogation(id, "root"); grid.appendChild(card);
       });
     }
 
-    function openModal(title, html, isEvidenceDetail = false) {
+    function openModal(title, html, cls = "") {
       document.getElementById("modalTitle").textContent = title;
-      document.getElementById("modalBox").classList.toggle("ev-detail-modal", isEvidenceDetail);
+      const box = document.getElementById("modalBox");
+      box.className = "modal" + (cls ? " " + cls : "");
       document.getElementById("modalContent").innerHTML = html;
       document.getElementById("modalBackdrop").classList.add("open");
     }
     function closeModal() {
-      document.getElementById("modalBox").classList.remove("ev-detail-modal");
+      document.getElementById("modalBox").className = "modal";
       document.getElementById("modalBackdrop").classList.remove("open");
     }
 
@@ -815,7 +809,7 @@
             <div class="ev-flip-tip">Tap the evidence to flip 180° / view reverse</div>
           </div>
         </div>
-      `, true);
+      `, "ev-detail-modal");
       const toggleFlip = () => {
         sfx("flip");
         if (state.flipped.has(item.id)) state.flipped.delete(item.id);
@@ -836,9 +830,7 @@
     window.showItemDetailById = (id) => { const item = allItems().find(i => i.id === id); if (item) showItemDetail(item); };
 
     function openInterrogation(id, node = "root") {
-      sfx("tap");
-      activeSuspectId = id;
-      activeTreeNode = node;
+      sfx("tap"); activeSuspectId = id; activeTreeNode = node;
       const s = SUSPECTS[id], inv = allItems().filter(i => state.found.has(i.id));
       const wasPressed = state.pressed.has(id);
       let currentLine = s.opening;
@@ -855,9 +847,7 @@
       const branch = (s.tree && s.tree[node]) || s.tree.root;
       openModal(`Interrogate: ${s.name}`, `
         <div class="interrogate-layout">
-          <div>
-            <img class="portrait-lg" id="interrogateImg" src="${s.img}" alt="${s.name}" />
-          </div>
+          <div><img class="portrait-lg" id="interrogateImg" src="${s.img}" alt="${s.name}" /></div>
           <div>
             <div class="ev-desc" id="suspectReply"><strong>${s.name}:</strong> "${currentLine}"</div>
             <div class="choice-list">
@@ -870,25 +860,14 @@
       `);
     }
     window.askTreeOption = (id, node, idx) => {
-      sfx("tap");
-      const s = SUSPECTS[id];
-      const branch = (s.tree && s.tree[node]) || s.tree.root;
-      const opt = branch.options[idx];
+      sfx("tap"); const s = SUSPECTS[id]; const branch = (s.tree && s.tree[node]) || s.tree.root; const opt = branch.options[idx];
       if (!opt) return;
       document.getElementById("suspectReply").innerHTML = `<strong>${s.name}:</strong> "${opt.reply}"`;
       if (opt.next && opt.next !== node && s.tree[opt.next]) {
         setTimeout(() => {
           if (document.getElementById("modalBackdrop").classList.contains("open") && activeSuspectId === id) {
-            const nextBranch = s.tree[opt.next];
-            const list = document.querySelector(".choice-list");
-            const inv = allItems().filter(i => state.found.has(i.id));
-            if (list) {
-              list.innerHTML = `
-                ${nextBranch.options.map((t,i)=>`<button class="choice-btn" onclick="askTreeOption('${id}','${opt.next}',${i})">${t.label}</button>`).join("")}
-                <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi</button>
-                <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence (${inv.length})</button>
-              `;
-            }
+            const nextBranch = s.tree[opt.next], list = document.querySelector(".choice-list"), inv = allItems().filter(i => state.found.has(i.id));
+            if (list) list.innerHTML = `${nextBranch.options.map((t,i)=>`<button class="choice-btn" onclick="askTreeOption('${id}','${opt.next}',${i})">${t.label}</button>`).join("")}<button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi</button><button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence (${inv.length})</button>`;
           }
         }, 650);
       }
@@ -896,10 +875,8 @@
     window.pressSuspect = (id) => {
       sfx("sting"); const s = SUSPECTS[id]; state.pressed.add(id);
       const img = document.getElementById("interrogateImg"); if (img) img.src = getPortrait(id,"pressed");
-      triggerDrama(true);
-      document.getElementById("suspectReply").innerHTML = `<strong>PRESS — ${s.name}:</strong> "${s.pressReply}"`;
-      addJournal(`PRESSED ${s.name}: Refused to give more without proof.`, "press:"+id);
-      renderSuspects();
+      triggerDrama(true); document.getElementById("suspectReply").innerHTML = `<strong>PRESS — ${s.name}:</strong> "${s.pressReply}"`;
+      addJournal(`PRESSED ${s.name}.`, "press:"+id); renderSuspects();
     };
     window.openPresentMenu = (id) => {
       const inv = allItems().filter(i => state.found.has(i.id));
@@ -910,33 +887,29 @@
       const s = SUSPECTS[sid];
       if (s.requiresPressForReveal && !state.pressed.has(sid)) {
         sfx("tap");
-        openModal("Too Soon", `<div class="interrogate-layout"><img class="portrait-lg" src="${s.img}" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} turns away: "<strong>${s.opening}</strong>" Press them on their alibi before presenting evidence.</p><button class="btn btn-gold" style="width:100%;" onclick="openInterrogation('${sid}','root')">Back to Interrogation</button></div></div>`);
+        openModal("Too Soon", `<div class="interrogate-layout"><img class="portrait-lg" src="${s.img}" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} turns away: "<strong>${s.opening}</strong>" Press them before presenting evidence.</p><button class="btn btn-gold" style="width:100%;" onclick="openInterrogation('${sid}','root')">Back</button></div></div>`);
         return;
       }
       if (sid === "elena" && eid === "receipt") {
-        sfx("sting"); state.elenaCleared = true;
-        addJournal("RECORD LOGGED: Greenhouse receipt presented to Elena.", "clear:elena:receipt");
-        renderSuspects(); updateStatus();
+        sfx("sting"); state.elenaCleared = true; addJournal("RECORD LOGGED: Greenhouse receipt presented to Elena.", "clear:elena:receipt"); renderSuspects(); updateStatus();
         const msg = state.elenaOrchidExposed ? s.bothRevealedReply : s.receiptOnlyReply;
-        openModal("Elena Vance — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${s.img}" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
+        openModal("Elena Vance — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${s.img}" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue</button></div></div>`);
         triggerDrama(true); return;
       }
       if (sid === "elena" && eid === "orchid_tag") {
-        sfx("sting"); state.elenaOrchidExposed = true;
-        addJournal("RECORD LOGGED: Orchid price tag presented to Elena.", "secret:elena:orchid");
-        renderSuspects(); updateStatus();
+        sfx("sting"); state.elenaOrchidExposed = true; addJournal("RECORD LOGGED: Orchid price tag presented to Elena.", "secret:elena:orchid"); renderSuspects(); updateStatus();
         const msg = state.elenaCleared ? s.bothRevealedReply : s.orchidOnlyReply;
-        openModal("Elena Vance — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('elena','pressed')}" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
+        openModal("Elena Vance — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('elena','pressed')}" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue</button></div></div>`);
         triggerDrama(true); return;
       }
       if (sid === "clara" && eid === "register") {
         sfx("sting"); state.claraCleared = true; addJournal("RECORD LOGGED: Guest register presented to Clara.", "clear:clara"); renderSuspects(); updateStatus();
-        openModal("Clara Higgins — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('clara','cleared')}" alt="Clara" /><div><div class="evidence-card"><div class="ev-desc">${s.revealReply}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
+        openModal("Clara Higgins — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('clara','cleared')}" alt="Clara" /><div><div class="evidence-card"><div class="ev-desc">${s.revealReply}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue</button></div></div>`);
         triggerDrama(true); return;
       }
       if (sid === "marcus" && (eid === "register" || eid === "ledger" || eid === "shears")) {
         sfx("sting"); state.marcusHits.add(eid); addJournal(`RECORD LOGGED: ${eid} presented to Marcus.`, `contra:marcus:${eid}`); renderSuspects(); updateStatus();
-        openModal("Marcus Sterling — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('marcus','cornered')}" alt="Marcus" /><div><div class="evidence-card"><div class="ev-desc">That record doesn't belong in your hands!</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
+        openModal("Marcus Sterling — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('marcus','cornered')}" alt="Marcus" /><div><div class="evidence-card"><div class="ev-desc">That record doesn't belong in your hands!</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue</button></div></div>`);
         triggerDrama(true); return;
       }
       sfx("tap");
@@ -944,135 +917,133 @@
       triggerDrama(false);
     };
 
+    /* SP Showdown Flow */
     function openCallPolice() { sfx("sting"); document.getElementById("callPoliceOverlay").classList.add("open"); }
+    function openSilhouettes() { sfx("sting"); document.getElementById("callPoliceOverlay").classList.remove("open"); document.getElementById("silhouetteOverlay").classList.add("open"); }
 
-    function openGrandHall() {
-      document.getElementById("callPoliceOverlay").classList.remove("open");
-      sfx("sting");
-      openModal("GRAND HALL — SP SHOWDOWN", `
-        <div class="hall-scene">
-          <img src="${ASSET_URLS.grand_hall}" onerror="this.src='${ASSET_URLS.hallway}'" alt="Grand Hall Silhouettes" />
-          <button class="hall-hotspot" style="left:36%;" aria-label="Elena Vance" onclick="confrontInHall('elena')"></button>
-          <button class="hall-hotspot" style="left:50%;" aria-label="Clara Higgins" onclick="confrontInHall('clara')"></button>
-          <button class="hall-hotspot" style="left:68%;" aria-label="Marcus Sterling" onclick="confrontInHall('marcus')"></button>
-          <div class="hall-tag" style="left:36%;">Elena</div>
-          <div class="hall-tag" style="left:50%;">Clara</div>
-          <div class="hall-tag" style="left:68%;">Marcus</div>
-        </div>
-        <div class="sp-strip">
-          <img src="${ASSET_URLS.sp_police}" onerror="this.src='${ASSET_URLS.detective}'" alt="SP of Police" />
-          <div><strong>SP OF POLICE:</strong> ${state.spNote}</div>
-        </div>
-        <div class="speaker-box">
-          <img class="speaker-avatar" src="${state.hallSpeaker.avatar}" onerror="this.src='${ASSET_URLS.detective}'" alt="${state.hallSpeaker.name}" />
-          <div><div class="speaker-name">${state.hallSpeaker.name}</div><div class="speaker-line">${state.hallSpeaker.line}</div></div>
-        </div>
-        <div class="shields">Credibility Shields: ${"🛡️".repeat(state.shields)}</div>
-        <div class="choice-list">
-          <button class="choice-btn" onclick="confrontInHall('elena')">Submit Evidence — Elena Vance</button>
-          <button class="choice-btn" onclick="confrontInHall('clara')">Submit Evidence — Clara Higgins</button>
-          <button class="choice-btn" onclick="confrontInHall('marcus')">Submit Evidence — Marcus Sterling</button>
-          <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openAccusationMenu()">⚖ Name the Culprit (Final Verdict)</button>
-        </div>
-      `);
+    function applyJusticeDelta(delta, spText, detText, tone) {
+      state.justice = Math.max(0, Math.min(100, state.justice + delta));
+      state.spLine = spText; state.spTone = tone; state.detLine = detText;
+      sfx(delta >= 0 ? "tap" : "sting"); triggerDrama(delta < 0);
+      if (state.justice <= 0) {
+        state.verdict = "freed"; state.showdown.active = false; updateStatus();
+        openModal("CASE COLLAPSED — ACCUSED GOES FREE", `
+          <div class="sp-banner negative"><img src="${ASSET_URLS.sp_police}" alt="SP" /><div><strong>SP OF POLICE:</strong> "Your credibility is exhausted. I cannot hold this warrant—the accused walks free."</div></div>
+          <button class="btn btn-red" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
+        `);
+        return true;
+      }
+      return false;
     }
-    window.openGrandHall = openGrandHall;
 
-    window.confrontInHall = (sid) => {
-      const inv = allItems().filter(i => state.found.has(i.id));
-      openModal(`Present Exhibit to SP — ${SUSPECTS[sid].name}`, `
-        <p style="font-size:12px;color:var(--muted);">Choose an exhibit from your Locker for <strong>${SUSPECTS[sid].name}</strong>.</p>
-        ${inv.length ? inv.map(i => `<button class="choice-btn" style="margin-bottom:6px;" onclick="submitHallExhibit('${sid}','${i.id}')">${i.name}</button>`).join("") : `<p style="font-size:12px;color:#ff9c9c;">Your Locker is empty.</p>`}
-        <button class="btn" style="width:100%;margin-top:6px;" onclick="openGrandHall()">← Back to Hall</button>
-      `);
-    };
-
-    window.submitHallExhibit = (sid, eid) => {
-      sfx("sting");
-      if (sid === "elena" && eid === "receipt") {
-        state.elenaCleared = true;
-        state.spNote = "Glasshouse supply slip entered into the record.";
-        state.hallSpeaker = { name:"ELENA VANCE", avatar:getPortrait("elena","neutral"), line:"I was ordering stock at 22:12—just as the slip says." };
-        if (state.elenaCleared && state.claraCleared) unlockAch("innocents_cleared");
-        renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
-      }
-      if (sid === "elena" && eid === "orchid_tag") {
-        state.elenaOrchidExposed = true;
-        state.spNote = "Nursery tag entered into the record.";
-        state.hallSpeaker = { name:"ELENA VANCE", avatar:getPortrait("elena","pressed"), line:"Yes, I sold cuttings behind Arthur's back—that doesn't prove murder!" };
-        renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
-      }
-      if (sid === "clara" && eid === "register") {
-        state.claraCleared = true;
-        state.spNote = "Blotter entry entered into the record.";
-        state.hallSpeaker = { name:"CLARA HIGGINS", avatar:getPortrait("clara","cleared"), line:"The Service Wing line matches my route." };
-        if (state.elenaCleared && state.claraCleared) unlockAch("innocents_cleared");
-        renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
-      }
-      if (sid === "marcus" && (eid === "register" || eid === "ledger" || eid === "shears")) {
-        state.marcusHits.add(eid);
-        state.spNote = "Exhibit entered into the record.";
-        state.hallSpeaker = { name:"MARCUS STERLING", avatar:getPortrait("marcus","cornered"), line:"No—that record was supposed to stay buried!" };
-        renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
-      }
-      state.shields -= 1;
-      state.spNote = `Submission rejected. Credibility reduced (${state.shields} remaining).`;
-      state.hallSpeaker = { name:SUSPECTS[sid].name.toUpperCase(), avatar:getPortrait(sid,"smug"), line:"You called the Superintendent for that? It proves nothing." };
-      if (state.shields <= 0) {
-        state.verdict = "dismissed"; updateStatus();
-        openModal("BAD ENDING — CASE DISMISSED", `
-          <div class="sp-strip"><img src="${ASSET_URLS.sp_police}" onerror="this.src='${ASSET_URLS.detective}'" alt="SP" /><div><strong>SP OF POLICE:</strong> Too many baseless claims. Inquiry closed.</div></div>
-          <button class="btn btn-red" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
-        `);
-      } else openGrandHall();
-      triggerDrama(true);
-    };
-
-    window.openAccusationMenu = () => {
-      openModal("Final Verdict — Name the Culprit", `
-        <div class="sp-strip"><img src="${ASSET_URLS.sp_police}" onerror="this.src='${ASSET_URLS.detective}'" alt="SP" /><div><strong>SP OF POLICE:</strong> One name, detective. Who murdered Lord Arthur Vance?</div></div>
+    function openSPShowdown() {
+      document.getElementById("silhouetteOverlay").classList.remove("open");
+      state.showdown.active = true;
+      const sd = state.showdown;
+      const roundTitles = { alibi:"ROUND 1 · ALIBI & TIMELINE", motive:"ROUND 2 · MOTIVE", weapon:"ROUND 3 · MURDER WEAPON" };
+      const actionsHtml = sd.accused ? `
+        <div class="ev-title" style="margin-bottom:4px;">${roundTitles[sd.round] || "FINAL SHOWDOWN"} — ${SUSPECTS[sd.accused].name.toUpperCase()}</div>
         <div class="choice-list">
-          <button class="choice-btn" onclick="finalizeVerdict('elena')">Accuse Elena Vance</button>
-          <button class="choice-btn" onclick="finalizeVerdict('clara')">Accuse Clara Higgins</button>
-          <button class="choice-btn" onclick="finalizeVerdict('marcus')">Accuse Marcus Sterling</button>
+          <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="showdownArgue()">⚡ Argue / Press Contradiction</button>
+          <button class="choice-btn" onclick="showdownCounterLogic()">🔀 Counter-Logic</button>
+          <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openShowdownExhibitPicker('culprit')">📂 Present Evidence</button>
+          <button class="btn" style="width:100%;" onclick="state.showdown.accused=null;openSPShowdown();">← Change Accusation</button>
         </div>
-        <button class="btn" style="width:100%;margin-top:8px;" onclick="openGrandHall()">← Cancel</button>
+      ` : `
+        <div class="choice-list">
+          <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="openShowdownExhibitPicker('general')">📂 Submit Evidence</button>
+          <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openNameCulpritPicker()">⚖ Name Culprit</button>
+        </div>
+      `;
+      openModal("GRAND HALL — SP SHOWDOWN", `
+        <div class="justice-wrap"><span>JUSTICE</span><div class="justice-bar"><div class="justice-fill" style="width:${state.justice}%;"></div></div><span>${state.justice}%</span></div>
+        <div class="sp-banner ${state.spTone}"><img src="${ASSET_URLS.sp_police}" alt="SP" /><div><strong>SP OF POLICE:</strong> "${state.spLine}"</div></div>
+        <div class="showdown-stage">
+          <div class="det-stage-box"><img src="${sd.accused ? getPortrait(sd.accused, state.justice < 60 ? 'cornered' : 'smug') : ASSET_URLS.detective}" alt="Stage" /></div>
+          <div>
+            <div class="ev-desc"><strong>${sd.accused ? SUSPECTS[sd.accused].name.toUpperCase() : "DETECTIVE"}:</strong> ${state.detLine}</div>
+            ${actionsHtml}
+          </div>
+        </div>
+      `, "showdown-modal");
+    }
+    window.openSPShowdown = openSPShowdown;
+
+    window.openNameCulpritPicker = () => {
+      openModal("Name the Culprit", `
+        <div class="sp-banner"><img src="${ASSET_URLS.sp_police}" alt="SP" /><div><strong>SP OF POLICE:</strong> "Point to the face you're charging."</div></div>
+        <div class="pick-grid">
+          ${Object.entries(SUSPECTS).map(([id, s]) => `<button class="pick-card" onclick="selectCulprit('${id}')"><img src="${s.img}" alt="${s.name}" /><strong>${s.name.split(" ")[0]}</strong><span>${s.role}</span></button>`).join("")}
+        </div>
+        <button class="btn" style="width:100%;margin-top:10px;" onclick="openSPShowdown()">← Back</button>
       `);
     };
 
-    window.finalizeVerdict = (who) => {
-      sfx("sting");
-      if (who === "marcus") {
-        unlockAch("case_closed");
-        const bothCleared = state.elenaCleared && state.claraCleared;
-        const solidCase = state.marcusHits.size >= 2;
-        if (bothCleared && solidCase && state.shields === 3) {
-          unlockAch("master_deduction"); state.verdict = "true";
-          openModal("TRUE ENDING — MASTER DEDUCTION", `
-            <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">Every piece laid bare before the SP.</div></div></div>
-            <button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
-          `);
-        } else if (solidCase) {
-          state.verdict = "narrow";
-          openModal("RESOLVED — NARROW CONVICTION", `
-            <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">Arrested—though loose ends remain.</div></div></div>
-            <button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
-          `);
-        } else {
-          state.verdict = "weak";
-          openModal("FLAWED VERDICT — APPEAL PENDING", `
-            <div class="sp-strip"><img src="${ASSET_URLS.sp_police}" onerror="this.src='${ASSET_URLS.detective}'" alt="SP" /><div><strong>SP OF POLICE:</strong> Too little proof on the record.</div></div>
-            <button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
-          `);
-        }
-      } else {
-        state.verdict = "wrong";
-        openModal("BAD ENDING — WRONGFUL ARREST", `
-          <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait(who,'pressed')}" alt="${SUSPECTS[who].name}" /><div><div class="speaker-name">${SUSPECTS[who].name.toUpperCase()}</div><div class="speaker-line">The real killer slips away into the storm.</div></div></div>
-          <button class="btn btn-red" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
-        `);
+    window.selectCulprit = (id) => {
+      if (id !== "marcus") {
+        if (applyJusticeDelta(-35, "Unsupported accusation! You're framing a household witness.", `${SUSPECTS[id].name} demands you retract that charge immediately.`, "negative")) return;
+        openSPShowdown(); return;
       }
-      updateStatus(); triggerDrama(true);
+      state.showdown.accused = "marcus"; state.showdown.round = "alibi";
+      applyJusticeDelta(5, "Marcus Sterling takes the stand. Break his timeline, motive, and weapon.", "Now prove the 21:58 timeline, the financial motive, and the weapon.", "positive");
+      openSPShowdown();
+    };
+
+    window.openShowdownExhibitPicker = (mode) => {
+      const inv = allItems().filter(i => state.found.has(i.id));
+      if (!inv.length) return openModal("Locker Empty", `<p style="font-size:12px;color:var(--muted);">No evidence in Locker.</p><button class="btn" style="width:100%;" onclick="openSPShowdown()">← Back</button>`);
+      openModal("Submit Evidence to SP", inv.map(i => `<button class="choice-btn" style="margin-bottom:6px;" onclick="submitShowdownExhibit('${mode}','${i.id}')">${i.name}</button>`).join("") + `<button class="btn" style="width:100%;margin-top:6px;" onclick="openSPShowdown()">← Back</button>`);
+    };
+
+    window.submitShowdownExhibit = (mode, eid) => {
+      const sd = state.showdown;
+      if (mode === "general") {
+        if (eid === "receipt") { state.elenaCleared = true; if (state.elenaCleared && state.claraCleared) unlockAch("innocents_cleared"); renderSuspects(); updateStatus(); applyJusticeDelta(5, "Supply slip noted on the record.", "Elena's 22:12 glasshouse slip is filed.", "positive"); openSPShowdown(); return; }
+        if (eid === "orchid_tag") { state.elenaOrchidExposed = true; renderSuspects(); updateStatus(); applyJusticeDelta(5, "Nursery tag noted—private cuttings, not proof of murder.", "The orchid tag is on record.", "positive"); openSPShowdown(); return; }
+        if (eid === "register") { state.claraCleared = true; state.marcusHits.add("register"); if (state.elenaCleared && state.claraCleared) unlockAch("innocents_cleared"); renderSuspects(); updateStatus(); applyJusticeDelta(10, "Blotter entry verified. That's hard corroboration.", "Guest register entered before the SP.", "positive"); openSPShowdown(); return; }
+        if (eid === "ledger" || eid === "shears") { state.marcusHits.add(eid); renderSuspects(); updateStatus(); applyJusticeDelta(5, "Entered into evidence.", "Exhibit logged.", "positive"); openSPShowdown(); return; }
+        if (applyJusticeDelta(-20, "That exhibit has no bearing on this inquiry.", "SP rejects the submission.", "negative")) return;
+        openSPShowdown(); return;
+      }
+      const expected = { alibi:"register", motive:"ledger", weapon:"shears" }[sd.round];
+      if (eid === expected) {
+        state.marcusHits.add(eid); renderSuspects(); updateStatus();
+        if (sd.round === "alibi") {
+          sd.round = "motive";
+          applyJusticeDelta(5, "Timeline shattered. Now establish his motive.", "Marcus sweats—next, the motive.", "positive");
+        } else if (sd.round === "motive") {
+          sd.round = "weapon";
+          applyJusticeDelta(5, "Motive corroborated. Now prove the murder weapon.", "One exhibit left to seal the case.", "positive");
+        } else {
+          sd.active = false; state.verdict = "convicted"; unlockAch("case_closed");
+          if (state.justice >= 100) unlockAch("master_deduction");
+          updateStatus();
+          openModal(state.justice >= 100 ? "TRUE ENDING — MASTER DEDUCTION" : "CASE CLOSED — CONVICTION", `
+            <div class="sp-banner positive"><img src="${ASSET_URLS.sp_police}" alt="SP" /><div><strong>SP OF POLICE:</strong> "Alibi, motive, and weapon—all on record. Cuff Marcus Sterling."</div></div>
+            <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">You laid every piece bare.</div></div></div>
+            <button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
+          `);
+          return;
+        }
+        openSPShowdown();
+      } else {
+        if (applyJusticeDelta(-25, "That exhibit does not answer this charge!", "Marcus scoffs: 'Even the Superintendent sees through that.'", "negative")) return;
+        openSPShowdown();
+      }
+    };
+
+    window.showdownArgue = () => {
+      const sd = state.showdown;
+      if (sd.round === "alibi" && state.flipped.has("register")) { applyJusticeDelta(5, "The blotter reverse backs your argument.", "Pressing on the corridor entry.", "positive"); }
+      else { sd.wrongPresses++; if (applyJusticeDelta(-15, "Argue with exhibits, not volume.", "Marcus turns your own words back at you.", "negative")) return; }
+      openSPShowdown();
+    };
+    window.showdownCounterLogic = () => {
+      const sd = state.showdown;
+      if (sd.round === "motive" && state.flipped.has("ledger")) { applyJusticeDelta(5, "Counter-logic holds—the margin stamp is real.", "Ledger stamp stands.", "positive"); }
+      else if (sd.round === "weapon" && state.flipped.has("shears")) { applyJusticeDelta(5, "Rivet mark matches the estate.", "Weapon logic holds.", "positive"); }
+      else { if (applyJusticeDelta(-15, "Counter-logic fails without a verified reverse check.", "Marcus laughs off the deduction.", "negative")) return; }
+      openSPShowdown();
     };
 
     function toggleFullscreenSafe() {
@@ -1115,9 +1086,13 @@
     document.querySelectorAll(".room-btn[data-room]").forEach(btn => { btn.onclick = () => { sfx("tap"); renderRoom(btn.dataset.room); }; });
     document.getElementById("btnHall").onclick = openCallPolice;
     document.getElementById("btnCancelCall").onclick = () => { sfx("tap"); document.getElementById("callPoliceOverlay").classList.remove("open"); };
-    document.getElementById("btnEnterGrandHall").onclick = openGrandHall;
-    document.getElementById("callPoliceStage").onclick = openGrandHall;
-    document.getElementById("callPoliceBox").onclick = (e) => { if (!e.target.closest("button")) openGrandHall(); };
+    document.getElementById("btnEnterSilhouettes").onclick = openSilhouettes;
+    document.getElementById("callPoliceStage").onclick = openSilhouettes;
+    document.getElementById("callPoliceBox").onclick = (e) => { if (!e.target.closest("button")) openSilhouettes(); };
+    document.getElementById("btnBackFromSilhouettes").onclick = () => { sfx("tap"); document.getElementById("silhouetteOverlay").classList.remove("open"); };
+    document.getElementById("btnStartShowdown").onclick = openSPShowdown;
+    document.getElementById("silhouetteStage").onclick = openSPShowdown;
+    document.getElementById("silhouetteBox").onclick = (e) => { if (!e.target.closest("button")) openSPShowdown(); };
 
     document.getElementById("btnEvidence").onclick = openLocker;
     document.getElementById("btnCloseModal").onclick = closeModal;
