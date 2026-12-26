@@ -97,23 +97,28 @@
     .narration-label { font-size:10px; font-weight:700; color:var(--gold); letter-spacing:0.6px; margin-bottom:3px; }
     .narration-body { font-size:12px; line-height:1.4; color:var(--text); white-space:normal; word-wrap:break-word; }
 
-    /* Landscape HUD: single-frame split with zero endless scrolling */
-    @media (orientation: landscape) and (max-height: 640px) {
-      .topbar { padding:5px 44px 5px 8px; }
-      .status-wrap { padding:5px 8px; }
-      .progress-row { margin-bottom:3px; }
-      .rooms { padding:5px 8px; gap:5px; }
+    /* Landscape HUD: single-frame 100dvh lock with zero endless scrolling */
+    @media (orientation: landscape) {
+      body { height:100dvh; overflow:hidden; }
+      .topbar { position:static; padding:4px 44px 4px 8px; }
+      .brand span, .milestones, .scene-sub { display:none; }
+      .status-wrap { padding:4px 8px; }
+      .progress-row { margin-bottom:0; }
+      .rooms { padding:4px 8px; gap:5px; }
       .room-btn { padding:4px 3px; }
-      .hud-shell { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(245px,1fr); flex:1; min-height:0; overflow:hidden; }
+      .room-btn span { display:none; }
+      .hud-shell { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr); flex:1; min-height:0; overflow:hidden; }
       .left-pane { display:flex; flex-direction:column; min-height:0; padding:4px 6px 6px 8px; }
-      .stage-header { padding:2px 2px; }
-      .scene-sub { padding:0 2px 4px; font-size:10px; }
+      .stage-header { padding:2px 2px 4px; }
       .scene-box { flex:1; aspect-ratio:auto; min-height:0; border-radius:8px; border:1px solid var(--border); }
       .right-pane { display:flex; flex-direction:column; min-height:0; padding:4px 8px 6px 2px; gap:6px; overflow-y:auto; }
       .suspects-grid { padding:0; gap:6px; }
-      .suspect-card img { aspect-ratio:1/1; }
-      .narration-dock { margin:0; padding:8px; }
-      .det-avatar { width:44px; height:54px; }
+      .suspect-card { padding-bottom:4px; }
+      .suspect-card img { aspect-ratio:4/3; }
+      .suspect-card span { display:none; }
+      .narration-dock { margin:0; padding:7px; }
+      .det-avatar { width:40px; height:48px; }
+      .narration-body { font-size:11px; line-height:1.32; }
     }
 
     .story-overlay { position:fixed; inset:0; background:#07090d; z-index:80; display:none; flex-direction:column; justify-content:space-between; padding:14px 14px 18px; }
@@ -289,10 +294,9 @@
     </div>
   </header>
   <section class="status-wrap">
-    <div class="progress-row"><div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div><strong id="progressPct">0%</strong><span style="color:var(--muted)">|</span><span id="truthLabel">Truth 0%</span></div>
+    <div class="progress-row"><div class="bar-bg"><div class="bar-fill" id="progressBar"></div></div><strong id="progressPct">0%</strong><span style="color:var(--muted)">|</span><span id="truthLabel">Inquiry</span></div>
     <div class="milestones" id="milestoneStrip">
       <div class="pill done">✓ Arrival</div>
-      <div class="pill" id="mClues">Clues: 0/6</div>
       <div class="pill" id="mCleared">Cleared: 0/2</div>
       <div class="pill" id="mVerdict">Verdict: ?</div>
     </div>
@@ -480,7 +484,8 @@
       conservatory: { title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory", img:ASSET_URLS.conservatory, items:[
         { id:"shears", name:"Iron Pruning Shears", real:true, x:63, y:70, w:15, h:22, front:"Heavy iron shears resting in damp soil below the potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
         { id:"receipt", name:"Greenhouse Receipt", real:true, x:48, y:80, w:12, h:15, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
-        { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:12, y:31, w:18, h:36, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
+        { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:10, y:56, w:14, h:20, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
+        { id:"orchids", name:"Rare Orchid Shelf", real:false, x:12, y:24, w:18, h:28, front:"Prize orchids lining the cedar rack with fresh cuts along the stems.", back:"Handwritten nursery tags listing private botanical lots." },
         { id:"can", name:"Tin Watering Can", real:false, x:70, y:62, w:12, h:18, front:"Half-full of rainwater with mineral scale along the rim.", back:"Clean spout with evening condensation." }
       ]},
       hallway: { title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway", img:ASSET_URLS.hallway, items:[
@@ -582,13 +587,12 @@
     function setNarration(label, text) { document.getElementById("narrationLabel").textContent = label; document.getElementById("narrationBody").textContent = text; }
 
     function updateStatus() {
-      const realFound = allItems().filter(i => i.real && state.found.has(i.id)).length;
       const clearedCount = (state.elenaCleared ? 1 : 0) + (state.claraCleared ? 1 : 0);
-      const pct = Math.min(100, Math.round((realFound * 10) + (clearedCount * 10) + (state.marcusHits.size * 6.5)));
-      document.getElementById("progressBar").style.width = pct + "%"; document.getElementById("progressPct").textContent = pct + "%";
-      document.getElementById("truthLabel").textContent = `Truth ${pct}%`; document.getElementById("evCount").textContent = state.found.size;
+      const pct = Math.min(100, Math.round((state.found.size * 6) + (clearedCount * 15) + (state.marcusHits.size * 10)));
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("progressPct").textContent = pct + "%";
+      document.getElementById("evCount").textContent = state.found.size;
       const setPill = (id, text, done) => { const el = document.getElementById(id); el.textContent = text; el.classList.toggle("done", done); };
-      setPill("mClues", `Clues: ${realFound}/7`, realFound === 7);
       setPill("mCleared", `Cleared: ${clearedCount}/2`, clearedCount === 2);
       setPill("mVerdict", `Verdict: ${state.verdict ? "Sealed ✓" : "?"}`, !!state.verdict);
       const badge = document.getElementById("moodBadge"), box = document.getElementById("sceneBox");
@@ -604,8 +608,7 @@
       state.room = roomId; const room = ROOMS[roomId];
       document.querySelectorAll(".room-btn[data-room]").forEach(b => b.classList.toggle("active", b.dataset.room === roomId));
       document.getElementById("roomTitle").textContent = room.title; document.getElementById("sceneImg").src = room.img;
-      const foundInRoom = room.items.filter(i => state.found.has(i.id)).length;
-      document.getElementById("roomSub").textContent = `Objects inspected here: ${foundInRoom}/${room.items.length} — zero markers, tap directly on the scene.`;
+      document.getElementById("roomSub").textContent = "Zero markers — tap directly inside the scene to investigate.";
       const layer = document.getElementById("hotspotsLayer"); layer.innerHTML = "";
       room.items.forEach(item => {
         const btn = document.createElement("button");
@@ -686,7 +689,7 @@
 
     function inspectItem(item) {
       sfx("tap"); state.found.add(item.id);
-      addJournal(`${item.real ? "CLUE" : "NOTE"}: Examined ${item.name} in ${ROOMS[state.room].title}.`, "found:" + item.id);
+      addJournal(`Examined ${item.name} in ${ROOMS[state.room].title}.`, "found:" + item.id);
       setNarration(`EXAMINING — ${item.name.toUpperCase()}`, item.front); renderRoom(state.room); showItemDetail(item);
     }
 
@@ -701,7 +704,7 @@
             <div class="ev-face ev-back"><img src="${backImg}" alt="${item.name} reverse" onerror="this.src='${frontImg}'" /><div class="ev-back-caption">${item.back}</div></div>
           </div>
         </div>
-        <div class="evidence-card"><div class="ev-title">${item.real ? "PHYSICAL RECORD" : "OBSERVATION"} — ${isFlipped ? "180° REVERSE" : "FRONT"}</div><div class="ev-desc">${isFlipped ? item.back : item.front}</div></div>
+        <div class="evidence-card"><div class="ev-title">${isFlipped ? "180° REVERSE" : "FRONT"}</div><div class="ev-desc">${isFlipped ? item.back : item.front}</div></div>
         <button class="btn btn-gold" style="width:100%;" id="btnFlipItem">${isFlipped ? "↻ Flip 180° Back to Front" : "↻ Flip 180° to Reverse"}</button>
       `);
       const toggleFlip = () => {
@@ -843,7 +846,7 @@
       }
       if (sid === "marcus" && (eid === "register" || eid === "ledger" || eid === "shears")) {
         state.marcusHits.add(eid);
-        state.spNote = `Exhibit logged against Marcus Sterling (${state.marcusHits.size}/3 strong proofs).`;
+        state.spNote = `Exhibit logged against Marcus Sterling (${state.marcusHits.size} strong proofs).`;
         state.hallSpeaker = { name:"MARCUS STERLING (CORNERED)", avatar:getPortrait("marcus","cornered"), line:"No—that record was supposed to stay buried!" };
         renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
       }
