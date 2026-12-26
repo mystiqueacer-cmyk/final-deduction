@@ -12,10 +12,10 @@
     .flash-overlay { position:fixed; inset:0; background:rgba(184,32,32,0.48); pointer-events:none; opacity:0; z-index:110; transition:opacity 0.25s ease; }
     .flash-overlay.active { opacity:1; }
 
-    .global-fs-btn { position:fixed; top:10px; right:10px; z-index:130; background:rgba(10,12,16,0.88); color:var(--gold); border:1px solid var(--gold-dim); border-radius:7px; padding:6px 9px; font-size:12px; font-weight:700; cursor:pointer; backdrop-filter:blur(6px); }
+    .global-fs-btn { position:fixed; top:6px; right:8px; z-index:130; background:rgba(10,12,16,0.92); color:var(--gold); border:1px solid var(--gold-dim); border-radius:7px; padding:5px 8px; font-size:12px; font-weight:700; cursor:pointer; backdrop-filter:blur(6px); }
     .global-fs-btn:active { transform:scale(0.95); }
 
-    .topbar { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:8px 46px 8px 10px; background:#0a0c10; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:30; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px 44px 6px 10px; background:#0a0c10; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:30; }
     .brand { min-width:0; flex:1; }
     .brand h1 { margin:0; font-size:12px; letter-spacing:0.4px; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .brand span { display:block; font-size:9.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -85,19 +85,19 @@
     .shake { animation:shake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
     .suspects-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px; }
     .suspect-card { background:var(--panel); border:1px solid rgba(255,255,255,0.1); border-radius:8px; overflow:hidden; cursor:pointer; text-align:center; padding-bottom:6px; }
-    .suspect-card img { width:100%; aspect-ratio:3/4; object-fit:cover; object-position:top; display:block; background:#0a0c10; }
+    .suspect-card img { width:100%; aspect-ratio:3/4; object-fit:cover; object-position:50% 15%; display:block; background:#0a0c10; }
     .suspect-card strong { display:block; font-size:11px; margin-top:5px; color:var(--text); }
     .suspect-card span { display:block; font-size:9px; color:var(--muted); }
     .tag-status { display:inline-block; margin-top:3px; font-size:9px; font-weight:700; padding:1px 5px; border-radius:4px; color:var(--gold); background:rgba(212,175,55,0.14); }
     .tag-status.cleared { color:#8ee5c2; background:rgba(46,139,106,0.22); }
     .tag-status.broken { color:#ff9c9c; background:rgba(184,50,50,0.28); }
     .narration-dock { margin:0 10px 14px; padding:10px; background:var(--panel); border:1px solid var(--border); border-radius:10px; display:flex; gap:10px; align-items:flex-start; }
-    .det-avatar { width:54px; height:68px; border-radius:6px; object-fit:cover; object-position:top; border:1px solid var(--gold-dim); flex-shrink:0; background:#0a0c10; }
+    .det-avatar { width:54px; height:68px; border-radius:6px; object-fit:cover; object-position:50% 15%; border:1px solid var(--gold-dim); flex-shrink:0; background:#0a0c10; }
     .narration-text { min-width:0; flex:1; }
     .narration-label { font-size:10px; font-weight:700; color:var(--gold); letter-spacing:0.6px; margin-bottom:3px; }
     .narration-body { font-size:12px; line-height:1.4; color:var(--text); white-space:normal; word-wrap:break-word; }
 
-    /* Landscape HUD: single-frame 100dvh lock with zero endless scrolling */
+    /* Landscape HUD: single-frame 100dvh lock */
     @media (orientation: landscape) {
       body { height:100dvh; overflow:hidden; }
       .topbar { position:static; padding:4px 44px 4px 8px; }
@@ -114,7 +114,7 @@
       .right-pane { display:flex; flex-direction:column; min-height:0; padding:4px 8px 6px 2px; gap:6px; overflow-y:auto; }
       .suspects-grid { padding:0; gap:6px; }
       .suspect-card { padding-bottom:4px; }
-      .suspect-card img { aspect-ratio:4/3; }
+      .suspect-card img { aspect-ratio:4/3; object-position:50% 15%; }
       .suspect-card span { display:none; }
       .narration-dock { margin:0; padding:7px; }
       .det-avatar { width:40px; height:48px; }
@@ -138,11 +138,22 @@
     .story-dot { width:8px; height:8px; border-radius:99px; background:rgba(255,255,255,0.2); }
     .story-dot.active { background:var(--gold); width:18px; }
 
-    .modal-backdrop { position:fixed; inset:0; background:rgba(6,8,12,0.9); display:none; align-items:center; justify-content:center; padding:12px; z-index:100; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(6,8,12,0.9); display:none; align-items:center; justify-content:center; padding:10px; z-index:100; }
     .modal-backdrop.open { display:flex; }
-    .modal { width:100%; max-width:460px; max-height:92dvh; overflow-y:auto; background:var(--panel); border:1px solid var(--gold); border-radius:12px; padding:14px; }
-    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:8px; }
-    .modal-head h3 { margin:0; font-size:15px; color:var(--gold); }
+    .modal { width:100%; max-width:480px; max-height:94dvh; overflow-y:auto; background:var(--panel); border:1px solid var(--gold); border-radius:12px; padding:12px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:6px; }
+    .modal-head h3 { margin:0; font-size:14.5px; color:var(--gold); }
+    .portrait-lg { width:100%; max-height:220px; object-fit:cover; object-position:50% 15%; border-radius:8px; border:1px solid var(--border); margin-bottom:8px; }
+
+    /* Landscape Interrogation Modal: side-by-side so face & choices fit without scrolling */
+    @media (orientation: landscape) {
+      .modal { max-width:740px; }
+      .interrogate-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:12px; align-items:start; }
+      .interrogate-layout .portrait-lg { max-height:250px; height:250px; margin-bottom:0; }
+      .interrogate-layout .choice-list { margin-top:6px; gap:5px; }
+      .interrogate-layout .choice-btn { padding:7px 9px; font-size:11.5px; }
+    }
+
     .ev-stage { perspective:950px; margin-bottom:10px; cursor:pointer; }
     .ev-flip-card { position:relative; width:100%; aspect-ratio:16/10; transform-style:preserve-3d; transition:transform 0.6s cubic-bezier(0.22,1,0.36,1); border-radius:8px; border:1px solid var(--border); background:#090b10; }
     .ev-flip-card.flipped { transform:rotateY(180deg); }
@@ -157,7 +168,6 @@
     .choice-list { display:flex; flex-direction:column; gap:7px; margin-top:10px; }
     .choice-btn { width:100%; text-align:left; padding:9px 10px; border-radius:7px; background:var(--panel-2); border:1px solid rgba(255,255,255,0.14); color:var(--text); font-size:12px; cursor:pointer; }
     .choice-btn:active { border-color:var(--gold); }
-    .portrait-lg { width:100%; max-height:220px; object-fit:cover; object-position:top; border-radius:8px; border:1px solid var(--border); margin-bottom:8px; }
     .journal-entry { font-size:11.5px; padding:7px 9px; border-left:2px solid var(--gold-dim); background:#10141c; margin-bottom:6px; border-radius:4px; }
     .shields { display:flex; gap:6px; align-items:center; font-size:12px; color:var(--gold); margin-bottom:8px; }
     .hall-scene { position:relative; width:100%; aspect-ratio:16/9; border-radius:8px; overflow:hidden; border:1px solid var(--border); background:#080a0e; margin-bottom:10px; }
@@ -167,11 +177,11 @@
     .hall-tag.cleared { border-color:var(--emerald); color:#8ee5c2; }
     .hall-tag.cornered { border-color:#d94a4a; color:#ffb3b3; }
     .speaker-box { display:flex; gap:10px; align-items:flex-start; background:#0e131c; border:1px solid var(--border); border-radius:8px; padding:9px; margin-bottom:8px; }
-    .speaker-avatar { width:62px; height:76px; border-radius:6px; object-fit:cover; object-position:top; border:1px solid var(--gold); flex-shrink:0; background:#080a0e; }
+    .speaker-avatar { width:62px; height:76px; border-radius:6px; object-fit:cover; object-position:50% 15%; border:1px solid var(--gold); flex-shrink:0; background:#080a0e; }
     .speaker-name { font-size:10.5px; font-weight:700; color:var(--gold); letter-spacing:0.6px; margin-bottom:3px; }
     .speaker-line { font-size:12px; line-height:1.42; color:var(--text); }
     .sp-strip { display:flex; gap:8px; align-items:center; padding:7px 9px; border-radius:8px; background:#0b1019; border:1px solid rgba(142,181,255,0.28); margin-bottom:8px; }
-    .sp-strip img { width:38px; height:46px; border-radius:5px; object-fit:cover; object-position:top; border:1px solid rgba(212,175,55,0.5); flex-shrink:0; }
+    .sp-strip img { width:38px; height:46px; border-radius:5px; object-fit:cover; object-position:50% 15%; border:1px solid rgba(212,175,55,0.5); flex-shrink:0; }
     .sp-strip div { font-size:11px; line-height:1.35; color:#d7e3ff; }
     .ach-item { padding:9px 10px; border-radius:8px; background:#0f131b; border:1px solid rgba(255,255,255,0.09); margin-bottom:8px; }
     .ach-item.unlocked { border-color:var(--emerald); background:rgba(46,139,106,0.12); }
@@ -310,7 +320,7 @@
   <div class="hud-shell">
     <div class="left-pane">
       <div class="stage-header"><h2 id="roomTitle">THE STUDY</h2><div class="mood-badge" id="moodBadge">STIFLING SILENCE</div></div>
-      <div class="scene-sub" id="roomSub">Tap objects directly inside the scene to investigate. Zero markers.</div>
+      <div class="scene-sub" id="roomSub">Zero markers — tap directly inside the scene to investigate.</div>
       <main class="scene-box" id="sceneBox"><img id="sceneImg" src="" alt="Crime Scene" /><div id="hotspotsLayer"></div></main>
     </div>
     <div class="right-pane">
@@ -502,11 +512,15 @@
         expr:{ neutral:ASSET_URLS.elena, pressed:ASSET_URLS.elena_shaken, cornered:ASSET_URLS.elena_shaken, smug:ASSET_URLS.elena },
         opening:"My uncle is dead—let me grieve.",
         alibi:"I was in the Conservatory from 9:45 PM to 10:30 PM tending the orchids.",
-        pressReply:"Don't push me! I was only tidying the glasshouse—I'm not saying another word unless you have real proof.",
-        revealReply:"Fine... that price tag is mine. Lord Arthur didn't sell orchids, so I was selling private cuttings to cover my debts. I still never touched the Study!",
-        topics:[{q:"Where were you at 10:00 PM?",a:"My uncle is dead—let me grieve."},{q:"Were the iron shears on the bench?",a:"Leave me alone."}],
-        requiresPressForReveal:true,
-        clearEvidence:["orchid_tag","receipt"]
+        pressReply:"Don't push me! I was only in the glasshouse—I'm not saying another word unless you have real proof.",
+        receiptOnlyReply:"That supply slip just proves I ordered glasshouse stock at 22:12. I was nowhere near the Study when he screamed.",
+        orchidOnlyReply:"That tag... Lord Arthur never sold orchids. Fine, I was selling cuttings quietly behind his back—that doesn't make me a killer!",
+        bothRevealedReply:"Fine—you have both the glasshouse slip and the orchid tag. I was selling private cuttings to clear my debts, but I never set foot inside the Study.",
+        topics:[
+          {q:"Where were you at 10:00 PM?", a:"I was in the Conservatory from 9:45 PM to 10:30 PM tending the orchids."},
+          {q:"Were the iron shears on the bench?", a:"I left them near the potting bench before the storm picked up."}
+        ],
+        requiresPressForReveal:true
       },
       clara: {
         name:"Clara Higgins", role:"The Maid", img:ASSET_URLS.clara,
@@ -515,7 +529,10 @@
         alibi:"I stayed in the East Pantry polishing silver until 10:15 PM.",
         pressReply:"Please, sir, don't twist my words! I'm not admitting to anything without proof on the table.",
         revealReply:"Alright—I slipped into the Service Wing at 10:01 for a cloth because I lost the spare key last week. I never unlocked the Study!",
-        topics:[{q:"Where were you at 10:00 PM?",a:"I'm scared. Police always make househelps the scapegoats."},{q:"Did you hear footsteps?",a:"I don't want to get blamed."}],
+        topics:[
+          {q:"Where were you at 10:00 PM?", a:"I stayed in the East Pantry polishing silver until 10:15 PM."},
+          {q:"Did you hear footsteps?", a:"Only heavy boots crossing near the glasshouse before ten."}
+        ],
         requiresPressForReveal:true,
         clearEvidence:["register"]
       },
@@ -525,10 +542,11 @@
         opening:"A tragic night. Let the constables handle the paperwork.",
         alibi:"I left the Study at 9:00 PM sharp and never returned to the West Wing.",
         pressReply:"I signed out downstairs and stayed in the smoking lounge. Nobody saw me near the West Corridor.",
-        revealReply:"That's a fabrication!",
-        topics:[{q:"When did you last see Arthur?",a:"Nine o'clock. Not a minute later."},{q:"What did you argue about?",a:"Quarterly figures."}],
-        requiresPressForReveal:false,
-        clearEvidence:[]
+        topics:[
+          {q:"When did you last see Arthur?", a:"Nine o'clock. Not a minute later."},
+          {q:"What did you argue about?", a:"Quarterly figures."}
+        ],
+        requiresPressForReveal:false
       }
     };
 
@@ -537,7 +555,7 @@
     function createFreshState() {
       return {
         room:"study", found:new Set(), flipped:new Set(), logged:new Set(), pressed:new Set(), shields:3,
-        elenaCleared:false, claraCleared:false, marcusHits:new Set(), verdict:null,
+        elenaCleared:false, elenaOrchidExposed:false, claraCleared:false, marcusHits:new Set(), verdict:null,
         journal:["9:30 PM — Summoned to Vance Estate ahead of the codicil signing."],
         hallSpeaker:{ name:"DETECTIVE", avatar:ASSET_URLS.detective, line:"Superintendent, everyone is present. Tap a silhouette to submit evidence, clear the innocent, and expose the culprit." },
         spNote:"Present physical proof—unsupported claims will be rejected."
@@ -588,7 +606,7 @@
 
     function updateStatus() {
       const clearedCount = (state.elenaCleared ? 1 : 0) + (state.claraCleared ? 1 : 0);
-      const pct = Math.min(100, Math.round((state.found.size * 6) + (clearedCount * 15) + (state.marcusHits.size * 10)));
+      const pct = Math.min(100, Math.round((state.found.size * 6) + (clearedCount * 15) + (state.elenaOrchidExposed ? 10 : 0) + (state.marcusHits.size * 10)));
       document.getElementById("progressBar").style.width = pct + "%";
       document.getElementById("progressPct").textContent = pct + "%";
       document.getElementById("evCount").textContent = state.found.size;
@@ -623,7 +641,11 @@
       const grid = document.getElementById("suspectsGrid"); grid.innerHTML = "";
       Object.entries(SUSPECTS).forEach(([id, s]) => {
         let statusText="UNVERIFIED", statusCls="tag-status", src=s.img;
-        if (id==="elena" && state.elenaCleared) { statusText="CLEARED"; statusCls+=" cleared"; }
+        if (id==="elena") {
+          if (state.elenaCleared && state.elenaOrchidExposed) { statusText="CLEARED · SECRET"; statusCls+=" cleared"; }
+          else if (state.elenaCleared) { statusText="CLEARED"; statusCls+=" cleared"; }
+          else if (state.elenaOrchidExposed) { statusText="SECRET EXPOSED"; statusCls+=" broken"; src=getPortrait("elena","pressed"); }
+        }
         if (id==="clara" && state.claraCleared) { statusText="CLEARED"; statusCls+=" cleared"; src=getPortrait("clara","cleared"); }
         if (id==="marcus" && state.marcusHits.size > 0) {
           statusText = state.marcusHits.size >= 2 ? "CORNERED" : "SHAKEN";
@@ -730,15 +752,31 @@
     function openInterrogation(id) {
       sfx("tap"); const s = SUSPECTS[id], inv = allItems().filter(i => state.found.has(i.id));
       const wasPressed = state.pressed.has(id);
-      const baseMood = (id==="clara" && state.claraCleared) ? "cleared" : (id==="marcus" && state.marcusHits.size>0) ? "cornered" : "neutral";
-      const currentLine = (id==="elena" && state.elenaCleared) ? s.revealReply : (id==="clara" && state.claraCleared) ? s.revealReply : (wasPressed ? s.pressReply : s.opening);
+      const baseMood = (id==="clara" && state.claraCleared) ? "cleared" : (id==="marcus" && state.marcusHits.size>0) ? "cornered" : (id==="elena" && state.elenaOrchidExposed) ? "pressed" : "neutral";
+      let currentLine = s.opening;
+      if (id === "elena") {
+        if (state.elenaCleared && state.elenaOrchidExposed) currentLine = s.bothRevealedReply;
+        else if (state.elenaOrchidExposed) currentLine = s.orchidOnlyReply;
+        else if (state.elenaCleared) currentLine = s.receiptOnlyReply;
+        else if (wasPressed) currentLine = s.pressReply;
+      } else if (id === "clara") {
+        if (state.claraCleared) currentLine = s.revealReply;
+        else if (wasPressed) currentLine = s.pressReply;
+      } else if (wasPressed) currentLine = s.pressReply;
+
       openModal(`Interrogate: ${s.name}`, `
-        <img class="portrait-lg" id="interrogateImg" src="${getPortrait(id,baseMood)}" onerror="this.src='${s.img}'" alt="${s.name}" />
-        <div class="ev-desc" id="suspectReply"><strong>${s.name}:</strong> "${currentLine}"</div>
-        <div class="choice-list">
-          ${s.topics.map((t,idx)=>`<button class="choice-btn" onclick="askTopic('${id}',${idx})">Ask: ${t.q}</button>`).join("")}
-          <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi ${wasPressed ? "(Pressed ✓)" : ""}</button>
-          <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence (${inv.length})</button>
+        <div class="interrogate-layout">
+          <div>
+            <img class="portrait-lg" id="interrogateImg" src="${getPortrait(id,baseMood)}" onerror="this.src='${s.img}'" alt="${s.name}" />
+          </div>
+          <div>
+            <div class="ev-desc" id="suspectReply"><strong>${s.name}:</strong> "${currentLine}"</div>
+            <div class="choice-list">
+              ${s.topics.map((t,idx)=>`<button class="choice-btn" onclick="askTopic('${id}',${idx})">Ask: ${t.q}</button>`).join("")}
+              <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi ${wasPressed ? "(Pressed ✓)" : ""}</button>
+              <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence (${inv.length})</button>
+            </div>
+          </div>
         </div>
       `);
     }
@@ -759,26 +797,37 @@
       const s = SUSPECTS[sid];
       if (s.requiresPressForReveal && !state.pressed.has(sid)) {
         sfx("tap");
-        openModal("Too Soon", `<img class="portrait-lg" src="${getPortrait(sid,'neutral')}" onerror="this.src='${s.img}'" alt="${s.name}" /><p style="font-size:12px;">${s.name} turns away: "<strong>${s.opening}</strong>" Press them on their alibi before presenting evidence.</p><button class="btn btn-gold" style="width:100%;" onclick="openInterrogation('${sid}')">Back to Interrogation</button>`);
+        openModal("Too Soon", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait(sid,'neutral')}" onerror="this.src='${s.img}'" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} turns away: "<strong>${s.opening}</strong>" Press them on their alibi before presenting evidence.</p><button class="btn btn-gold" style="width:100%;" onclick="openInterrogation('${sid}')">Back to Interrogation</button></div></div>`);
         return;
       }
-      if (sid === "elena" && s.clearEvidence.includes(eid)) {
-        sfx("sting"); state.elenaCleared = true; addJournal(`CLEARED ELENA with ${eid}.`, "clear:elena"); renderSuspects(); updateStatus();
-        openModal("Elena Vance — Opens Up", `<img class="portrait-lg" src="${getPortrait('elena','pressed')}" onerror="this.src='${s.img}'" alt="Elena" /><div class="evidence-card"><div class="ev-desc">${s.revealReply}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button>`);
+      if (sid === "elena" && eid === "receipt") {
+        sfx("sting"); state.elenaCleared = true;
+        addJournal("ALIBI CHECKED: Greenhouse receipt clears Elena's 22:12 window (secret orchid trade still unconfirmed).", "clear:elena:receipt");
+        renderSuspects(); updateStatus();
+        const msg = state.elenaOrchidExposed ? s.bothRevealedReply : s.receiptOnlyReply;
+        openModal("Elena Vance — Window Accounted", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('elena','neutral')}" onerror="this.src='${s.img}'" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
         triggerDrama(true); return;
       }
-      if (sid === "clara" && s.clearEvidence.includes(eid)) {
-        sfx("sting"); state.claraCleared = true; addJournal(`CLEARED CLARA with ${eid}.`, "clear:clara"); renderSuspects(); updateStatus();
-        openModal("Clara Higgins — Opens Up", `<img class="portrait-lg" src="${getPortrait('clara','cleared')}" onerror="this.src='${s.img}'" alt="Clara" /><div class="evidence-card"><div class="ev-desc">${s.revealReply}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button>`);
+      if (sid === "elena" && eid === "orchid_tag") {
+        sfx("sting"); state.elenaOrchidExposed = true;
+        addJournal("SECRET EXPOSED: Orchid tag links Elena to private cuttings (murder window still unverified).", "secret:elena:orchid");
+        renderSuspects(); updateStatus();
+        const msg = state.elenaCleared ? s.bothRevealedReply : s.orchidOnlyReply;
+        openModal("Elena Vance — Secret Exposed", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('elena','pressed')}" onerror="this.src='${s.img}'" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
+        triggerDrama(true); return;
+      }
+      if (sid === "clara" && eid === "register") {
+        sfx("sting"); state.claraCleared = true; addJournal("CLEARED CLARA with Guest Register.", "clear:clara"); renderSuspects(); updateStatus();
+        openModal("Clara Higgins — Opens Up", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('clara','cleared')}" onerror="this.src='${s.img}'" alt="Clara" /><div><div class="evidence-card"><div class="ev-desc">${s.revealReply}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
         triggerDrama(true); return;
       }
       if (sid === "marcus" && (eid === "register" || eid === "ledger" || eid === "shears")) {
         sfx("sting"); state.marcusHits.add(eid); addJournal(`CONTRADICTION: ${eid} → Marcus.`, `contra:marcus:${eid}`); renderSuspects(); updateStatus();
-        openModal("Marcus Sterling — Shaken", `<img class="portrait-lg" src="${getPortrait('marcus','cornered')}" onerror="this.src='${s.img}'" alt="Marcus" /><div class="evidence-card"><div class="ev-desc">That record doesn't belong in your hands!</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button>`);
+        openModal("Marcus Sterling — Shaken", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('marcus','cornered')}" onerror="this.src='${s.img}'" alt="Marcus" /><div><div class="evidence-card"><div class="ev-desc">That record doesn't belong in your hands!</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue Investigation</button></div></div>`);
         triggerDrama(true); return;
       }
       sfx("tap");
-      openModal("No Match", `<img class="portrait-lg" src="${getPortrait(sid,'smug')}" onerror="this.src='${s.img}'" alt="${s.name}" /><p style="font-size:12px;">${s.name} smirks: "That does nothing to challenge my account."</p><button class="btn" style="width:100%;" onclick="openInterrogation('${sid}')">Back</button>`);
+      openModal("No Match", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait(sid,'smug')}" onerror="this.src='${s.img}'" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} smirks: "That does nothing to challenge my account."</p><button class="btn" style="width:100%;" onclick="openInterrogation('${sid}')">Back</button></div></div>`);
       triggerDrama(false);
     };
 
@@ -830,11 +879,17 @@
 
     window.submitHallExhibit = (sid, eid) => {
       sfx("sting");
-      if (sid === "elena" && (eid === "orchid_tag" || eid === "receipt")) {
+      if (sid === "elena" && eid === "receipt") {
         state.elenaCleared = true;
-        state.spNote = "Glasshouse records verified. Elena Vance is cleared of suspicion.";
-        state.hallSpeaker = { name:"ELENA VANCE (RELIEVED)", avatar:getPortrait("elena","pressed"), line:"Thank you, Superintendent—I never left the glasshouse during the chime." };
+        state.spNote = "Glasshouse supply slip verified. Elena Vance is cleared of the murder window.";
+        state.hallSpeaker = { name:"ELENA VANCE (RELIEVED)", avatar:getPortrait("elena","neutral"), line:"Thank you, Superintendent—I was ordering stock at 22:12." };
         if (state.elenaCleared && state.claraCleared) unlockAch("innocents_cleared");
+        renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
+      }
+      if (sid === "elena" && eid === "orchid_tag") {
+        state.elenaOrchidExposed = true;
+        state.spNote = "Nursery tag noted: Elena was trading orchids privately, though motive alone isn't murder.";
+        state.hallSpeaker = { name:"ELENA VANCE (EXPOSED)", avatar:getPortrait("elena","pressed"), line:"Yes, I sold cuttings behind Arthur's back—but I didn't kill him!" };
         renderSuspects(); updateStatus(); openGrandHall(); triggerDrama(true); return;
       }
       if (sid === "clara" && eid === "register") {
