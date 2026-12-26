@@ -144,17 +144,17 @@
     .modal-head h3 { margin:0; font-size:14.5px; color:var(--gold); }
     .portrait-lg { width:100%; max-height:220px; object-fit:cover; object-position:50% 15%; border-radius:8px; border:1px solid var(--border); margin-bottom:8px; }
 
-    /* Landscape Interrogation Modal: side-by-side so face & choices fit without scrolling */
+    /* Landscape Interrogation & Evidence Modals: side-by-side so full art & choices fit */
     @media (orientation: landscape) {
-      .modal { max-width:740px; }
-      .interrogate-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:12px; align-items:start; }
+      .modal { max-width:760px; }
+      .interrogate-layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:12px; align-items:start; }
       .interrogate-layout .portrait-lg { max-height:250px; height:250px; margin-bottom:0; }
-      .interrogate-layout .choice-list { margin-top:6px; gap:5px; }
-      .interrogate-layout .choice-btn { padding:7px 9px; font-size:11.5px; }
-      .ev-detail-modal .ev-stage { margin-bottom:6px; }
-      .ev-detail-modal .ev-flip-card { max-height:54dvh; aspect-ratio:auto; height:54dvh; }
-      .ev-detail-modal .evidence-card { padding:7px 9px; margin-bottom:4px; }
-      .ev-detail-modal .ev-desc { margin:2px 0; font-size:11.5px; }
+      .interrogate-layout .choice-list { margin-top:6px; gap:5px; max-height:210px; overflow-y:auto; padding-right:2px; }
+      .interrogate-layout .choice-btn { padding:6px 9px; font-size:11.5px; }
+      .ev-detail-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(210px,1fr); gap:12px; align-items:center; }
+      .ev-detail-layout .ev-stage { margin-bottom:0; }
+      .ev-detail-layout .ev-flip-card { aspect-ratio:16/9; max-height:62dvh; }
+      .ev-detail-layout .evidence-card { margin-bottom:0; }
     }
 
     .ev-stage { perspective:950px; margin-bottom:8px; cursor:pointer; }
@@ -163,8 +163,8 @@
     .ev-face { position:absolute; inset:0; backface-visibility:hidden; overflow:hidden; border-radius:8px; }
     .ev-face img { width:100%; height:100%; object-fit:cover; display:block; }
     .ev-back { transform:rotateY(180deg); background:#0b0f17; }
-    .ev-back-caption { position:absolute; left:0; right:0; bottom:0; padding:6px 10px; background:linear-gradient(transparent,rgba(6,8,12,0.92)); color:#f3dfb0; font-size:10.5px; line-height:1.3; }
-    .ev-flip-tip { font-size:10.5px; color:var(--muted); text-align:center; margin-top:2px; }
+    .ev-back img { object-fit:contain; background:#090b10; }
+    .ev-flip-tip { font-size:10.5px; color:var(--muted); text-align:center; margin-top:6px; }
     .ev-thumb { width:100%; max-height:130px; object-fit:cover; border-radius:6px; border:1px solid rgba(255,255,255,0.1); margin-bottom:6px; display:block; }
     .evidence-card { background:var(--panel-2); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:10px; margin-bottom:8px; }
     .ev-title { font-size:12.5px; font-weight:700; color:var(--gold); }
@@ -366,7 +366,7 @@
     const GUIDE_CARDS = [
       { title:"1 / 4 · Zero-Marker Rooms", text:"Switch between the Study, Greenhouse, and Hallway using the room bar. Tap objects directly inside the artwork—there are no glowing outlines or markers." },
       { title:"2 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap directly on an evidence card to flip 180° and inspect the reverse side for hidden stamps, dates, and ink impressions." },
-      { title:"3 / 4 · Suspects & Mood Remarks", text:"Tap any suspect card to read their stance, ask about their relationship with the victim, Press them on weak spots, and only then Present proof." },
+      { title:"3 / 4 · Suspects & Decision Trees", text:"Tap any suspect card to explore their question tree, Argue or Counter-Argue points, Press on weak spots, and only then Present proof." },
       { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Tap Final Deduction when ready to summon the Superintendent of Police. Tap silhouettes to submit real evidence and decide who is responsible." }
     ];
 
@@ -512,28 +512,80 @@
         name:"Elena Vance", role:"The Niece", img:ASSET_URLS.elena,
         expr:{ neutral:ASSET_URLS.elena, pressed:ASSET_URLS.elena_shaken, cornered:ASSET_URLS.elena_shaken, smug:ASSET_URLS.elena },
         opening:"My uncle is dead—let me grieve.",
-        alibi:"I was in the Conservatory from 9:45 PM to 10:30 PM tending the orchids.",
         pressReply:"Don't push me! I was only in the glasshouse—I'm not saying another word unless you have real proof.",
         receiptOnlyReply:"That supply slip just proves I ordered glasshouse stock at 22:12. I was nowhere near the Study when he screamed.",
         orchidOnlyReply:"That tag... Lord Arthur never sold orchids. Fine, I was selling cuttings quietly behind his back—that doesn't make me a killer!",
         bothRevealedReply:"Fine—you have both the glasshouse slip and the orchid tag. I was selling private cuttings to clear my debts, but I never set foot inside the Study.",
-        topics:[
-          {q:"Where were you at 10:00 PM?", a:"I was in the Conservatory from 9:45 PM to 10:30 PM tending the orchids."},
-          {q:"How was your relationship with Lord Arthur?", a:"Strained. He threatened to cut my allowance unless I balanced my accounts."}
-        ],
+        tree: {
+          root: {
+            prompt:"Where do you start?",
+            options:[
+              { label:"Where were you at 10:00 PM?", reply:"Inside the Conservatory from 9:45 PM to 10:30 PM tending the orchids.", next:"alibiBranch" },
+              { label:"How was your relationship with Lord Arthur?", reply:"Strained. He threatened to cut my allowance unless I balanced my accounts.", next:"motiveBranch" },
+              { label:"Did you handle the pruning shears?", reply:"Only earlier on the bench. Anyone could carry them out.", next:"shearsBranch" }
+            ]
+          },
+          alibiBranch: {
+            prompt:"Follow-up",
+            options:[
+              { label:"Argue: The storm was loud—nobody saw you stay inside.", reply:"Counter-argue: A witness doesn't need to watch every minute if the potting bench stays damp.", next:"root" },
+              { label:"Counter-argue: Then why was the Study bolt locked?", reply:"Argue: Ask whoever had a reason to reach the desk before the chime.", next:"root" }
+            ]
+          },
+          motiveBranch: {
+            prompt:"Follow-up",
+            options:[
+              { label:"Argue: Cut allowances drive heirs to desperation.", reply:"Counter-argue: Spite doesn't explain a forged corridor entry.", next:"root" },
+              { label:"Counter-argue: You had no need to burn his ledger.", reply:"Argue: I wasn't even in the Study when the hearth was touched.", next:"root" }
+            ]
+          },
+          shearsBranch: {
+            prompt:"Follow-up",
+            options:[
+              { label:"Argue: Estate rivets don't lie.", reply:"Counter-argue: Anyone on the grounds can pick up a tool.", next:"root" },
+              { label:"Back to main questions", reply:"Ask what you like—it won't change the night.", next:"root" }
+            ]
+          }
+        },
         requiresPressForReveal:true
       },
       clara: {
         name:"Clara Higgins", role:"The Maid", img:ASSET_URLS.clara,
         expr:{ neutral:ASSET_URLS.clara, pressed:ASSET_URLS.clara, cleared:ASSET_URLS.clara_relieved, cornered:ASSET_URLS.clara_relieved, smug:ASSET_URLS.clara },
         opening:"I'm scared. Police always make househelps the scapegoats.",
-        alibi:"I stayed in the East Pantry polishing silver until 10:15 PM.",
         pressReply:"Please, sir, don't twist my words! I'm not admitting to anything without proof on the table.",
         revealReply:"Alright—I slipped into the Service Wing at 10:01 for a cloth because I lost the spare key last week. I never unlocked the Study!",
-        topics:[
-          {q:"Where were you at 10:00 PM?", a:"I stayed in the East Pantry polishing silver until 10:15 PM."},
-          {q:"How was your relationship with Lord Arthur?", a:"Strict and unforgiving. One missing key could cost me my wages and reference."}
-        ],
+        tree: {
+          root: {
+            prompt:"Where do you start?",
+            options:[
+              { label:"Where were you at 10:00 PM?", reply:"In the East Pantry polishing silver until 10:15 PM.", next:"alibiBranch" },
+              { label:"How was your relationship with Lord Arthur?", reply:"Strict and unforgiving. One missing key could cost me my wages and reference.", next:"motiveBranch" },
+              { label:"What about the spare Study key?", reply:"I've never carried the master latch—only service linens.", next:"keyBranch" }
+            ]
+          },
+          alibiBranch: {
+            prompt:"Follow-up",
+            options:[
+              { label:"Argue: Pantry silver doesn't explain a hallway detour.", reply:"Counter-argue: A maid moves where the stains are—not where the guests plot.", next:"root" },
+              { label:"Counter-argue: Did you hear boots near the glasshouse?", reply:"Argue: Heavy boots before ten, then the chime.", next:"root" }
+            ]
+          },
+          motiveBranch: {
+            prompt:"Follow-up",
+            options:[
+              { label:"Argue: Fear of dismissal makes people panic.", reply:"Counter-argue: Panic isn't a murder weapon.", next:"root" },
+              { label:"Back to main questions", reply:"I'm telling you the truth, sir.", next:"root" }
+            ]
+          },
+          keyBranch: {
+            prompt:"Follow-up",
+            options:[
+              { label:"Argue: A dry key still fits a lock.", reply:"Counter-argue: Check the oil and the register before accusing me.", next:"root" },
+              { label:"Back to main questions", reply:"Please check the record.", next:"root" }
+            ]
+          }
+        },
         requiresPressForReveal:true,
         clearEvidence:["register"]
       },
@@ -541,12 +593,38 @@
         name:"Marcus Sterling", role:"Business Partner", img:ASSET_URLS.marcus,
         expr:{ neutral:ASSET_URLS.marcus, pressed:ASSET_URLS.marcus_smug, cornered:ASSET_URLS.marcus_cornered, smug:ASSET_URLS.marcus_smug },
         opening:"A tragic night. Let the constables handle the paperwork.",
-        alibi:"I left the Study at 9:00 PM sharp and never returned to the West Wing.",
         pressReply:"I signed out downstairs and stayed in the smoking lounge. Nobody saw me near the West Corridor.",
-        topics:[
-          {q:"When did you last see Arthur?", a:"Nine o'clock. Not a minute later."},
-          {q:"How was your relationship with Lord Arthur?", a:"Partners on paper, rivals in practice. He questioned every transfer."}
-        ],
+        tree: {
+          root: {
+            prompt:"Where do you start?",
+            options:[
+              { label:"When did you last see Arthur?", reply:"Nine o'clock. Not a minute later.", next:"alibiBranch" },
+              { label:"How was your relationship with Lord Arthur?", reply:"Partners on paper, rivals in practice. He questioned every transfer.", next:"motiveBranch" },
+              { label:"Why were your ledgers near the hearth?", reply:"Routine reconciliation—hardly a crime.", next:"ledgerBranch" }
+            ]
+          },
+          alibiBranch: {
+            prompt:"Follow-up",
+            options:[
+              { label:"Argue: A smoking lounge isn't the West Corridor.", reply:"Counter-argue: Memories blur in a storm; produce proof, not guesses.", next:"root" },
+              { label:"Counter-argue: You knew the codicil was changing.", reply:"Argue: Business disputes happen in every firm.", next:"root" }
+            ]
+          },
+          motiveBranch: {
+            prompt:"Follow-up",
+            options:[
+              { label:"Argue: Audits expose liabilities fast.", reply:"Counter-argue: You're speculating without a signed voucher.", next:"root" },
+              { label:"Back to main questions", reply:"Ask carefully, detective.", next:"root" }
+            ]
+          },
+          ledgerBranch: {
+            prompt:"Follow-up",
+            options:[
+              { label:"Argue: Charred margins don't look accidental.", reply:"Counter-argue: Fireplaces hold ash—bring it to the Superintendent.", next:"root" },
+              { label:"Back to main questions", reply:"I've answered you.", next:"root" }
+            ]
+          }
+        },
         requiresPressForReveal:false
       }
     };
@@ -563,6 +641,7 @@
       };
     }
     let state = createFreshState();
+    let activeSuspectId = "elena", activeTreeNode = "root";
 
     function saveGame() {
       const payload = { ...state, found:[...state.found], flipped:[...state.flipped], logged:[...state.logged], pressed:[...state.pressed], marcusHits:[...state.marcusHits], savedAt:new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }) };
@@ -646,7 +725,7 @@
         const statusCls = "tag-status" + (hasLogged ? " logged" : "");
         const card = document.createElement("div"); card.className = "suspect-card";
         card.innerHTML = `<img src="${s.img}" alt="${s.name}" /><strong>${s.name.split(" ")[0]}</strong><span>${s.role}</span><div class="${statusCls}">${statusText}</div>`;
-        card.onclick = () => openInterrogation(id); grid.appendChild(card);
+        card.onclick = () => openInterrogation(id, "root"); grid.appendChild(card);
       });
     }
 
@@ -721,14 +800,21 @@
       const frontImg = ASSET_URLS[item.id] || "";
       const backImg = ASSET_URLS[item.id + "_back"] || frontImg;
       openModal(item.name, `
-        <div class="ev-stage" id="flipStage">
-          <div class="ev-flip-card ${isFlipped ? "flipped" : ""}">
-            <div class="ev-face"><img src="${frontImg}" alt="${item.name}" onerror="this.closest('.ev-stage').style.display='none'" /></div>
-            <div class="ev-face ev-back"><img src="${backImg}" alt="${item.name} reverse" onerror="this.src='${frontImg}'" /><div class="ev-back-caption">${item.back}</div></div>
+        <div class="ev-detail-layout">
+          <div class="ev-stage" id="flipStage">
+            <div class="ev-flip-card ${isFlipped ? "flipped" : ""}">
+              <div class="ev-face"><img src="${frontImg}" alt="${item.name}" onerror="this.closest('.ev-stage').style.display='none'" /></div>
+              <div class="ev-face ev-back"><img src="${backImg}" alt="${item.name} reverse" onerror="this.src='${frontImg}'" /></div>
+            </div>
           </div>
-          <div class="ev-flip-tip">Tap the evidence to flip 180° / view reverse</div>
+          <div>
+            <div class="evidence-card">
+              <div class="ev-title">${isFlipped ? "180° REVERSE" : "FRONT"}</div>
+              <div class="ev-desc">${isFlipped ? item.back : item.front}</div>
+            </div>
+            <div class="ev-flip-tip">Tap the evidence to flip 180° / view reverse</div>
+          </div>
         </div>
-        <div class="evidence-card"><div class="ev-title">${isFlipped ? "180° REVERSE" : "FRONT"}</div><div class="ev-desc">${isFlipped ? item.back : item.front}</div></div>
       `, true);
       const toggleFlip = () => {
         sfx("flip");
@@ -749,8 +835,11 @@
     }
     window.showItemDetailById = (id) => { const item = allItems().find(i => i.id === id); if (item) showItemDetail(item); };
 
-    function openInterrogation(id) {
-      sfx("tap"); const s = SUSPECTS[id], inv = allItems().filter(i => state.found.has(i.id));
+    function openInterrogation(id, node = "root") {
+      sfx("tap");
+      activeSuspectId = id;
+      activeTreeNode = node;
+      const s = SUSPECTS[id], inv = allItems().filter(i => state.found.has(i.id));
       const wasPressed = state.pressed.has(id);
       let currentLine = s.opening;
       if (id === "elena") {
@@ -763,6 +852,7 @@
         else if (wasPressed) currentLine = s.pressReply;
       } else if (wasPressed) currentLine = s.pressReply;
 
+      const branch = (s.tree && s.tree[node]) || s.tree.root;
       openModal(`Interrogate: ${s.name}`, `
         <div class="interrogate-layout">
           <div>
@@ -771,7 +861,7 @@
           <div>
             <div class="ev-desc" id="suspectReply"><strong>${s.name}:</strong> "${currentLine}"</div>
             <div class="choice-list">
-              ${s.topics.map((t,idx)=>`<button class="choice-btn" onclick="askTopic('${id}',${idx})">Ask: ${t.q}</button>`).join("")}
+              ${branch.options.map((t,idx)=>`<button class="choice-btn" onclick="askTreeOption('${id}','${node}',${idx})">${t.label}</button>`).join("")}
               <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi</button>
               <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence (${inv.length})</button>
             </div>
@@ -779,7 +869,30 @@
         </div>
       `);
     }
-    window.askTopic = (id, idx) => { sfx("tap"); document.getElementById("suspectReply").innerHTML = `<strong>${SUSPECTS[id].name}:</strong> "${SUSPECTS[id].topics[idx].a}"`; };
+    window.askTreeOption = (id, node, idx) => {
+      sfx("tap");
+      const s = SUSPECTS[id];
+      const branch = (s.tree && s.tree[node]) || s.tree.root;
+      const opt = branch.options[idx];
+      if (!opt) return;
+      document.getElementById("suspectReply").innerHTML = `<strong>${s.name}:</strong> "${opt.reply}"`;
+      if (opt.next && opt.next !== node && s.tree[opt.next]) {
+        setTimeout(() => {
+          if (document.getElementById("modalBackdrop").classList.contains("open") && activeSuspectId === id) {
+            const nextBranch = s.tree[opt.next];
+            const list = document.querySelector(".choice-list");
+            const inv = allItems().filter(i => state.found.has(i.id));
+            if (list) {
+              list.innerHTML = `
+                ${nextBranch.options.map((t,i)=>`<button class="choice-btn" onclick="askTreeOption('${id}','${opt.next}',${i})">${t.label}</button>`).join("")}
+                <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="pressSuspect('${id}')">⚡ PRESS on their alibi</button>
+                <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openPresentMenu('${id}')">📂 Present Evidence (${inv.length})</button>
+              `;
+            }
+          }
+        }, 650);
+      }
+    };
     window.pressSuspect = (id) => {
       sfx("sting"); const s = SUSPECTS[id]; state.pressed.add(id);
       const img = document.getElementById("interrogateImg"); if (img) img.src = getPortrait(id,"pressed");
@@ -797,7 +910,7 @@
       const s = SUSPECTS[sid];
       if (s.requiresPressForReveal && !state.pressed.has(sid)) {
         sfx("tap");
-        openModal("Too Soon", `<div class="interrogate-layout"><img class="portrait-lg" src="${s.img}" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} turns away: "<strong>${s.opening}</strong>" Press them on their alibi before presenting evidence.</p><button class="btn btn-gold" style="width:100%;" onclick="openInterrogation('${sid}')">Back to Interrogation</button></div></div>`);
+        openModal("Too Soon", `<div class="interrogate-layout"><img class="portrait-lg" src="${s.img}" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} turns away: "<strong>${s.opening}</strong>" Press them on their alibi before presenting evidence.</p><button class="btn btn-gold" style="width:100%;" onclick="openInterrogation('${sid}','root')">Back to Interrogation</button></div></div>`);
         return;
       }
       if (sid === "elena" && eid === "receipt") {
@@ -827,7 +940,7 @@
         triggerDrama(true); return;
       }
       sfx("tap");
-      openModal("No Match", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait(sid,'smug')}" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} smirks: "That does nothing to challenge my account."</p><button class="btn" style="width:100%;" onclick="openInterrogation('${sid}')">Back</button></div></div>`);
+      openModal("No Match", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait(sid,'smug')}" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} smirks: "That does nothing to challenge my account."</p><button class="btn" style="width:100%;" onclick="openInterrogation('${sid}','root')">Back</button></div></div>`);
       triggerDrama(false);
     };
 
