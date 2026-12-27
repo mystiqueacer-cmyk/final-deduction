@@ -71,7 +71,7 @@
     .mood-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:99px; border:1px solid var(--gold-dim); color:var(--gold); background:rgba(212,175,55,0.1); white-space:nowrap; text-transform:uppercase; }
     .mood-badge.tense { border-color:#d96b27; color:#ffb380; background:rgba(217,107,39,0.18); }
     .mood-badge.critical { border-color:#d94a4a; color:#ff9c9c; background:rgba(184,50,50,0.25); }
-    .hotspot { position:absolute; background:transparent; border:none; cursor:pointer; padding:0; border-radius:8px; }
+    .hotspot { position:absolute; background:transparent; border:none; cursor:pointer; padding:0; border-radius:8px; z-index:2; }
     .hotspot:focus-visible { outline:1px dashed var(--gold); }
     .hotspot.collected { background:transparent; border:none; }
     @keyframes shake { 0%,100%{transform:translateX(0);} 15%{transform:translateX(-7px) rotate(-0.6deg);} 30%{transform:translateX(7px) rotate(0.6deg);} 45%{transform:translateX(-5px);} 60%{transform:translateX(5px);} 75%{transform:translateX(-2px);} }
@@ -168,6 +168,9 @@
     .sp-banner img { width:56px; height:68px; border-radius:7px; object-fit:cover; object-position:50% 15%; border:1px solid var(--gold); flex-shrink:0; }
     .det-stage-box { background:#0e131c; border:1px solid var(--border); border-radius:9px; padding:10px; text-align:center; }
     .det-stage-box img { width:100%; max-height:170px; object-fit:cover; object-position:50% 15%; border-radius:7px; border:1px solid var(--gold-dim); }
+    .volley-box { background:#0c111a; border:1px solid rgba(212,175,55,0.25); border-radius:8px; padding:8px 10px; margin-bottom:8px; font-size:11.5px; line-height:1.42; }
+    .volley-tag { display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:0.6px; padding:2px 6px; border-radius:4px; margin-bottom:4px; background:rgba(212,175,55,0.14); color:var(--gold); text-transform:uppercase; }
+    .volley-tag.locked { background:rgba(46,139,106,0.18); color:#8ee5c2; border:1px solid var(--emerald); }
     .pick-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:8px; }
     .pick-card { background:var(--panel-2); border:1px solid rgba(255,255,255,0.14); border-radius:8px; overflow:hidden; cursor:pointer; color:var(--text); padding:0 0 8px; text-align:center; }
     .pick-card:hover, .pick-card:active { border-color:var(--gold); }
@@ -575,8 +578,8 @@
         { id:"chair", name:"Velvet Armchair", real:false, x:15, y:47, w:16, h:29, front:"A deep crimson armchair beside the window, angled toward the hearth.", back:"There is nothing important available it seems!" }
       ]},
       conservatory: { title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory", img:ASSET_URLS.conservatory, items:[
-        { id:"shears", name:"Iron Pruning Shears", real:true, x:63, y:70, w:15, h:22, front:"Heavy iron shears resting in damp soil below the potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
-        { id:"receipt", name:"Greenhouse Receipt", real:true, x:48, y:80, w:12, h:15, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
+        { id:"shears", name:"Iron Pruning Shears", real:true, x:66, y:68, w:13, h:20, front:"Heavy iron shears resting in damp soil below the potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
+        { id:"receipt", name:"Greenhouse Receipt", real:true, x:43, y:72, w:19, h:23, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
         { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:10, y:56, w:14, h:20, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
         { id:"orchids", name:"Rare Orchid Shelf", real:false, x:12, y:24, w:18, h:28, front:"Prize orchids lining the cedar rack with fresh cuts along the stems.", back:"There is nothing important available it seems!" },
         { id:"can", name:"Tin Watering Can", real:false, x:70, y:62, w:12, h:18, front:"Half-full of rainwater with mineral scale along the rim.", back:"There is nothing important available it seems!" }
@@ -599,9 +602,44 @@
         orchidOnlyReply:"That tag... Lord Arthur never sold orchids. Fine, I was selling cuttings quietly behind his back—that doesn't make me a killer!",
         bothRevealedReply:"Fine—you have both the glasshouse slip and the orchid tag. I was selling private cuttings to clear my debts, but I never set foot inside the Study.",
         showdown: {
-          alibi: { expected:"receipt", argueKey:"receipt", argueOk:"The glasshouse slip backs your 22:12 supply window.", counterKey:"orchid_tag", counterOk:"Even with the orchid tag, you weren't in the Study." },
-          motive: { expected:"orchid_tag", argueKey:"orchid_tag", argueOk:"Private cuttings show debt, not murder.", counterKey:"receipt", counterOk:"The glasshouse ledger still separates your errand from the bolt." },
-          weapon: { expected:"shears", argueKey:"shears", argueOk:"Estate shears don't match your cuffs.", counterKey:"receipt", counterOk:"No resin on your sleeves." }
+          alibi: {
+            expected:"receipt",
+            claim:"I never left the glasshouse between 9:45 and 10:30. The storm drowned out my footsteps.",
+            pressChoices:[
+              { label:"Ask why your receipt shows 22:12 instead of 10:04.", delta:5, verdict:"Pinned to the glasshouse.", det:"Elena flinches: 'Fine—I signed for stock at 22:12, after the chime.'", tone:"positive", lock:true },
+              { label:"Claim the rain proves you bolted the Study.", delta:-15, verdict:"Weather isn't a lock mechanism.", det:"Elena scoffs: 'That doesn't put me inside the Study.'", tone:"negative", lock:false },
+              { label:"Demand she confess to debts right now.", delta:-10, verdict:"Stick to the timeline first.", det:"Elena stays composed: 'Debts aren't a murder alibi.'", tone:"negative", lock:false }
+            ],
+            counterChoices:[
+              { label:"A glasshouse errand clears the 10:04 bolt—not a murder charge.", delta:5, verdict:"Counter-logic holds.", det:"Elena's alibi is separated from the crime scene.", tone:"positive", lock:true },
+              { label:"Someone with a key could walk back in 60 seconds.", delta:-10, verdict:"Too speculative without proof.", det:"Elena: 'Show me the key in my hand, then.'", tone:"negative", lock:false },
+              { label:"The florist's ink was wet because of the roof leak.", delta:-15, verdict:"That weakens your own timeline.", det:"Elena raises an eyebrow: 'You're helping my case.'", tone:"negative", lock:false }
+            ]
+          },
+          motive: {
+            expected:"orchid_tag",
+            claim:"Selling a few cuttings on the side doesn't mean I wanted Arthur dead.",
+            pressChoices:[
+              { label:"Press on the cash deposit stamp on Lot 19.", delta:5, verdict:"Side income exposed.", det:"Elena: 'I was hiding extra cash from him—not poisoning him.'", tone:"positive", lock:true },
+              { label:"Accuse her of forging Arthur's signature.", delta:-15, verdict:"No handwriting proof on record.", det:"Elena: 'Don't invent charges.'", tone:"negative", lock:false }
+            ],
+            counterChoices:[
+              { label:"Debt gives motive to lie—not to stage a locked room.", delta:5, verdict:"Motive framed cleanly.", det:"SP nods: 'Keep the charge focused.'", tone:"positive", lock:true },
+              { label:"Orchids are a lethal botanical weapon.", delta:-20, verdict:"Absurd claim before the SP.", det:"SP sighs: 'Withdraw that.'", tone:"negative", lock:false }
+            ]
+          },
+          weapon: {
+            expected:"shears",
+            claim:"Even if estate shears were used, they were sitting on my bench.",
+            pressChoices:[
+              { label:"Press on why the blade left the Study.", delta:5, verdict:"Chain of custody questioned.", det:"Elena: 'Anyone could grab them after the commotion.'", tone:"positive", lock:true },
+              { label:"Blame her apron hem for the blood.", delta:-15, verdict:"No blood was matched to her apron.", det:"Elena: 'Check the facts.'", tone:"negative", lock:false }
+            ],
+            counterChoices:[
+              { label:"Tool proximity alone doesn't prove who struck the blow.", delta:5, verdict:"Weapon logic separated.", det:"Elena isn't the cleanest fit for the blade.", tone:"positive", lock:true },
+              { label:"All shears belong to the niece.", delta:-15, verdict:"Estate property isn't personal ownership.", det:"SP frowns: 'Be precise.'", tone:"negative", lock:false }
+            ]
+          }
         },
         tree: {
           root: { prompt:"Where do you start?", options:[
@@ -631,9 +669,42 @@
         pressReply:"Please, sir, don't twist my words! I'm not admitting to anything without proof on the table.",
         revealReply:"Alright—I slipped into the Service Wing at 10:01 for a cloth because I lost the spare key last week. I never unlocked the Study!",
         showdown: {
-          alibi: { expected:"register", argueKey:"register", argueOk:"The blotter matches the Service Wing detour.", counterKey:"key", counterOk:"The spare key wasn't oiled for the Study." },
-          motive: { expected:"key", argueKey:"key", argueOk:"Fear of losing wages isn't a murder plot.", counterKey:"register", counterOk:"No motive tied to the codicil." },
-          weapon: { expected:"shears", argueKey:"shears", argueOk:"Shears belong in the glasshouse.", counterKey:"register", counterOk:"No trace connects her to the hearth." }
+          alibi: {
+            expected:"register",
+            claim:"I was polishing silver in the pantry—why would I walk the West Corridor?",
+            pressChoices:[
+              { label:"Press on the 22:01 Service Wing entry.", delta:5, verdict:"Detour confirmed.", det:"Clara trembles: 'I only went for a cloth—I didn't touch the bolt!'", tone:"positive", lock:true },
+              { label:"Accuse her of unlocking the oak door at 9:30.", delta:-15, verdict:"Wrong hour—the chime was 10:04.", det:"Clara: 'I was downstairs then!'", tone:"negative", lock:false }
+            ],
+            counterChoices:[
+              { label:"A panicked maid's detour doesn't prove premeditation.", delta:5, verdict:"Counter-logic holds.", det:"Clara's record is logged without a murder link.", tone:"positive", lock:true },
+              { label:"Every maid carries a master key.", delta:-15, verdict:"Incorrect—the register notes a spare latch.", det:"SP corrects you.", tone:"negative", lock:false }
+            ]
+          },
+          motive: {
+            expected:"key",
+            claim:"I had no quarrel with Lord Arthur—I just feared losing my wages.",
+            pressChoices:[
+              { label:"Press on the missing spare key tag.", delta:5, verdict:"Key discrepancy surfaced.", det:"Clara: 'I dropped it days ago—anyone could have picked it up.'", tone:"positive", lock:true },
+              { label:"Claim she wanted the estate for herself.", delta:-20, verdict:"No heirship or codicil tie.", det:"SP: 'Stick to the evidence.'", tone:"negative", lock:false }
+            ],
+            counterChoices:[
+              { label:"Fear of dismissal explains hiding a mistake, not killing.", delta:5, verdict:"Motive separated.", det:"Clara looks relieved.", tone:"positive", lock:true },
+              { label:"Losing wages equals murder.", delta:-15, verdict:"Too weak for a warrant.", det:"SP shakes his head.", tone:"negative", lock:false }
+            ]
+          },
+          weapon: {
+            expected:"shears",
+            claim:"I never even go near the potting bench with iron tools.",
+            pressChoices:[
+              { label:"Press on whether she saw anyone near the conservatory.", delta:5, verdict:"Witness angle opened.", det:"Clara: 'Only heavy boots heading toward the hall.'", tone:"positive", lock:true },
+              { label:"Claim she hid the blade in her apron.", delta:-15, verdict:"No trace matches her apron.", det:"Clara: 'Search it yourself!'", tone:"negative", lock:false }
+            ],
+            counterChoices:[
+              { label:"No physical trace links the weapon to her hands.", delta:5, verdict:"Weapon logic clear.", det:"SP notes the lack of forensic tie.", tone:"positive", lock:true },
+              { label:"The brass key is the blade.", delta:-20, verdict:"A key isn't the murder weapon.", det:"SP: 'Focus.'", tone:"negative", lock:false }
+            ]
+          }
         },
         tree: {
           root: { prompt:"Where do you start?", options:[
@@ -663,9 +734,43 @@
         opening:"A tragic night. Let the constables handle the paperwork.",
         pressReply:"I signed out downstairs and stayed in the smoking lounge. Nobody saw me near the West Corridor.",
         showdown: {
-          alibi: { expected:"register", argueKey:"register", argueOk:"The blotter reverse backs your argument.", counterKey:"register", counterOk:"Corridor entry contradicts his lounge claim." },
-          motive: { expected:"ledger", argueKey:"ledger", argueOk:"Chartered margins expose his firm.", counterKey:"ledger", counterOk:"Counter-logic holds—the margin stamp is real." },
-          weapon: { expected:"shears", argueKey:"shears", argueOk:"Estate shears tie directly to the scene.", counterKey:"shears", counterOk:"Rivet mark matches the estate." }
+          alibi: {
+            expected:"register",
+            claim:"I stayed in the smoking lounge after nine. Nobody can place me upstairs.",
+            pressChoices:[
+              { label:"Press on the 21:58 West Corridor blotter impression.", delta:5, verdict:"Timeline cracked.", det:"Marcus hesitates: 'An old entry... the ink could have bled.'", tone:"positive", lock:true },
+              { label:"Claim the grandfather clock was stopped at 9:00.", delta:-15, verdict:"The clock was swinging.", det:"Marcus smirks: 'Check the room again.'", tone:"negative", lock:false },
+              { label:"Ask why he didn't call a doctor.", delta:-10, verdict:"Doesn't break his alibi.", det:"Marcus: 'I wasn't in the room.'", tone:"negative", lock:false }
+            ],
+            counterChoices:[
+              { label:"A lounge alibi collapses if his signature is on the upstairs blotter.", delta:5, verdict:"Counter-logic locked.", det:"Marcus's jaw tightens.", tone:"positive", lock:true },
+              { label:"Blotter ink travels through floorboards.", delta:-15, verdict:"Physics doesn't work like that.", det:"SP: 'Careful, detective.'", tone:"negative", lock:false }
+            ]
+          },
+          motive: {
+            expected:"ledger",
+            claim:"Partners argue over transfers every quarter. That isn't a motive.",
+            pressChoices:[
+              { label:"Press on the charred ledger stamped 'STERLING HOLDINGS'.", delta:5, verdict:"Audit trail exposed.", det:"Marcus sweats: 'That was routine reconciliation!'", tone:"positive", lock:true },
+              { label:"Accuse him of wanting the orchids.", delta:-15, verdict:"Wrong suspect's side hustle.", det:"Marcus: 'You're losing the thread.'", tone:"negative", lock:false }
+            ],
+            counterChoices:[
+              { label:"Burning an audit right before the codicil signing is concealment.", delta:5, verdict:"Motive cornered.", det:"SP nods: 'Present the ledger to seal it.'", tone:"positive", lock:true },
+              { label:"Fireplaces always burn books for warmth.", delta:-15, verdict:"Weak rebuttal.", det:"Marcus laughs coldly.", tone:"negative", lock:false }
+            ]
+          },
+          weapon: {
+            expected:"shears",
+            claim:"Even if estate shears were used, you can't prove I carried them to the Study.",
+            pressChoices:[
+              { label:"Press on why the shears left the Study after the puncture.", delta:5, verdict:"Staging exposed.", det:"Marcus pales: 'You can't prove whose grip was on the steel!'", tone:"positive", lock:true },
+              { label:"Claim the pocket watch was the blade.", delta:-20, verdict:"The watch is cracked, not a blade.", det:"SP: 'Check your exhibits.'", tone:"negative", lock:false }
+            ],
+            counterChoices:[
+              { label:"Moving the weapon out of the Study was meant to frame the glasshouse.", delta:5, verdict:"Final contradiction locked.", det:"Marcus has no clean exit left.", tone:"positive", lock:true },
+              { label:"A locked door opens by itself.", delta:-15, verdict:"Contradicts the prologue.", det:"SP frowns.", tone:"negative", lock:false }
+            ]
+          }
         },
         tree: {
           root: { prompt:"Where do you start?", options:[
@@ -700,7 +805,7 @@
         spLine:"Detective, I want physical evidence on the table—not speeches.",
         spTone:"",
         detLine:"Ready to present an exhibit or name the culprit before the Superintendent.",
-        showdown: { active:false, accused:null, round:"alibi", wrongPresses:0 }
+        showdown: { active:false, accused:null, round:"alibi", wrongPresses:0, pressedRounds:{}, counteredRounds:{}, lockedRounds:{}, lastVolley:null }
       };
     }
     let state = createFreshState();
@@ -714,7 +819,8 @@
       try {
         const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
         const p = JSON.parse(raw);
-        state = { ...createFreshState(), ...p, showdown:{ ...createFreshState().showdown, ...(p.showdown||{}) }, found:new Set(p.found||[]), flipped:new Set(p.flipped||[]), logged:new Set(p.logged||[]), pressed:new Set(p.pressed||[]), marcusHits:new Set(p.marcusHits||[]) };
+        const baseSd = createFreshState().showdown;
+        state = { ...createFreshState(), ...p, showdown:{ ...baseSd, ...(p.showdown||{}) }, found:new Set(p.found||[]), flipped:new Set(p.flipped||[]), logged:new Set(p.logged||[]), pressed:new Set(p.pressed||[]), marcusHits:new Set(p.marcusHits||[]) };
         inActiveCase = true; renderRoom(state.room || "study"); renderSuspects(); document.getElementById("journalCount").textContent = state.journal.length;
         return true;
       } catch { return false; }
@@ -794,6 +900,7 @@
         const btn = document.createElement("button");
         btn.className = "hotspot" + (state.found.has(item.id) ? " collected" : "");
         btn.style.left = item.x + "%"; btn.style.top = item.y + "%"; btn.style.width = item.w + "%"; btn.style.height = item.h + "%";
+        btn.style.zIndex = item.id === "receipt" ? "4" : "2";
         btn.setAttribute("aria-label", item.name); btn.onclick = () => inspectItem(item); layer.appendChild(btn);
       });
       updateStatus();
@@ -1025,25 +1132,43 @@
       return false;
     }
 
+    function getShowdownRoundSpec(accusedId, roundKey) {
+      const s = SUSPECTS[accusedId] || SUSPECTS.marcus;
+      return (s.showdown && s.showdown[roundKey]) || SUSPECTS.marcus.showdown.alibi;
+    }
+
     function openSPShowdown() {
       document.getElementById("silhouetteOverlay").classList.remove("open");
       state.showdown.active = true;
       const sd = state.showdown;
       const roundTitles = { alibi:"ROUND 1 · ALIBI & TIMELINE", motive:"ROUND 2 · MOTIVE", weapon:"ROUND 3 · MURDER WEAPON" };
-      const actionsHtml = sd.accused ? `
-        <div class="ev-title" style="margin-bottom:4px;">${roundTitles[sd.round] || "FINAL SHOWDOWN"} — ${SUSPECTS[sd.accused].name.toUpperCase()}</div>
-        <div class="choice-list">
-          <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="showdownArgue()">⚡ Argue / Press Contradiction</button>
-          <button class="choice-btn" onclick="showdownCounterLogic()">🔀 Counter-Logic</button>
-          <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openShowdownExhibitPicker('culprit')">📂 Present Evidence</button>
-          <button class="btn" style="width:100%;" onclick="state.showdown.accused=null;openSPShowdown();">← Change Accusation</button>
-        </div>
-      ` : `
-        <div class="choice-list">
-          <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="openShowdownExhibitPicker('general')">📂 Submit Evidence</button>
-          <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openNameCulpritPicker()">⚖ Name Culprit</button>
-        </div>
-      `;
+      let actionsHtml = "";
+      if (sd.accused) {
+        const s = SUSPECTS[sd.accused];
+        const spec = getShowdownRoundSpec(sd.accused, sd.round);
+        const rKey = `${sd.accused}:${sd.round}`;
+        const isLocked = !!sd.lockedRounds[rKey];
+        const volleyHtml = sd.lastVolley
+          ? `<div class="volley-box"><div class="volley-tag ${isLocked ? "locked" : ""}">${isLocked ? "CONTRADICTION LOCKED" : "LAST VOLLEY"}</div><div>${sd.lastVolley}</div></div>`
+          : `<div class="volley-box"><div class="volley-tag">TESTIMONY</div><div>"${spec.claim}"</div></div>`;
+        actionsHtml = `
+          <div class="ev-title" style="margin-bottom:4px;">${roundTitles[sd.round] || "FINAL SHOWDOWN"} — ${s.name.toUpperCase()}</div>
+          ${volleyHtml}
+          <div class="choice-list">
+            <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="openShowdownRebuttal('press')">⚡ Argue / Press Contradiction</button>
+            <button class="choice-btn" onclick="openShowdownRebuttal('counter')">🔀 Counter-Logic</button>
+            <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openShowdownExhibitPicker('culprit')">📂 Present Evidence</button>
+            <button class="btn" style="width:100%;" onclick="state.showdown.accused=null;openSPShowdown();">← Change Accusation</button>
+          </div>
+        `;
+      } else {
+        actionsHtml = `
+          <div class="choice-list">
+            <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="openShowdownExhibitPicker('general')">📂 Submit Evidence</button>
+            <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="openNameCulpritPicker()">⚖ Name Culprit</button>
+          </div>
+        `;
+      }
       openModal("GRAND HALL — SP SHOWDOWN", `
         <div class="justice-wrap"><span>JUSTICE</span><div class="justice-bar"><div class="justice-fill" style="width:${state.justice}%;"></div></div><span>${state.justice}%</span></div>
         <div class="sp-banner ${state.spTone}"><img src="${ASSET_URLS.sp_police}" alt="SP" /><div><strong>SP OF POLICE:</strong> "${state.spLine}"</div></div>
@@ -1058,6 +1183,40 @@
     }
     window.openSPShowdown = openSPShowdown;
 
+    window.openShowdownRebuttal = (mode) => {
+      sfx("tap");
+      const sd = state.showdown;
+      const s = SUSPECTS[sd.accused] || SUSPECTS.marcus;
+      const spec = getShowdownRoundSpec(sd.accused, sd.round);
+      const choices = mode === "press" ? spec.pressChoices : spec.counterChoices;
+      const heading = mode === "press" ? `Press Contradiction · ${s.name}` : `Counter-Logic · ${s.name}`;
+      openModal(heading, `
+        <div class="volley-box"><div class="volley-tag">${mode === "press" ? "CLOSED-BOX PRESS" : "CLOSED-BOX COUNTER"}</div><div>"${spec.claim}"</div></div>
+        <div class="choice-list">
+          ${choices.map((c, idx) => `<button class="choice-btn" onclick="resolveShowdownRebuttal('${mode}',${idx})">${c.label}</button>`).join("")}
+          <button class="btn" style="width:100%;margin-top:4px;" onclick="openSPShowdown()">← Back to Stand</button>
+        </div>
+      `);
+    };
+
+    window.resolveShowdownRebuttal = (mode, idx) => {
+      const sd = state.showdown;
+      const s = SUSPECTS[sd.accused] || SUSPECTS.marcus;
+      const spec = getShowdownRoundSpec(sd.accused, sd.round);
+      const choices = mode === "press" ? spec.pressChoices : spec.counterChoices;
+      const pick = choices[idx];
+      if (!pick) return;
+      const rKey = `${sd.accused}:${sd.round}`;
+      if (mode === "press") sd.pressedRounds[rKey] = true;
+      else sd.counteredRounds[rKey] = true;
+      if (pick.lock) sd.lockedRounds[rKey] = true;
+      else sd.wrongPresses++;
+      sd.lastVolley = `${s.name}: ${pick.det}`;
+      if (pick.delta < 0) sfx("slam");
+      if (applyJusticeDelta(pick.delta, pick.verdict, pick.det, pick.tone)) return;
+      openSPShowdown();
+    };
+
     window.openNameCulpritPicker = () => {
       openModal("Name the Culprit", `
         <div class="sp-banner"><img src="${ASSET_URLS.sp_police}" alt="SP" /><div><strong>SP OF POLICE:</strong> "Point to the face you're charging."</div></div>
@@ -1069,7 +1228,7 @@
     };
 
     window.selectCulprit = (id) => {
-      state.showdown.accused = id; state.showdown.round = "alibi";
+      state.showdown.accused = id; state.showdown.round = "alibi"; state.showdown.lastVolley = null;
       if (id !== "marcus") {
         if (applyJusticeDelta(-15, `${SUSPECTS[id].name} takes the stand—press carefully before you charge.`, `${SUSPECTS[id].name} insists their account stands.`, "negative")) return;
         openSPShowdown(); return;
@@ -1095,13 +1254,13 @@
         openSPShowdown(); return;
       }
       const s = SUSPECTS[sd.accused] || SUSPECTS.marcus;
-      const spec = s.showdown[sd.round] || s.showdown.alibi;
+      const spec = getShowdownRoundSpec(sd.accused, sd.round);
       if (sd.accused !== "marcus") {
         if (applyJusticeDelta(-25, `That exhibit cannot convict ${s.name} of murder.`, `${s.name} shakes their head before the SP.`, "negative")) return;
         openSPShowdown(); return;
       }
       if (eid === spec.expected) {
-        state.marcusHits.add(eid); renderSuspects(); updateStatus();
+        state.marcusHits.add(eid); renderSuspects(); updateStatus(); sd.lastVolley = null;
         if (sd.round === "alibi") {
           sd.round = "motive";
           applyJusticeDelta(5, "Timeline shattered. Now establish his motive.", "Marcus sweats—next, the motive.", "positive");
@@ -1124,26 +1283,6 @@
         if (applyJusticeDelta(-25, "That exhibit does not answer this charge!", "Marcus scoffs: 'Even the Superintendent sees through that.'", "negative")) return;
         openSPShowdown();
       }
-    };
-
-    window.showdownArgue = () => {
-      const sd = state.showdown, s = SUSPECTS[sd.accused] || SUSPECTS.marcus, spec = s.showdown[sd.round] || s.showdown.alibi;
-      if (state.flipped.has(spec.argueKey)) {
-        applyJusticeDelta(5, spec.argueOk, `${s.name} narrows their eyes under the press.`, "positive");
-      } else {
-        sd.wrongPresses++;
-        if (applyJusticeDelta(-15, "Argue with verified exhibits, not volume.", `${s.name} turns your claim aside.`, "negative")) return;
-      }
-      openSPShowdown();
-    };
-    window.showdownCounterLogic = () => {
-      const sd = state.showdown, s = SUSPECTS[sd.accused] || SUSPECTS.marcus, spec = s.showdown[sd.round] || s.showdown.alibi;
-      if (state.flipped.has(spec.counterKey)) {
-        applyJusticeDelta(5, spec.counterOk, `Counter-logic holds on the record.`, "positive");
-      } else {
-        if (applyJusticeDelta(-15, "Counter-logic fails without a verified reverse check.", `${s.name} laughs off the deduction.`, "negative")) return;
-      }
-      openSPShowdown();
     };
 
     function toggleMute() {
