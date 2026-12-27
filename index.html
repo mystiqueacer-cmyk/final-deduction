@@ -152,6 +152,11 @@
       .ev-detail-layout .ev-flip-card { aspect-ratio:16/9; max-height:62dvh; }
       .ev-detail-layout .evidence-card { margin-bottom:0; }
       .showdown-stage { display:grid; grid-template-columns:165px minmax(0,1fr); gap:12px; align-items:start; }
+      .pick-modal .sp-banner { padding:6px 8px; margin-bottom:6px; }
+      .pick-modal .sp-banner img { width:44px; height:52px; }
+      .pick-modal .pick-grid { gap:8px; margin-top:4px; }
+      .pick-modal .pick-card { padding-bottom:5px; }
+      .pick-modal .pick-card img { aspect-ratio:16/10; max-height:34dvh; }
     }
 
     .justice-wrap { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:11px; color:var(--gold); font-weight:700; }
@@ -202,7 +207,6 @@
 <body>
   <div class="flash-overlay" id="flashOverlay"></div>
 
-  <!-- Brand Loading Splash -->
   <section class="boot-screen open" id="splashScreen">
     <div class="splash-center">
       <div class="initiative-kicker">A Mystique Point Initiative</div>
@@ -218,7 +222,6 @@
     </div>
   </section>
 
-  <!-- Main Menu -->
   <section class="boot-screen" id="menuScreen">
     <div class="menu-card">
       <div class="initiative-kicker" style="text-align:center;">A Mystique Point Initiative</div>
@@ -235,7 +238,6 @@
     </div>
   </section>
 
-  <!-- Case Select (3 Slots) -->
   <section class="boot-screen" id="caseScreen">
     <div class="menu-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -250,17 +252,12 @@
             <span>Vance Estate · 3 Rooms · Prologue, Flipside &amp; SP Showdown</span>
           </div>
         </button>
-        <div class="case-slot locked">
-          <div class="case-slot-body"><strong>Case 002</strong><span>Coming Soon in Future Updates</span></div>
-        </div>
-        <div class="case-slot locked">
-          <div class="case-slot-body"><strong>Case 003</strong><span>Coming Soon in Future Updates</span></div>
-        </div>
+        <div class="case-slot locked"><div class="case-slot-body"><strong>Case 002</strong><span>Coming Soon in Future Updates</span></div></div>
+        <div class="case-slot locked"><div class="case-slot-body"><strong>Case 003</strong><span>Coming Soon in Future Updates</span></div></div>
       </div>
     </div>
   </section>
 
-  <!-- Prologue + Murder Reveal -->
   <section class="story-overlay" id="storyOverlay" aria-label="Case Prologue">
     <div class="story-top">
       <div class="story-tag" id="storyCounter">PROLOGUE · 1 / 4</div>
@@ -280,7 +277,6 @@
     </div>
   </section>
 
-  <!-- Call Police Intermission -->
   <section class="story-overlay" id="callPoliceOverlay" aria-label="Call Police Transition">
     <div class="story-top">
       <div class="story-tag">FINAL DEDUCTION · SUMMON POLICE</div>
@@ -297,7 +293,6 @@
     </div>
   </section>
 
-  <!-- Grand Hall Silhouette Gathering Beat -->
   <section class="story-overlay" id="silhouetteOverlay" aria-label="Grand Hall Gathering">
     <div class="story-top">
       <div class="story-tag">GRAND HALL · ALL PRESENT</div>
@@ -314,7 +309,6 @@
     </div>
   </section>
 
-  <!-- Main Investigation HUD -->
   <header class="topbar">
     <div class="brand"><h1>FINAL DEDUCTION</h1><span>A Mystique Point Initiative</span></div>
     <div class="nav-btns">
@@ -382,8 +376,13 @@
       bgm_conservatory: "./audio/bgm_conservatory.mp3",
       bgm_showdown: "./audio/bgm_showdown.mp3",
       sfx_tap: "./audio/sfx_tap.mp3",
+      sfx_tap1: "./audio/sfx_tap1.mp3",
       sfx_flip: "./audio/sfx_flip.mp3",
-      sfx_sting: "./audio/sfx_sting.mp3"
+      sfx_clue: "./audio/sfx_clue_found.mp3",
+      sfx_reveal: "./audio/sfx_thunder_reveal.mp3",
+      sfx_call: "./audio/sfx_phone_dial.mp3",
+      sfx_slam: "./audio/sfx_objection_slam.mp3",
+      sfx_wrong: "./audio/sfx_wrong.mp3"
     };
 
     const STORY_BEATS = [
@@ -407,10 +406,10 @@
       { id:"master_deduction", title:"Master Deduction", desc:"Convict Marcus with the Justice Bar at 100%." }
     ];
 
-    let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0;
+    let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0, tapToggle = 0;
     let activeBgmEl = null, activeBgmKey = "", pausedForBackground = false, inActiveCase = false;
     let preferredOrientation = null, wasBackgrounded = false;
-    const bgmCache = {};
+    const bgmCache = {}, brokenAudio = new Set();
     const NOIR_SCALES = {
       study:        [146.83, 174.61, 220.00, 261.63, 220.00, 196.00],
       conservatory: [164.81, 196.00, 246.94, 293.66, 246.94, 220.00],
@@ -421,8 +420,7 @@
 
     function stopNoirScore() { if (scoreTimer) { clearInterval(scoreTimer); scoreTimer = null; } }
     function pauseAllAudioForBackground() {
-      pausedForBackground = true;
-      stopNoirScore();
+      pausedForBackground = true; stopNoirScore();
       if (activeBgmEl) { try { activeBgmEl.pause(); } catch (e) {} }
       if (audioCtx && audioCtx.state === "running") { try { audioCtx.suspend(); } catch (e) {} }
     }
@@ -431,18 +429,25 @@
       pausedForBackground = false;
       if (muted) return;
       if (audioCtx && audioCtx.state === "suspended") { try { audioCtx.resume(); } catch (e) {} }
-      if (activeBgmEl && activeBgmKey) { const p = activeBgmEl.play(); if (p && typeof p.catch === "function") p.catch(() => {}); }
+      if (activeBgmKey) playBgmFile(activeBgmKey, true);
+      else ensureAmbience();
       if (ambience) startNoirScore();
     }
 
-    function playBgmFile(key) {
-      if (muted || !AUDIO_URLS[key] || activeBgmKey === key) return;
+    function playBgmFile(key, forceRetry = false) {
+      if (muted || !AUDIO_URLS[key]) return;
+      if (brokenAudio.has(key) && !forceRetry) { ensureAmbience(); return; }
+      if (activeBgmKey === key && activeBgmEl && !activeBgmEl.paused) return;
       if (activeBgmEl) { try { activeBgmEl.pause(); } catch (e) {} }
       let el = bgmCache[key];
-      if (!el) { el = new Audio(AUDIO_URLS[key]); el.loop = true; el.volume = 0.35; bgmCache[key] = el; }
+      if (!el || forceRetry) {
+        el = new Audio(AUDIO_URLS[key]); el.loop = true; el.volume = 0.35; el.preload = "auto";
+        el.addEventListener("error", () => { brokenAudio.add(key); delete bgmCache[key]; ensureAmbience(); }, { once: true });
+        bgmCache[key] = el;
+      }
       activeBgmKey = key; activeBgmEl = el;
       const p = el.play();
-      if (p && typeof p.catch === "function") p.catch(() => { ensureAmbience(); });
+      if (p && typeof p.catch === "function") p.catch(() => ensureAmbience());
     }
 
     function loadUnlockedAch() { try { return new Set(JSON.parse(localStorage.getItem(ACH_KEY) || "[]")); } catch { return new Set(); } }
@@ -536,15 +541,21 @@
         const now = audioCtx.currentTime;
         if (type === "tap") { osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.08); gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09); osc.start(now); osc.stop(now + 0.09); }
         else if (type === "flip") { osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(760, now + 0.12); gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13); osc.start(now); osc.stop(now + 0.13); }
-        else if (type === "sting") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.35); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38); osc.start(now); osc.stop(now + 0.38); }
+        else if (type === "clue") { osc.type = "triangle"; osc.frequency.setValueAtTime(660, now); osc.frequency.setValueAtTime(880, now + 0.09); gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25); osc.start(now); osc.stop(now + 0.26); }
+        else if (type === "call") { osc.type = "sine"; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(587, now + 0.14); gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42); osc.start(now); osc.stop(now + 0.44); }
+        else if (type === "wrong") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(110, now); osc.frequency.linearRampToValueAtTime(82, now + 0.28); gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3); osc.start(now); osc.stop(now + 0.32); }
+        else { osc.type = "sawtooth"; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.35); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38); osc.start(now); osc.stop(now + 0.38); }
       } catch (e) {}
     }
 
     function sfx(type) {
       if (muted || pausedForBackground) return;
-      const url = AUDIO_URLS["sfx_" + type];
-      if (url) {
+      let key = "sfx_" + type;
+      if (type === "tap" && (++tapToggle % 2 === 1) && !brokenAudio.has("sfx_tap1")) key = "sfx_tap1";
+      const url = AUDIO_URLS[key];
+      if (url && !brokenAudio.has(key)) {
         const el = new Audio(url); el.volume = 0.65;
+        el.addEventListener("error", () => { brokenAudio.add(key); sfxSynth(type); }, { once: true });
         const p = el.play();
         if (p && typeof p.catch === "function") p.catch(() => sfxSynth(type));
       } else sfxSynth(type);
@@ -587,6 +598,11 @@
         receiptOnlyReply:"That supply slip just proves I ordered glasshouse stock at 22:12. I was nowhere near the Study when he screamed.",
         orchidOnlyReply:"That tag... Lord Arthur never sold orchids. Fine, I was selling cuttings quietly behind his back—that doesn't make me a killer!",
         bothRevealedReply:"Fine—you have both the glasshouse slip and the orchid tag. I was selling private cuttings to clear my debts, but I never set foot inside the Study.",
+        showdown: {
+          alibi: { expected:"receipt", argueKey:"receipt", argueOk:"The glasshouse slip backs your 22:12 supply window.", counterKey:"orchid_tag", counterOk:"Even with the orchid tag, you weren't in the Study." },
+          motive: { expected:"orchid_tag", argueKey:"orchid_tag", argueOk:"Private cuttings show debt, not murder.", counterKey:"receipt", counterOk:"The glasshouse ledger still separates your errand from the bolt." },
+          weapon: { expected:"shears", argueKey:"shears", argueOk:"Estate shears don't match your cuffs.", counterKey:"receipt", counterOk:"No resin on your sleeves." }
+        },
         tree: {
           root: { prompt:"Where do you start?", options:[
             { label:"Where were you at 10:00 PM?", reply:"Inside the Conservatory from 9:45 PM to 10:30 PM tending the orchids.", next:"alibiBranch" },
@@ -614,6 +630,11 @@
         opening:"I'm scared. Police always make househelps the scapegoats.",
         pressReply:"Please, sir, don't twist my words! I'm not admitting to anything without proof on the table.",
         revealReply:"Alright—I slipped into the Service Wing at 10:01 for a cloth because I lost the spare key last week. I never unlocked the Study!",
+        showdown: {
+          alibi: { expected:"register", argueKey:"register", argueOk:"The blotter matches the Service Wing detour.", counterKey:"key", counterOk:"The spare key wasn't oiled for the Study." },
+          motive: { expected:"key", argueKey:"key", argueOk:"Fear of losing wages isn't a murder plot.", counterKey:"register", counterOk:"No motive tied to the codicil." },
+          weapon: { expected:"shears", argueKey:"shears", argueOk:"Shears belong in the glasshouse.", counterKey:"register", counterOk:"No trace connects her to the hearth." }
+        },
         tree: {
           root: { prompt:"Where do you start?", options:[
             { label:"Where were you at 10:00 PM?", reply:"In the East Pantry polishing silver until 10:15 PM.", next:"alibiBranch" },
@@ -641,6 +662,11 @@
         expr:{ neutral:ASSET_URLS.marcus, pressed:ASSET_URLS.marcus_smug, cornered:ASSET_URLS.marcus_cornered, smug:ASSET_URLS.marcus_smug },
         opening:"A tragic night. Let the constables handle the paperwork.",
         pressReply:"I signed out downstairs and stayed in the smoking lounge. Nobody saw me near the West Corridor.",
+        showdown: {
+          alibi: { expected:"register", argueKey:"register", argueOk:"The blotter reverse backs your argument.", counterKey:"register", counterOk:"Corridor entry contradicts his lounge claim." },
+          motive: { expected:"ledger", argueKey:"ledger", argueOk:"Chartered margins expose his firm.", counterKey:"ledger", counterOk:"Counter-logic holds—the margin stamp is real." },
+          weapon: { expected:"shears", argueKey:"shears", argueOk:"Estate shears tie directly to the scene.", counterKey:"shears", counterOk:"Rivet mark matches the estate." }
+        },
         tree: {
           root: { prompt:"Where do you start?", options:[
             { label:"When did you last see Arthur?", reply:"Nine o'clock. Not a minute later.", next:"alibiBranch" },
@@ -698,20 +724,13 @@
       closeModal();
       ["storyOverlay","callPoliceOverlay","silhouetteOverlay"].forEach(o => document.getElementById(o).classList.remove("open"));
       ["splashScreen","menuScreen","caseScreen"].forEach(s => document.getElementById(s).classList.toggle("open", s === id));
-      if (id === "menuScreen" || id === "caseScreen") { inActiveCase = false; playBgmFile("bgm_menu"); }
+      if (id === "menuScreen" || id === "caseScreen") { inActiveCase = false; playBgmFile("bgm_menu", true); }
     }
 
     async function setFullscreenOrientation(mode) {
-      sfx("tap");
-      preferredOrientation = mode;
-      try {
-        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-      } catch (e) {}
-      try {
-        if (screen.orientation && typeof screen.orientation.lock === "function") {
-          await screen.orientation.lock(mode);
-        }
-      } catch (e) {}
+      sfx("tap"); preferredOrientation = mode;
+      try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch (e) {}
+      try { if (screen.orientation && typeof screen.orientation.lock === "function") await screen.orientation.lock(mode); } catch (e) {}
       setNarration("DETECTIVE", "Let me take care of this. I'll find the main culprit!");
     }
     window.setFullscreenOrientation = setFullscreenOrientation;
@@ -841,7 +860,7 @@
       document.getElementById("storyLine").textContent = beat.line;
       document.getElementById("btnStoryNext").textContent = isLast ? "Tap to Investigate →" : "Tap to Continue →";
       document.getElementById("storyDots").innerHTML = STORY_BEATS.map((_, i) => `<div class="story-dot ${i === idx ? "active" : ""}"></div>`).join("");
-      if (beat.reveal) { sfx("sting"); triggerDrama(true); }
+      if (beat.reveal) { sfx("reveal"); triggerDrama(true); }
     }
     function advanceStory() {
       sfx("tap");
@@ -854,7 +873,7 @@
     }
 
     function inspectItem(item) {
-      sfx("tap"); state.found.add(item.id);
+      sfx(item.real ? "clue" : "tap"); state.found.add(item.id);
       addJournal(`Examined ${item.name} in ${ROOMS[state.room].title}.`, "found:" + item.id);
       setNarration(`EXAMINING — ${item.name.toUpperCase()}`, item.front); renderRoom(state.room); showItemDetail(item);
     }
@@ -944,7 +963,7 @@
       }
     };
     window.pressSuspect = (id) => {
-      sfx("sting"); const s = SUSPECTS[id]; state.pressed.add(id);
+      sfx("slam"); const s = SUSPECTS[id]; state.pressed.add(id);
       const img = document.getElementById("interrogateImg"); if (img) img.src = getPortrait(id,"pressed");
       triggerDrama(true); document.getElementById("suspectReply").innerHTML = `<strong>PRESS — ${s.name}:</strong> "${s.pressReply}"`;
       addJournal(`PRESSED ${s.name}.`, "press:"+id); renderSuspects();
@@ -957,46 +976,46 @@
     window.presentEvidence = (sid, eid) => {
       const s = SUSPECTS[sid];
       if (s.requiresPressForReveal && !state.pressed.has(sid)) {
-        sfx("tap");
+        sfx("wrong");
         openModal("Too Soon", `<div class="interrogate-layout"><img class="portrait-lg" src="${s.img}" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} turns away: "<strong>${s.opening}</strong>" Press them before presenting evidence.</p><button class="btn btn-gold" style="width:100%;" onclick="openInterrogation('${sid}','root')">Back</button></div></div>`);
         return;
       }
       if (sid === "elena" && eid === "receipt") {
-        sfx("sting"); state.elenaCleared = true; addJournal("RECORD LOGGED: Greenhouse receipt presented to Elena.", "clear:elena:receipt"); renderSuspects(); updateStatus();
+        sfx("clue"); state.elenaCleared = true; addJournal("RECORD LOGGED: Greenhouse receipt presented to Elena.", "clear:elena:receipt"); renderSuspects(); updateStatus();
         const msg = state.elenaOrchidExposed ? s.bothRevealedReply : s.receiptOnlyReply;
         openModal("Elena Vance — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${s.img}" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue</button></div></div>`);
         triggerDrama(true); return;
       }
       if (sid === "elena" && eid === "orchid_tag") {
-        sfx("sting"); state.elenaOrchidExposed = true; addJournal("RECORD LOGGED: Orchid price tag presented to Elena.", "secret:elena:orchid"); renderSuspects(); updateStatus();
+        sfx("slam"); state.elenaOrchidExposed = true; addJournal("RECORD LOGGED: Orchid price tag presented to Elena.", "secret:elena:orchid"); renderSuspects(); updateStatus();
         const msg = state.elenaCleared ? s.bothRevealedReply : s.orchidOnlyReply;
         openModal("Elena Vance — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('elena','pressed')}" alt="Elena" /><div><div class="evidence-card"><div class="ev-desc">${msg}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue</button></div></div>`);
         triggerDrama(true); return;
       }
       if (sid === "clara" && eid === "register") {
-        sfx("sting"); state.claraCleared = true; addJournal("RECORD LOGGED: Guest register presented to Clara.", "clear:clara"); renderSuspects(); updateStatus();
+        sfx("clue"); state.claraCleared = true; addJournal("RECORD LOGGED: Guest register presented to Clara.", "clear:clara"); renderSuspects(); updateStatus();
         openModal("Clara Higgins — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('clara','cleared')}" alt="Clara" /><div><div class="evidence-card"><div class="ev-desc">${s.revealReply}</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue</button></div></div>`);
         triggerDrama(true); return;
       }
       if (sid === "marcus" && (eid === "register" || eid === "ledger" || eid === "shears")) {
-        sfx("sting"); state.marcusHits.add(eid); addJournal(`RECORD LOGGED: ${eid} presented to Marcus.`, `contra:marcus:${eid}`); renderSuspects(); updateStatus();
+        sfx("slam"); state.marcusHits.add(eid); addJournal(`RECORD LOGGED: ${eid} presented to Marcus.`, `contra:marcus:${eid}`); renderSuspects(); updateStatus();
         openModal("Marcus Sterling — Statement", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait('marcus','cornered')}" alt="Marcus" /><div><div class="evidence-card"><div class="ev-desc">That record doesn't belong in your hands!</div></div><button class="btn btn-gold" style="width:100%;" onclick="closeModal()">Continue</button></div></div>`);
         triggerDrama(true); return;
       }
-      sfx("tap");
+      sfx("wrong");
       openModal("No Match", `<div class="interrogate-layout"><img class="portrait-lg" src="${getPortrait(sid,'smug')}" alt="${s.name}" /><div><p style="font-size:12px;">${s.name} smirks: "That does nothing to challenge my account."</p><button class="btn" style="width:100%;" onclick="openInterrogation('${sid}','root')">Back</button></div></div>`);
       triggerDrama(false);
     };
 
-    function openCallPolice() { sfx("sting"); playBgmFile("bgm_showdown"); document.getElementById("callPoliceOverlay").classList.add("open"); }
-    function openSilhouettes() { sfx("sting"); document.getElementById("callPoliceOverlay").classList.remove("open"); document.getElementById("silhouetteOverlay").classList.add("open"); }
+    function openCallPolice() { sfx("call"); playBgmFile("bgm_showdown", true); document.getElementById("callPoliceOverlay").classList.add("open"); }
+    function openSilhouettes() { sfx("reveal"); document.getElementById("callPoliceOverlay").classList.remove("open"); document.getElementById("silhouetteOverlay").classList.add("open"); }
 
     function applyJusticeDelta(delta, spText, detText, tone) {
       state.justice = Math.max(0, Math.min(100, state.justice + delta));
       state.spLine = spText; state.spTone = tone; state.detLine = detText;
-      sfx(delta >= 0 ? "tap" : "sting"); triggerDrama(delta < 0);
+      sfx(delta >= 0 ? "clue" : "wrong"); triggerDrama(delta < 0);
       if (state.justice <= 0) {
-        state.verdict = "freed"; state.showdown.active = false; updateStatus();
+        state.verdict = "freed"; state.showdown.active = false; inActiveCase = false; updateStatus();
         openModal("CASE COLLAPSED — ACCUSED GOES FREE", `
           <div class="sp-banner negative"><img src="${ASSET_URLS.sp_police}" alt="SP" /><div><strong>SP OF POLICE:</strong> "Your credibility is exhausted. I cannot hold this warrant—the accused walks free."</div></div>
           <button class="btn btn-red" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
@@ -1045,16 +1064,16 @@
         <div class="pick-grid">
           ${Object.entries(SUSPECTS).map(([id, s]) => `<button class="pick-card" onclick="selectCulprit('${id}')"><img src="${s.img}" alt="${s.name}" /><strong>${s.name.split(" ")[0]}</strong><span>${s.role}</span></button>`).join("")}
         </div>
-        <button class="btn" style="width:100%;margin-top:10px;" onclick="openSPShowdown()">← Back</button>
-      `);
+        <button class="btn" style="width:100%;margin-top:8px;" onclick="openSPShowdown()">← Back</button>
+      `, "pick-modal");
     };
 
     window.selectCulprit = (id) => {
+      state.showdown.accused = id; state.showdown.round = "alibi";
       if (id !== "marcus") {
-        if (applyJusticeDelta(-35, "Unsupported accusation! You're framing a household witness.", `${SUSPECTS[id].name} demands you retract that charge immediately.`, "negative")) return;
+        if (applyJusticeDelta(-15, `${SUSPECTS[id].name} takes the stand—press carefully before you charge.`, `${SUSPECTS[id].name} insists their account stands.`, "negative")) return;
         openSPShowdown(); return;
       }
-      state.showdown.accused = "marcus"; state.showdown.round = "alibi";
       applyJusticeDelta(5, "Marcus Sterling takes the stand. Break his timeline, motive, and weapon.", "Now prove the 21:58 timeline, the financial motive, and the weapon.", "positive");
       openSPShowdown();
     };
@@ -1075,8 +1094,13 @@
         if (applyJusticeDelta(-20, "That exhibit has no bearing on this inquiry.", "SP rejects the submission.", "negative")) return;
         openSPShowdown(); return;
       }
-      const expected = { alibi:"register", motive:"ledger", weapon:"shears" }[sd.round];
-      if (eid === expected) {
+      const s = SUSPECTS[sd.accused] || SUSPECTS.marcus;
+      const spec = s.showdown[sd.round] || s.showdown.alibi;
+      if (sd.accused !== "marcus") {
+        if (applyJusticeDelta(-25, `That exhibit cannot convict ${s.name} of murder.`, `${s.name} shakes their head before the SP.`, "negative")) return;
+        openSPShowdown(); return;
+      }
+      if (eid === spec.expected) {
         state.marcusHits.add(eid); renderSuspects(); updateStatus();
         if (sd.round === "alibi") {
           sd.round = "motive";
@@ -1085,7 +1109,7 @@
           sd.round = "weapon";
           applyJusticeDelta(5, "Motive corroborated. Now prove the murder weapon.", "One exhibit left to seal the case.", "positive");
         } else {
-          sd.active = false; state.verdict = "convicted"; unlockAch("case_closed");
+          sd.active = false; state.verdict = "convicted"; inActiveCase = false; unlockAch("case_closed");
           if (state.justice >= 100) unlockAch("master_deduction");
           updateStatus();
           openModal(state.justice >= 100 ? "TRUE ENDING — MASTER DEDUCTION" : "CASE CLOSED — CONVICTION", `
@@ -1103,16 +1127,22 @@
     };
 
     window.showdownArgue = () => {
-      const sd = state.showdown;
-      if (sd.round === "alibi" && state.flipped.has("register")) { applyJusticeDelta(5, "The blotter reverse backs your argument.", "Pressing on the corridor entry.", "positive"); }
-      else { sd.wrongPresses++; if (applyJusticeDelta(-15, "Argue with exhibits, not volume.", "Marcus turns your own words back at you.", "negative")) return; }
+      const sd = state.showdown, s = SUSPECTS[sd.accused] || SUSPECTS.marcus, spec = s.showdown[sd.round] || s.showdown.alibi;
+      if (state.flipped.has(spec.argueKey)) {
+        applyJusticeDelta(5, spec.argueOk, `${s.name} narrows their eyes under the press.`, "positive");
+      } else {
+        sd.wrongPresses++;
+        if (applyJusticeDelta(-15, "Argue with verified exhibits, not volume.", `${s.name} turns your claim aside.`, "negative")) return;
+      }
       openSPShowdown();
     };
     window.showdownCounterLogic = () => {
-      const sd = state.showdown;
-      if (sd.round === "motive" && state.flipped.has("ledger")) { applyJusticeDelta(5, "Counter-logic holds—the margin stamp is real.", "Ledger stamp stands.", "positive"); }
-      else if (sd.round === "weapon" && state.flipped.has("shears")) { applyJusticeDelta(5, "Rivet mark matches the estate.", "Weapon logic holds.", "positive"); }
-      else { if (applyJusticeDelta(-15, "Counter-logic fails without a verified reverse check.", "Marcus laughs off the deduction.", "negative")) return; }
+      const sd = state.showdown, s = SUSPECTS[sd.accused] || SUSPECTS.marcus, spec = s.showdown[sd.round] || s.showdown.alibi;
+      if (state.flipped.has(spec.counterKey)) {
+        applyJusticeDelta(5, spec.counterOk, `Counter-logic holds on the record.`, "positive");
+      } else {
+        if (applyJusticeDelta(-15, "Counter-logic fails without a verified reverse check.", `${s.name} laughs off the deduction.`, "negative")) return;
+      }
       openSPShowdown();
     };
 
@@ -1124,28 +1154,19 @@
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        wasBackgrounded = true;
-        pauseAllAudioForBackground();
-      } else {
+      if (document.hidden) { wasBackgrounded = true; pauseAllAudioForBackground(); }
+      else {
         resumeAudioFromBackground();
         if (wasBackgrounded && inActiveCase && preferredOrientation === "landscape") {
           wasBackgrounded = false;
-          setTimeout(() => {
-            if (window.innerHeight > window.innerWidth) openRestoreLandscapeModal();
-          }, 250);
-        } else {
-          wasBackgrounded = false;
-        }
+          setTimeout(() => { if (window.innerHeight > window.innerWidth) openRestoreLandscapeModal(); }, 250);
+        } else wasBackgrounded = false;
       }
     });
     window.addEventListener("pagehide", () => { wasBackgrounded = true; pauseAllAudioForBackground(); });
     window.addEventListener("blur", () => { wasBackgrounded = true; pauseAllAudioForBackground(); });
     window.addEventListener("focus", resumeAudioFromBackground);
-    window.addEventListener("beforeunload", (e) => {
-      pauseAllAudioForBackground();
-      if (inActiveCase) { e.preventDefault(); e.returnValue = ""; }
-    });
+    window.addEventListener("beforeunload", (e) => { pauseAllAudioForBackground(); if (inActiveCase) { e.preventDefault(); e.returnValue = ""; } });
 
     document.getElementById("btnEnterMenu").onclick = () => { sfx("tap"); showScreen("menuScreen"); };
     document.getElementById("menuNewGame").onclick = () => { sfx("tap"); showScreen("caseScreen"); };
