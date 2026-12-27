@@ -383,7 +383,19 @@
       receipt: "./assets/receipt.jpg", receipt_back: "./assets/receipt_back.jpg",
       orchid_tag: "./assets/orchid_tag.jpg", orchid_tag_back: "./assets/orchid_tag_back.jpg",
       register: "./assets/register.jpg", register_back: "./assets/register_back.jpg",
-      key: "./assets/key.jpg", key_back: "./assets/key_back.jpg"
+      key: "./assets/key.jpg", key_back: "./assets/key_back.jpg",
+      lamp: "./assets/lamp.jpg", chair: "./assets/chair.jpg", can: "./assets/can.jpg",
+      clock: "./assets/clock.jpg", portraits: "./assets/portraits.jpg"
+    };
+
+    const AUDIO_URLS = {
+      bgm_menu: "./audio/bgm_menu.mp3",
+      bgm_study: "./audio/bgm_study.mp3",
+      bgm_conservatory: "./audio/bgm_conservatory.mp3",
+      bgm_showdown: "./audio/bgm_showdown.mp3",
+      sfx_tap: "./audio/sfx_tap.mp3",
+      sfx_flip: "./audio/sfx_flip.mp3",
+      sfx_sting: "./audio/sfx_sting.mp3"
     };
 
     const STORY_BEATS = [
@@ -401,13 +413,15 @@
     ];
 
     const ACHIEVEMENTS = [
-      { id:"first_flip", title:"Reverse Angle", desc:"Flip any piece of evidence 180° to inspect its backside." },
+      { id:"first_flip", title:"Reverse Angle", desc:"Flip any piece of real evidence 180° to inspect its backside." },
       { id:"innocents_cleared", title:"Presumption of Innocence", desc:"Verify both Elena and Clara's alibi records in front of the SP." },
       { id:"case_closed", title:"Case 001 Closed", desc:"Convict Marcus Sterling in the Grand Hall showdown." },
       { id:"master_deduction", title:"Master Deduction", desc:"Convict Marcus with the Justice Bar at 100%." }
     ];
 
     let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0;
+    let activeBgmEl = null, activeBgmKey = "";
+    const bgmCache = {};
     const NOIR_SCALES = {
       study:        [146.83, 174.61, 220.00, 261.63, 220.00, 196.00],
       conservatory: [164.81, 196.00, 246.94, 293.66, 246.94, 220.00],
@@ -415,6 +429,16 @@
       tense:        [146.83, 155.56, 207.65, 220.00, 185.00, 155.56],
       critical:     [110.00, 116.54, 155.56, 164.81, 146.83, 110.00]
     };
+
+    function playBgmFile(key) {
+      if (muted || !AUDIO_URLS[key] || activeBgmKey === key) return;
+      if (activeBgmEl) { try { activeBgmEl.pause(); } catch (e) {} }
+      let el = bgmCache[key];
+      if (!el) { el = new Audio(AUDIO_URLS[key]); el.loop = true; el.volume = 0.35; bgmCache[key] = el; }
+      activeBgmKey = key; activeBgmEl = el;
+      const p = el.play();
+      if (p && typeof p.catch === "function") p.catch(() => { ensureAmbience(); });
+    }
 
     function loadUnlockedAch() { try { return new Set(JSON.parse(localStorage.getItem(ACH_KEY) || "[]")); } catch { return new Set(); } }
     let unlockedAch = loadUnlockedAch();
@@ -481,6 +505,8 @@
 
     function applyAmbienceMood(moodKey) {
       currentScoreMood = moodKey;
+      const bgmMap = { study:"bgm_study", hallway:"bgm_study", conservatory:"bgm_conservatory", tense:"bgm_showdown", critical:"bgm_showdown" };
+      playBgmFile(bgmMap[moodKey] || "bgm_study");
       if (!ambience || !audioCtx || muted) return;
       const t = audioCtx.currentTime;
       const presets = {
@@ -496,7 +522,7 @@
       ambience.noiseFilter.Q.setTargetAtTime(p.nQ, t, 0.4); ambience.noiseGain.gain.setTargetAtTime(p.nG, t, 0.4);
     }
 
-    function sfx(type) {
+    function sfxSynth(type) {
       ensureAmbience();
       if (muted || !audioCtx) return;
       try {
@@ -509,6 +535,16 @@
       } catch (e) {}
     }
 
+    function sfx(type) {
+      if (muted) return;
+      const url = AUDIO_URLS["sfx_" + type];
+      if (url) {
+        const el = new Audio(url); el.volume = 0.65;
+        const p = el.play();
+        if (p && typeof p.catch === "function") p.catch(() => sfxSynth(type));
+      } else sfxSynth(type);
+    }
+
     function triggerDrama(redFlash = true) {
       if (redFlash && redFlashEnabled) { const f = document.getElementById("flashOverlay"); f.classList.add("active"); setTimeout(() => f.classList.remove("active"), 220); }
       const p = document.querySelector(".speaker-avatar, .portrait-lg");
@@ -519,21 +555,21 @@
       study: { title:"THE STUDY", mood:"STIFLING SILENCE", moodKey:"study", img:ASSET_URLS.study, items:[
         { id:"watch", name:"Stopped Pocket Watch", real:true, x:61, y:70, w:12, h:16, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
         { id:"ledger", name:"Torn Study Ledger", real:true, x:6, y:76, w:15, h:18, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." },
-        { id:"lamp", name:"Green Banker Lamp", real:false, x:73, y:49, w:14, h:25, front:"Still warm to the touch. Whoever was here left the brass switch untouched.", back:"Scorched wick residue and a worn cord along the desk edge." },
-        { id:"chair", name:"Velvet Armchair", real:false, x:15, y:47, w:16, h:29, front:"A deep crimson armchair beside the window, angled toward the hearth.", back:"A tarnished brass button tucked beneath the seat seam." }
+        { id:"lamp", name:"Green Banker Lamp", real:false, x:73, y:49, w:14, h:25, front:"Still warm to the touch. Whoever was here left the brass switch untouched.", back:"There is nothing important available it seems!" },
+        { id:"chair", name:"Velvet Armchair", real:false, x:15, y:47, w:16, h:29, front:"A deep crimson armchair beside the window, angled toward the hearth.", back:"There is nothing important available it seems!" }
       ]},
       conservatory: { title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory", img:ASSET_URLS.conservatory, items:[
         { id:"shears", name:"Iron Pruning Shears", real:true, x:63, y:70, w:15, h:22, front:"Heavy iron shears resting in damp soil below the potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
         { id:"receipt", name:"Greenhouse Receipt", real:true, x:48, y:80, w:12, h:15, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
         { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:10, y:56, w:14, h:20, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
-        { id:"orchids", name:"Rare Orchid Shelf", real:false, x:12, y:24, w:18, h:28, front:"Prize orchids lining the cedar rack with fresh cuts along the stems.", back:"Handwritten nursery tags listing private botanical lots." },
-        { id:"can", name:"Tin Watering Can", real:false, x:70, y:62, w:12, h:18, front:"Half-full of rainwater with mineral scale along the rim.", back:"Clean spout with evening condensation." }
+        { id:"orchids", name:"Rare Orchid Shelf", real:false, x:12, y:24, w:18, h:28, front:"Prize orchids lining the cedar rack with fresh cuts along the stems.", back:"There is nothing important available it seems!" },
+        { id:"can", name:"Tin Watering Can", real:false, x:70, y:62, w:12, h:18, front:"Half-full of rainwater with mineral scale along the rim.", back:"There is nothing important available it seems!" }
       ]},
       hallway: { title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway", img:ASSET_URLS.hallway, items:[
         { id:"register", name:"Hallway Guest Register", real:true, x:13, y:47, w:16, h:18, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
         { id:"key", name:"Brass Study Key", real:true, x:29, y:82, w:11, h:13, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
-        { id:"clock", name:"Grandfather Clock", real:false, x:45, y:31, w:7, h:27, front:"Pendulum swinging steadily in the draft from the landing.", back:"Weights sealed behind decades of wax and dust." },
-        { id:"portraits", name:"Ancestral Portraits", real:false, x:11, y:12, w:13, h:28, front:"Oil portraits of the Vance line watching the west stairs.", back:"Plain canvas backing with estate inventory stamps." }
+        { id:"clock", name:"Grandfather Clock", real:false, x:45, y:31, w:7, h:27, front:"Pendulum swinging steadily in the draft from the landing.", back:"There is nothing important available it seems!" },
+        { id:"portraits", name:"Ancestral Portraits", real:false, x:11, y:12, w:13, h:28, front:"Oil portraits of the Vance line watching the west stairs.", back:"There is nothing important available it seems!" }
       ]}
     };
 
@@ -657,6 +693,7 @@
       closeModal();
       ["storyOverlay","callPoliceOverlay","silhouetteOverlay"].forEach(o => document.getElementById(o).classList.remove("open"));
       ["splashScreen","menuScreen","caseScreen"].forEach(s => document.getElementById(s).classList.toggle("open", s === id));
+      if (id === "menuScreen" || id === "caseScreen") playBgmFile("bgm_menu");
     }
 
     function preloadAssets() {
@@ -793,6 +830,7 @@
       const isFlipped = state.flipped.has(item.id);
       const frontImg = ASSET_URLS[item.id] || "";
       const backImg = ASSET_URLS[item.id + "_back"] || frontImg;
+      const backText = item.real ? item.back : "There is nothing important available it seems!";
       openModal(item.name, `
         <div class="ev-detail-layout">
           <div class="ev-stage" id="flipStage">
@@ -804,7 +842,7 @@
           <div>
             <div class="evidence-card">
               <div class="ev-title">${isFlipped ? "180° REVERSE" : "FRONT"}</div>
-              <div class="ev-desc">${isFlipped ? item.back : item.front}</div>
+              <div class="ev-desc">${isFlipped ? backText : item.front}</div>
             </div>
             <div class="ev-flip-tip">Tap the evidence to flip 180° / view reverse</div>
           </div>
@@ -813,7 +851,7 @@
       const toggleFlip = () => {
         sfx("flip");
         if (state.flipped.has(item.id)) state.flipped.delete(item.id);
-        else { state.flipped.add(item.id); unlockAch("first_flip"); }
+        else { state.flipped.add(item.id); if (item.real) unlockAch("first_flip"); }
         updateStatus(); showItemDetail(item);
       };
       const stage = document.getElementById("flipStage"); if (stage) stage.onclick = toggleFlip;
@@ -918,7 +956,7 @@
     };
 
     /* SP Showdown Flow */
-    function openCallPolice() { sfx("sting"); document.getElementById("callPoliceOverlay").classList.add("open"); }
+    function openCallPolice() { sfx("sting"); playBgmFile("bgm_showdown"); document.getElementById("callPoliceOverlay").classList.add("open"); }
     function openSilhouettes() { sfx("sting"); document.getElementById("callPoliceOverlay").classList.remove("open"); document.getElementById("silhouetteOverlay").classList.add("open"); }
 
     function applyJusticeDelta(delta, spText, detText, tone) {
@@ -1053,6 +1091,7 @@
     }
     function toggleMute() {
       muted = !muted;
+      if (activeBgmEl) { try { if (muted) activeBgmEl.pause(); else activeBgmEl.play(); } catch (e) {} }
       if (muted && audioCtx && audioCtx.state === "running") audioCtx.suspend();
       else if (!muted) { ensureAmbience(); updateStatus(); }
     }
