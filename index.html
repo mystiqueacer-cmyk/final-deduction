@@ -409,6 +409,7 @@
 
     let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0;
     let activeBgmEl = null, activeBgmKey = "", pausedForBackground = false, inActiveCase = false;
+    let preferredOrientation = null, wasBackgrounded = false;
     const bgmCache = {};
     const NOIR_SCALES = {
       study:        [146.83, 174.61, 220.00, 261.63, 220.00, 196.00],
@@ -702,19 +703,29 @@
 
     async function setFullscreenOrientation(mode) {
       sfx("tap");
+      preferredOrientation = mode;
       try {
         if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
       } catch (e) {}
       try {
         if (screen.orientation && typeof screen.orientation.lock === "function") {
           await screen.orientation.lock(mode);
-          setNarration("DISPLAY", `Fullscreen + ${mode.toUpperCase()} enabled.`);
-          return;
         }
       } catch (e) {}
-      setNarration("DISPLAY", `Fullscreen toggled. Rotate your device to ${mode} if your browser locks orientation.`);
+      setNarration("DETECTIVE", "Let me take care of this. I'll find the main culprit!");
     }
     window.setFullscreenOrientation = setFullscreenOrientation;
+
+    function openRestoreLandscapeModal() {
+      if (document.getElementById("modalBackdrop").classList.contains("open")) return;
+      openModal("Orientation Changed", `
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Your screen returned in portrait mode. Restore landscape view and fullscreen?</p>
+        <div class="choice-list">
+          <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="closeModal();setFullscreenOrientation('landscape');">🖥️ Restore Landscape</button>
+          <button class="choice-btn" onclick="closeModal()">Stay in Portrait</button>
+        </div>
+      `);
+    }
 
     function preloadAssets() {
       const urls = [...new Set(Object.values(ASSET_URLS))];
@@ -1112,9 +1123,24 @@
       else if (!muted && !pausedForBackground) { ensureAmbience(); updateStatus(); }
     }
 
-    document.addEventListener("visibilitychange", () => { if (document.hidden) pauseAllAudioForBackground(); else resumeAudioFromBackground(); });
-    window.addEventListener("pagehide", pauseAllAudioForBackground);
-    window.addEventListener("blur", pauseAllAudioForBackground);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        wasBackgrounded = true;
+        pauseAllAudioForBackground();
+      } else {
+        resumeAudioFromBackground();
+        if (wasBackgrounded && inActiveCase && preferredOrientation === "landscape") {
+          wasBackgrounded = false;
+          setTimeout(() => {
+            if (window.innerHeight > window.innerWidth) openRestoreLandscapeModal();
+          }, 250);
+        } else {
+          wasBackgrounded = false;
+        }
+      }
+    });
+    window.addEventListener("pagehide", () => { wasBackgrounded = true; pauseAllAudioForBackground(); });
+    window.addEventListener("blur", () => { wasBackgrounded = true; pauseAllAudioForBackground(); });
     window.addEventListener("focus", resumeAudioFromBackground);
     window.addEventListener("beforeunload", (e) => {
       pauseAllAudioForBackground();
