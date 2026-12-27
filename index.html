@@ -515,7 +515,7 @@
 
     function applyAmbienceMood(moodKey) {
       currentScoreMood = moodKey;
-      const bgmMap = { study:"bgm_study", hallway:"bgm_study", conservatory:"bgm_conservatory", tense:"bgm_hall", critical:"bgm_hall" };
+      const bgmMap = { study:"bgm_study", hallway:"bgm_hall", conservatory:"bgm_conservatory", tense:"bgm_hall", critical:"bgm_hall" };
       playBgmFile(bgmMap[moodKey] || "bgm_study");
       if (!ambience || !audioCtx || muted || pausedForBackground) return;
       const t = audioCtx.currentTime;
