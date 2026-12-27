@@ -12,10 +12,7 @@
     .flash-overlay { position:fixed; inset:0; background:rgba(184,32,32,0.48); pointer-events:none; opacity:0; z-index:110; transition:opacity 0.25s ease; }
     .flash-overlay.active { opacity:1; }
 
-    .global-fs-btn { position:fixed; top:6px; right:8px; z-index:130; background:rgba(10,12,16,0.92); color:var(--gold); border:1px solid var(--gold-dim); border-radius:7px; padding:5px 8px; font-size:12px; font-weight:700; cursor:pointer; backdrop-filter:blur(6px); }
-    .global-fs-btn:active { transform:scale(0.95); }
-
-    .topbar { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px 44px 6px 10px; background:#0a0c10; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:30; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px 10px; background:#0a0c10; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:30; }
     .brand { min-width:0; flex:1; }
     .brand h1 { margin:0; font-size:12px; letter-spacing:0.4px; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .brand span { display:block; font-size:9.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -31,6 +28,7 @@
     .initiative-kicker { font-size:10.5px; letter-spacing:2.4px; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
     .game-title { margin:0; font-size:28px; letter-spacing:1.2px; color:var(--text); text-shadow:0 4px 24px rgba(0,0,0,0.7); }
     .game-sub { margin:6px 0 18px; font-size:12px; color:var(--muted); }
+    .splash-tip { margin:12px auto 0; padding:8px 12px; border-radius:8px; background:rgba(212,175,55,0.08); border:1px solid rgba(212,175,55,0.26); font-size:11px; color:#e7d9b0; line-height:1.4; }
     .load-bar { width:100%; height:8px; background:#090b10; border:1px solid var(--border); border-radius:99px; overflow:hidden; margin-bottom:8px; }
     .load-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--gold-dim),var(--gold)); transition:width 0.25s ease; }
     .load-status { font-size:11px; color:var(--muted); }
@@ -73,11 +71,6 @@
     .mood-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:99px; border:1px solid var(--gold-dim); color:var(--gold); background:rgba(212,175,55,0.1); white-space:nowrap; text-transform:uppercase; }
     .mood-badge.tense { border-color:#d96b27; color:#ffb380; background:rgba(217,107,39,0.18); }
     .mood-badge.critical { border-color:#d94a4a; color:#ff9c9c; background:rgba(184,50,50,0.25); }
-    .scene-sub { padding:0 10px 6px; font-size:11px; color:var(--muted); }
-    .scene-box { position:relative; width:100%; aspect-ratio:16/9; background:#080a0e; overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
-    .scene-box img { width:100%; height:100%; object-fit:cover; display:block; transition:filter 0.4s ease; }
-    .scene-box.tense img { filter:contrast(1.08) saturate(0.95) brightness(0.92); }
-    .scene-box.critical img { filter:contrast(1.16) saturate(0.85) brightness(0.82); }
     .hotspot { position:absolute; background:transparent; border:none; cursor:pointer; padding:0; border-radius:8px; }
     .hotspot:focus-visible { outline:1px dashed var(--gold); }
     .hotspot.collected { background:transparent; border:none; }
@@ -95,11 +88,15 @@
     .narration-text { min-width:0; flex:1; }
     .narration-label { font-size:10px; font-weight:700; color:var(--gold); letter-spacing:0.6px; margin-bottom:3px; }
     .narration-body { font-size:12px; line-height:1.4; color:var(--text); white-space:normal; word-wrap:break-word; }
+    .scene-sub { padding:0 10px 6px; font-size:11px; color:var(--muted); }
+    .scene-box { position:relative; width:100%; aspect-ratio:16/9; background:#080a0e; overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+    .scene-box img { width:100%; height:100%; object-fit:cover; display:block; transition:filter 0.4s ease; }
+    .scene-box.tense img { filter:contrast(1.08) saturate(0.95) brightness(0.92); }
+    .scene-box.critical img { filter:contrast(1.16) saturate(0.85) brightness(0.82); }
 
-    /* Landscape HUD: single-frame 100dvh lock */
     @media (orientation: landscape) {
       body { height:100dvh; overflow:hidden; }
-      .topbar { position:static; padding:4px 44px 4px 8px; }
+      .topbar { position:static; padding:4px 10px; }
       .brand span, .milestones, .scene-sub { display:none; }
       .status-wrap { padding:4px 8px; }
       .progress-row { margin-bottom:0; }
@@ -122,7 +119,7 @@
 
     .story-overlay { position:fixed; inset:0; background:#07090d; z-index:80; display:none; flex-direction:column; justify-content:space-between; padding:14px 14px 18px; }
     .story-overlay.open { display:flex; }
-    .story-top { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-right:42px; }
+    .story-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .story-tag { font-size:11px; font-weight:700; letter-spacing:0.8px; color:var(--gold); text-transform:uppercase; }
     .story-stage { position:relative; width:100%; aspect-ratio:16/9; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:#050609; cursor:pointer; }
     .story-stage.reveal { border-color:#d94a4a; box-shadow:0 0 28px rgba(184,32,32,0.45); }
@@ -144,7 +141,6 @@
     .modal-head h3 { margin:0; font-size:14.5px; color:var(--gold); }
     .portrait-lg { width:100%; max-height:220px; object-fit:cover; object-position:50% 15%; border-radius:8px; border:1px solid var(--border); margin-bottom:8px; }
 
-    /* Landscape Interrogation, Evidence & SP Showdown Modals */
     @media (orientation: landscape) {
       .modal { max-width:780px; }
       .interrogate-layout { display:grid; grid-template-columns:210px minmax(0,1fr); gap:12px; align-items:start; }
@@ -204,7 +200,6 @@
   </style>
 </head>
 <body>
-  <button class="global-fs-btn" id="btnGlobalFullscreen" title="Toggle Fullscreen">⛶</button>
   <div class="flash-overlay" id="flashOverlay"></div>
 
   <!-- Brand Loading Splash -->
@@ -215,7 +210,8 @@
       <p class="game-sub">Interactive Noir Case Files</p>
       <div class="load-bar"><div class="load-fill" id="loadFill"></div></div>
       <div class="load-status" id="loadStatus">Loading case assets... 0%</div>
-      <button class="btn btn-gold" style="margin-top:16px;padding:9px 18px;" id="btnEnterMenu">Continue to Title Menu →</button>
+      <div class="splash-tip">Tip: For best immersion, switch to <strong>Fullscreen + Landscape</strong> inside <strong>⚙ Options</strong>.</div>
+      <button class="btn btn-gold" style="margin-top:14px;padding:9px 18px;" id="btnEnterMenu">Continue to Title Menu →</button>
     </div>
     <div class="legal-box">
       © A Mystique Point Initiative. All rights reserved. Original narrative, UI code, and bespoke visual assets are provided for personal non-commercial play only. Redistribution, re-uploading, commercial resale, or derivative republication without prior written permission is prohibited.
@@ -288,13 +284,9 @@
   <section class="story-overlay" id="callPoliceOverlay" aria-label="Call Police Transition">
     <div class="story-top">
       <div class="story-tag">FINAL DEDUCTION · SUMMON POLICE</div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn" id="btnCancelCall">← Back</button>
-      </div>
+      <div style="display:flex;gap:6px;"><button class="btn" id="btnCancelCall">← Back</button></div>
     </div>
-    <div class="story-stage" id="callPoliceStage">
-      <img src="./assets/call_police.jpg" onerror="this.src='./assets/hallway.jpg'" alt="Calling the Police" />
-    </div>
+    <div class="story-stage" id="callPoliceStage"><img src="./assets/call_police.jpg" onerror="this.src='./assets/hallway.jpg'" alt="Calling the Police" /></div>
     <div class="story-box" id="callPoliceBox">
       <div class="story-title">DETECTIVE</div>
       <div class="story-line">"Let's call the police now. It's time to gather everyone in the Grand Hall before the Superintendent."</div>
@@ -309,13 +301,9 @@
   <section class="story-overlay" id="silhouetteOverlay" aria-label="Grand Hall Gathering">
     <div class="story-top">
       <div class="story-tag">GRAND HALL · ALL PRESENT</div>
-      <div style="display:flex;gap:6px;">
-        <button class="btn" id="btnBackFromSilhouettes">← Back</button>
-      </div>
+      <div style="display:flex;gap:6px;"><button class="btn" id="btnBackFromSilhouettes">← Back</button></div>
     </div>
-    <div class="story-stage" id="silhouetteStage">
-      <img src="./assets/grand_hall.jpg" onerror="this.src='./assets/hallway.jpg'" alt="Grand Hall Silhouettes" />
-    </div>
+    <div class="story-stage" id="silhouetteStage"><img src="./assets/grand_hall.jpg" onerror="this.src='./assets/hallway.jpg'" alt="Grand Hall Silhouettes" /></div>
     <div class="story-box" id="silhouetteBox">
       <div class="story-title">SUPERINTENDENT OF POLICE</div>
       <div class="story-line">"Doors bolted. Nobody leaves this hall until the truth stands on record. Detective—begin."</div>
@@ -420,7 +408,7 @@
     ];
 
     let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0;
-    let activeBgmEl = null, activeBgmKey = "";
+    let activeBgmEl = null, activeBgmKey = "", pausedForBackground = false, inActiveCase = false;
     const bgmCache = {};
     const NOIR_SCALES = {
       study:        [146.83, 174.61, 220.00, 261.63, 220.00, 196.00],
@@ -429,6 +417,22 @@
       tense:        [146.83, 155.56, 207.65, 220.00, 185.00, 155.56],
       critical:     [110.00, 116.54, 155.56, 164.81, 146.83, 110.00]
     };
+
+    function stopNoirScore() { if (scoreTimer) { clearInterval(scoreTimer); scoreTimer = null; } }
+    function pauseAllAudioForBackground() {
+      pausedForBackground = true;
+      stopNoirScore();
+      if (activeBgmEl) { try { activeBgmEl.pause(); } catch (e) {} }
+      if (audioCtx && audioCtx.state === "running") { try { audioCtx.suspend(); } catch (e) {} }
+    }
+    function resumeAudioFromBackground() {
+      if (!pausedForBackground) return;
+      pausedForBackground = false;
+      if (muted) return;
+      if (audioCtx && audioCtx.state === "suspended") { try { audioCtx.resume(); } catch (e) {} }
+      if (activeBgmEl && activeBgmKey) { const p = activeBgmEl.play(); if (p && typeof p.catch === "function") p.catch(() => {}); }
+      if (ambience) startNoirScore();
+    }
 
     function playBgmFile(key) {
       if (muted || !AUDIO_URLS[key] || activeBgmKey === key) return;
@@ -456,7 +460,7 @@
     }
 
     function playNoirNote(freq, isPulse = false) {
-      if (muted || !audioCtx || !ambience) return;
+      if (muted || pausedForBackground || !audioCtx || !ambience) return;
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator(), sub = audioCtx.createOscillator(), filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
       osc.type = isPulse ? "sine" : "triangle"; sub.type = "sine";
@@ -469,9 +473,9 @@
     }
 
     function startNoirScore() {
-      if (scoreTimer) return;
+      if (scoreTimer || muted || pausedForBackground) return;
       scoreTimer = setInterval(() => {
-        if (muted || !audioCtx || audioCtx.state !== "running") return;
+        if (muted || pausedForBackground || !audioCtx || audioCtx.state !== "running") return;
         const notes = NOIR_SCALES[currentScoreMood] || NOIR_SCALES.study;
         if (stepIndex % 2 === 0 || currentScoreMood === "critical") playNoirNote(notes[stepIndex % notes.length], false);
         if ((currentScoreMood === "tense" || currentScoreMood === "critical") && stepIndex % 3 === 0) playNoirNote(55.0, true);
@@ -480,7 +484,7 @@
     }
 
     function ensureAmbience() {
-      if (muted) return;
+      if (muted || pausedForBackground) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
@@ -507,7 +511,7 @@
       currentScoreMood = moodKey;
       const bgmMap = { study:"bgm_study", hallway:"bgm_study", conservatory:"bgm_conservatory", tense:"bgm_showdown", critical:"bgm_showdown" };
       playBgmFile(bgmMap[moodKey] || "bgm_study");
-      if (!ambience || !audioCtx || muted) return;
+      if (!ambience || !audioCtx || muted || pausedForBackground) return;
       const t = audioCtx.currentTime;
       const presets = {
         study:        { drone:73.42, pad:110.0, padG:0.014, nFreq:950,  nQ:0.7,  nG:0.024 },
@@ -524,7 +528,7 @@
 
     function sfxSynth(type) {
       ensureAmbience();
-      if (muted || !audioCtx) return;
+      if (muted || pausedForBackground || !audioCtx) return;
       try {
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.connect(gain); gain.connect(audioCtx.destination);
@@ -536,7 +540,7 @@
     }
 
     function sfx(type) {
-      if (muted) return;
+      if (muted || pausedForBackground) return;
       const url = AUDIO_URLS["sfx_" + type];
       if (url) {
         const el = new Audio(url); el.volume = 0.65;
@@ -684,7 +688,7 @@
         const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
         const p = JSON.parse(raw);
         state = { ...createFreshState(), ...p, showdown:{ ...createFreshState().showdown, ...(p.showdown||{}) }, found:new Set(p.found||[]), flipped:new Set(p.flipped||[]), logged:new Set(p.logged||[]), pressed:new Set(p.pressed||[]), marcusHits:new Set(p.marcusHits||[]) };
-        renderRoom(state.room || "study"); renderSuspects(); document.getElementById("journalCount").textContent = state.journal.length;
+        inActiveCase = true; renderRoom(state.room || "study"); renderSuspects(); document.getElementById("journalCount").textContent = state.journal.length;
         return true;
       } catch { return false; }
     }
@@ -693,8 +697,24 @@
       closeModal();
       ["storyOverlay","callPoliceOverlay","silhouetteOverlay"].forEach(o => document.getElementById(o).classList.remove("open"));
       ["splashScreen","menuScreen","caseScreen"].forEach(s => document.getElementById(s).classList.toggle("open", s === id));
-      if (id === "menuScreen" || id === "caseScreen") playBgmFile("bgm_menu");
+      if (id === "menuScreen" || id === "caseScreen") { inActiveCase = false; playBgmFile("bgm_menu"); }
     }
+
+    async function setFullscreenOrientation(mode) {
+      sfx("tap");
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      } catch (e) {}
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          await screen.orientation.lock(mode);
+          setNarration("DISPLAY", `Fullscreen + ${mode.toUpperCase()} enabled.`);
+          return;
+        }
+      } catch (e) {}
+      setNarration("DISPLAY", `Fullscreen toggled. Rotate your device to ${mode} if your browser locks orientation.`);
+    }
+    window.setFullscreenOrientation = setFullscreenOrientation;
 
     function preloadAssets() {
       const urls = [...new Set(Object.values(ASSET_URLS))];
@@ -788,6 +808,8 @@
       openModal("Options & Pause", `
         <div class="choice-list">
           <button class="choice-btn" style="border-color:var(--gold);color:var(--gold);" onclick="closeModal()">▶ Resume Game</button>
+          <button class="choice-btn" onclick="setFullscreenOrientation('portrait')">📱 Fullscreen + Portrait</button>
+          <button class="choice-btn" onclick="setFullscreenOrientation('landscape')">🖥️ Fullscreen + Landscape</button>
           <button class="choice-btn" onclick="openFieldGuide(0)">📘 Field Guide (UI &amp; Controls)</button>
           <button class="choice-btn" onclick="toggleMute();openOptionsModal();">🔊 Audio &amp; SFX: ${muted ? "OFF" : "ON"}</button>
           <button class="choice-btn" onclick="redFlashEnabled=!redFlashEnabled;openOptionsModal();">⚡ Red Flash FX: ${redFlashEnabled ? "ON" : "OFF"}</button>
@@ -815,7 +837,7 @@
       if (storyIndex < STORY_BEATS.length - 1) renderStoryBeat(storyIndex + 1);
       else {
         document.getElementById("storyOverlay").classList.remove("open");
-        renderRoom("study"); saveGame();
+        inActiveCase = true; renderRoom("study"); saveGame();
         if (!localStorage.getItem(GUIDE_SEEN_KEY)) openFieldGuide(0);
       }
     }
@@ -955,7 +977,6 @@
       triggerDrama(false);
     };
 
-    /* SP Showdown Flow */
     function openCallPolice() { sfx("sting"); playBgmFile("bgm_showdown"); document.getElementById("callPoliceOverlay").classList.add("open"); }
     function openSilhouettes() { sfx("sting"); document.getElementById("callPoliceOverlay").classList.remove("open"); document.getElementById("silhouetteOverlay").classList.add("open"); }
 
@@ -1084,24 +1105,27 @@
       openSPShowdown();
     };
 
-    function toggleFullscreenSafe() {
-      sfx("tap");
-      try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
-      catch { setNarration("FULLSCREEN", "Use Chrome menu → Add to Home screen for app-mode fullscreen."); }
-    }
     function toggleMute() {
       muted = !muted;
-      if (activeBgmEl) { try { if (muted) activeBgmEl.pause(); else activeBgmEl.play(); } catch (e) {} }
-      if (muted && audioCtx && audioCtx.state === "running") audioCtx.suspend();
-      else if (!muted) { ensureAmbience(); updateStatus(); }
+      if (activeBgmEl) { try { if (muted) activeBgmEl.pause(); else if (!pausedForBackground) activeBgmEl.play(); } catch (e) {} }
+      if (muted && audioCtx && audioCtx.state === "running") { stopNoirScore(); audioCtx.suspend(); }
+      else if (!muted && !pausedForBackground) { ensureAmbience(); updateStatus(); }
     }
 
-    document.getElementById("btnGlobalFullscreen").onclick = toggleFullscreenSafe;
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pauseAllAudioForBackground(); else resumeAudioFromBackground(); });
+    window.addEventListener("pagehide", pauseAllAudioForBackground);
+    window.addEventListener("blur", pauseAllAudioForBackground);
+    window.addEventListener("focus", resumeAudioFromBackground);
+    window.addEventListener("beforeunload", (e) => {
+      pauseAllAudioForBackground();
+      if (inActiveCase) { e.preventDefault(); e.returnValue = ""; }
+    });
+
     document.getElementById("btnEnterMenu").onclick = () => { sfx("tap"); showScreen("menuScreen"); };
     document.getElementById("menuNewGame").onclick = () => { sfx("tap"); showScreen("caseScreen"); };
     document.getElementById("btnBackToMenu").onclick = () => { sfx("tap"); showScreen("menuScreen"); };
     document.getElementById("slotCase001").onclick = () => {
-      sfx("tap"); state = createFreshState(); showScreen(null);
+      sfx("tap"); state = createFreshState(); inActiveCase = true; showScreen(null);
       document.getElementById("storyOverlay").classList.add("open"); renderStoryBeat(0);
     };
     document.getElementById("menuLoadSave").onclick = () => {
@@ -1138,7 +1162,7 @@
     document.getElementById("btnStoryNext").onclick = advanceStory;
     document.getElementById("storyStage").onclick = advanceStory;
     document.getElementById("storyBox").onclick = (e) => { if (!e.target.closest("button")) advanceStory(); };
-    document.getElementById("btnSkipStory").onclick = () => { sfx("tap"); document.getElementById("storyOverlay").classList.remove("open"); renderRoom("study"); };
+    document.getElementById("btnSkipStory").onclick = () => { sfx("tap"); document.getElementById("storyOverlay").classList.remove("open"); inActiveCase = true; renderRoom("study"); };
     document.getElementById("btnNotebook").onclick = () => openModal("Case Journal", state.journal.map(j => `<div class="journal-entry">${j}</div>`).join(""));
 
     const detEl = document.getElementById("detAvatar");
