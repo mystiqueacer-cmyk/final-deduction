@@ -374,7 +374,7 @@
       bgm_menu: "./audio/bgm_menu.mp3",
       bgm_study: "./audio/bgm_study.mp3",
       bgm_conservatory: "./audio/bgm_conservatory.mp3",
-      bgm_showdown: "./audio/bgm_showdown.mp3",
+      bgm_hall: "./audio/bgm_hall.mp3",
       sfx_tap: "./audio/sfx_tap.mp3",
       sfx_tap1: "./audio/sfx_tap1.mp3",
       sfx_flip: "./audio/sfx_flip.mp3",
@@ -515,7 +515,7 @@
 
     function applyAmbienceMood(moodKey) {
       currentScoreMood = moodKey;
-      const bgmMap = { study:"bgm_study", hallway:"bgm_study", conservatory:"bgm_conservatory", tense:"bgm_showdown", critical:"bgm_showdown" };
+      const bgmMap = { study:"bgm_study", hallway:"bgm_study", conservatory:"bgm_conservatory", tense:"bgm_hall", critical:"bgm_hall" };
       playBgmFile(bgmMap[moodKey] || "bgm_study");
       if (!ambience || !audioCtx || muted || pausedForBackground) return;
       const t = audioCtx.currentTime;
@@ -1007,7 +1007,7 @@
       triggerDrama(false);
     };
 
-    function openCallPolice() { sfx("call"); playBgmFile("bgm_showdown", true); document.getElementById("callPoliceOverlay").classList.add("open"); }
+    function openCallPolice() { sfx("call"); playBgmFile("bgm_hall", true); document.getElementById("callPoliceOverlay").classList.add("open"); }
     function openSilhouettes() { sfx("reveal"); document.getElementById("callPoliceOverlay").classList.remove("open"); document.getElementById("silhouetteOverlay").classList.add("open"); }
 
     function applyJusticeDelta(delta, spText, detText, tone) {
