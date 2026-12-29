@@ -91,12 +91,19 @@
     .nav-overlay .scene-box { width:100%; height:100%; max-width:100%; aspect-ratio:auto; border:none; }
 
     .sprites-layer { position:absolute; inset:0; pointer-events:none; z-index:5; }
-    .iso-sprite { position:absolute; transform:translate(-50%,-92%); transform-origin:bottom center; pointer-events:none; }
-    .iso-sprite .shadow { position:absolute; left:50%; bottom:-2px; width:74%; height:16px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.0) 72%); }
-    .iso-sprite img { display:block; height:100%; width:auto; object-fit:contain; filter:drop-shadow(0 6px 8px rgba(0,0,0,0.55)); transition:transform 0.12s ease; pointer-events:none; }
-    .iso-sprite.flipped img { transform:scaleX(-1); }
-    .iso-sprite.moving img { animation:bob 0.34s ease-in-out infinite alternate; }
-    @keyframes bob { from { transform:translateY(0) scaleX(var(--fx,1)); } to { transform:translateY(-4px) scaleX(var(--fx,1)); } }
+    .iso-sprite { position:absolute; transform:translate(-50%,-100%); transform-origin:50% 100%; pointer-events:none; }
+    .iso-sprite .shadow { position:absolute; left:50%; bottom:-4px; width:78%; height:18px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,0.74) 0%, rgba(0,0,0,0.0) 74%); transition:transform 0.14s ease, opacity 0.14s ease; }
+    .iso-sprite img { display:block; height:100%; width:auto; object-fit:contain; filter:drop-shadow(0 5px 7px rgba(0,0,0,0.58)); transform-origin:50% 100%; transform:scaleX(var(--fx,1)) rotate(var(--tilt,0deg)) scaleY(var(--sy,1)); transition:transform 0.08s ease-out; pointer-events:none; }
+    .iso-sprite.npc img { animation:npcBreathe var(--breath-dur,3.1s) ease-in-out var(--breath-delay,0s) infinite; }
+    .iso-sprite.npc.alert img { animation:npcAlert 0.35s ease-out 1, npcBreathe var(--breath-dur,3.1s) ease-in-out 0.35s infinite; }
+    .iso-sprite.idle img { animation:detIdle 2.8s ease-in-out infinite; }
+    .iso-sprite.moving .shadow { animation:shadowStep 0.36s ease-in-out infinite; }
+    @keyframes detIdle { 0%,100%{transform:scaleX(var(--fx,1)) translateY(0) scaleY(1);} 50%{transform:scaleX(var(--fx,1)) translateY(-1.5px) scaleY(1.018);} }
+    @keyframes npcBreathe { 0%,100%{transform:scaleX(var(--fx,1)) translateY(0) scaleY(1);} 50%{transform:scaleX(var(--fx,1)) translateY(-2px) scaleY(1.024);} }
+    @keyframes npcAlert { 0%{transform:scaleX(var(--fx,1)) translateY(0) rotate(0deg);} 45%{transform:scaleX(var(--fx,1)) translateY(-4px) rotate(-3deg);} 100%{transform:scaleX(var(--fx,1)) translateY(0) rotate(0deg);} }
+    @keyframes shadowStep { 0%,100%{transform:translateX(-50%) scale(1,1);opacity:0.75;} 50%{transform:translateX(-50%) scale(0.84,0.8);opacity:0.5;} }
+    .step-puff { position:absolute; width:14px; height:6px; border-radius:50%; border:1px solid rgba(212,175,55,0.45); transform:translate(-50%,-50%) scale(0.4); opacity:0.75; pointer-events:none; z-index:4; animation:puffFade 0.45s ease-out forwards; }
+    @keyframes puffFade { to { transform:translate(-50%,-50%) scale(1.9); opacity:0; } }
 
     .door-remark { position:fixed; top:54px; left:50%; transform:translateX(-50%); background:rgba(10,13,20,0.9); color:var(--gold); border:1px solid var(--gold); border-radius:99px; padding:5px 14px; font-size:11px; font-weight:700; letter-spacing:0.5px; pointer-events:none; z-index:92; white-space:nowrap; display:none; }
     .door-remark.show { display:block; }
@@ -426,7 +433,10 @@
     const ASSET_URLS = {
       study_iso: "./assets/study_iso.png", hallway_iso: "./assets/hallway_iso.png", conservatory_iso: "./assets/conservatory_iso.png",
       study_fallback: "./assets/study.jpg", hallway_fallback: "./assets/hallway.jpg", conservatory_fallback: "./assets/conservatory.jpg",
-      sprite_detective: "./assets/sprite_detective.png", sprite_elena: "./assets/sprite_elena.png",
+      sprite_detective_1: "./assets/sprite_detective_1.png",
+      sprite_detective_2: "./assets/sprite_detective_2.png",
+      sprite_detective_3: "./assets/sprite_detective_3.png",
+      sprite_elena: "./assets/sprite_elena.png",
       sprite_clara: "./assets/sprite_clara.png", sprite_marcus: "./assets/sprite_marcus.png",
       prologue_arrival: "./assets/prologue_arrival.jpg", prologue_doors: "./assets/prologue_doors.jpg",
       prologue_chime: "./assets/prologue_chime.jpg", murder_reveal: "./assets/murder_reveal.jpg",
@@ -444,6 +454,13 @@
       lamp: "./assets/lamp.jpg", chair: "./assets/chair.jpg", can: "./assets/can.jpg",
       clock: "./assets/clock.jpg", portraits: "./assets/portraits.jpg"
     };
+
+    const DETECTIVE_FRAMES = [
+      ASSET_URLS.sprite_detective_1,
+      ASSET_URLS.sprite_detective_2,
+      ASSET_URLS.sprite_detective_1,
+      ASSET_URLS.sprite_detective_3
+    ];
 
     const AUDIO_URLS = {
       bgm_menu: "./audio/bgm_menu.mp3",
@@ -642,9 +659,7 @@
         obstacles:[{ x:50, y:52, rx:9, ry:5.5 }, { x:31, y:62, rx:5.5, ry:5 }],
         spawn:{ x:56, y:70 },
         spriteHeightPct:26,
-        doors:[
-          { id:"to_hall_from_study", label:"HALLWAY", remark:"Archway to the West Wing Hallway", target:"hallway", spawn:{ x:64, y:58 }, x:60, y:76, r:8 }
-        ],
+        doors:[{ id:"to_hall_from_study", label:"HALLWAY", remark:"Archway to the West Wing Hallway", target:"hallway", spawn:{ x:64, y:58 }, x:60, y:76, r:8 }],
         npcs:[{ id:"marcus", x:66, y:58, r:8.5 }],
         items:[
           { id:"arthur_body", name:"Lord Arthur's Body", real:false, x:46, y:61, r:6.5, front:"Slumped beside the desk in a dark pool of blood. Single puncture wound to the torso—no weapon left behind in the room.", back:"The wound angle suggests a narrow steel blade struck from close range before the killer removed the weapon." },
@@ -661,9 +676,7 @@
         obstacles:[{ x:54, y:54, rx:7, ry:4.5 }, { x:36, y:66, rx:6.5, ry:4.5 }],
         spawn:{ x:66, y:56 },
         spriteHeightPct:25,
-        doors:[
-          { id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:34, y:60 }, x:72, y:50, r:8 }
-        ],
+        doors:[{ id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:34, y:60 }, x:72, y:50, r:8 }],
         npcs:[{ id:"elena", x:45, y:55, r:8.5 }],
         items:[
           { id:"shears", name:"Iron Pruning Shears", real:true, x:67, y:66, r:6.5, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
@@ -913,7 +926,7 @@
     let activeSuspectId = "elena", activeTreeNode = "root";
 
     let navActive = false;
-    let player = { x:56, y:70, facing:1, moving:false };
+    let player = { x:56, y:70, facing:1, moving:false, stridePhase:0, frameIdx:0, lastFrameIdx:-1, lastPuffAt:0, vx:0, vy:0 };
     const moveKeys = { up:false, down:false, left:false, right:false };
     let navRaf = null, lastTs = 0, currentPrompt = null;
 
@@ -1020,28 +1033,49 @@
       imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = room.fallback; };
       imgEl.src = room.img;
 
-      if (resetSpawn) { player.x = room.spawn.x; player.y = room.spawn.y; player.moving = false; }
+      if (resetSpawn) { player.x = room.spawn.x; player.y = room.spawn.y; player.moving = false; player.frameIdx = 0; player.lastFrameIdx = -1; }
       renderSprites();
       updateProximityPrompt();
       updateStatus();
+    }
+
+    function spawnStepPuff(x, y) {
+      const layer = document.getElementById("spritesLayer");
+      if (!layer) return;
+      const p = document.createElement("div");
+      p.className = "step-puff";
+      p.style.left = x + "%"; p.style.top = y + "%";
+      layer.appendChild(p);
+      setTimeout(() => p.remove(), 460);
+    }
+
+    function getDetectiveFrameSrc() {
+      return player.moving ? DETECTIVE_FRAMES[player.frameIdx % DETECTIVE_FRAMES.length] : ASSET_URLS.sprite_detective_1;
     }
 
     function renderSprites() {
       const room = ROOMS[state.room];
       const layer = document.getElementById("spritesLayer");
       layer.innerHTML = "";
+      const delays = { marcus:"0s", elena:"-1.1s", clara:"-2.2s" };
       const list = [];
       (room.npcs || []).forEach(n => {
-        list.push({ type:"npc", id:n.id, x:n.x, y:n.y, src:SUSPECTS[n.id].sprite, fallback:SUSPECTS[n.id].img, h:room.spriteHeightPct });
+        const near = Math.hypot(player.x - n.x, player.y - n.y) <= 15;
+        list.push({ type:"npc", id:n.id, x:n.x, y:n.y, near, src:SUSPECTS[n.id].sprite, fallback:SUSPECTS[n.id].img, h:room.spriteHeightPct });
       });
-      list.push({ type:"player", id:"detective", x:player.x, y:player.y, src:ASSET_URLS.sprite_detective, fallback:ASSET_URLS.detective, h:room.spriteHeightPct + 2 });
+      list.push({ type:"player", id:"detective", x:player.x, y:player.y, src:getDetectiveFrameSrc(), fallback:ASSET_URLS.detective, h:room.spriteHeightPct + 2 });
       list.sort((a,b) => a.y - b.y);
       list.forEach(sp => {
         const el = document.createElement("div");
-        el.className = "iso-sprite" + (sp.type === "player" && player.facing < 0 ? " flipped" : "") + (sp.type === "player" && player.moving ? " moving" : "");
+        const cls = sp.type === "npc" ? ("npc" + (sp.near ? " alert" : "")) : (player.moving ? "moving" : "idle");
+        el.className = "iso-sprite " + cls;
         if (sp.type === "player") {
           el.id = "playerSpriteEl";
-          el.style.setProperty("--fx", player.facing < 0 ? "-1" : "1");
+          el.style.setProperty("--fx", String(player.facing));
+        } else {
+          const fx = player.x < sp.x ? -1 : 1;
+          el.style.setProperty("--fx", String(fx));
+          el.style.setProperty("--breath-delay", delays[sp.id] || "0s");
         }
         el.style.left = sp.x + "%";
         el.style.top = sp.y + "%";
@@ -1049,16 +1083,28 @@
         el.innerHTML = `<div class="shadow"></div><img src="${sp.src}" onerror="this.src='${sp.fallback}'" alt="${sp.id}" draggable="false" />`;
         layer.appendChild(el);
       });
+      player.lastFrameIdx = player.moving ? player.frameIdx : -1;
     }
 
     function updatePlayerSpriteDOM() {
       const el = document.getElementById("playerSpriteEl");
       if (!el) return;
+      const activeFrame = player.moving ? player.frameIdx : -1;
+      if (activeFrame !== player.lastFrameIdx) {
+        const im = el.querySelector("img");
+        if (im) im.src = getDetectiveFrameSrc();
+        player.lastFrameIdx = activeFrame;
+      }
+      const bob = player.moving ? Math.abs(Math.sin(player.stridePhase)) * -2.2 : 0;
+      const tilt = player.moving ? player.vx * 3.5 : 0;
+      const sy = player.moving ? 1 + Math.sin(player.stridePhase * 2) * 0.016 : 1;
       el.style.left = player.x + "%";
-      el.style.top = player.y + "%";
-      el.style.setProperty("--fx", player.facing < 0 ? "-1" : "1");
-      el.classList.toggle("flipped", player.facing < 0);
+      el.style.top = (player.y + bob * 0.25) + "%";
+      el.style.setProperty("--fx", String(player.facing));
+      el.style.setProperty("--tilt", tilt.toFixed(2) + "deg");
+      el.style.setProperty("--sy", sy.toFixed(3));
       el.classList.toggle("moving", player.moving);
+      el.classList.toggle("idle", !player.moving);
     }
 
     function updateProximityPrompt() {
@@ -1094,9 +1140,7 @@
 
     function pulseInteractButton() {
       const btn = document.getElementById("btnInteract");
-      btn.classList.remove("pulse");
-      void btn.offsetWidth;
-      btn.classList.add("pulse");
+      btn.classList.remove("pulse"); void btn.offsetWidth; btn.classList.add("pulse");
       setTimeout(() => btn.classList.remove("pulse"), 180);
     }
 
@@ -1147,7 +1191,7 @@
 
     function stopAllMoveKeys() {
       moveKeys.up = moveKeys.down = moveKeys.left = moveKeys.right = false;
-      player.moving = false;
+      player.moving = false; player.vx = 0; player.vy = 0;
       document.querySelectorAll("#dpad button").forEach(b => b.classList.remove("pressed"));
       updatePlayerSpriteDOM();
     }
@@ -1158,10 +1202,12 @@
         const dx = (x - ob.x) / ob.rx;
         const dy = (y - ob.y) / ob.ry;
         const d = Math.hypot(dx, dy);
-        if (d < 1 && d > 0.0001) {
-          x = ob.x + (dx / d) * ob.rx;
-          y = ob.y + (dy / d) * ob.ry;
-        }
+        if (d < 1 && d > 0.0001) { x = ob.x + (dx / d) * ob.rx; y = ob.y + (dy / d) * ob.ry; }
+      });
+      (room.npcs || []).forEach(n => {
+        const dx = x - n.x, dy = y - n.y, minR = 4.2;
+        const d = Math.hypot(dx, dy);
+        if (d < minR && d > 0.0001) { x = n.x + (dx / d) * minR; y = n.y + (dy / d) * minR; }
       });
       return { x, y };
     }
@@ -1180,21 +1226,28 @@
         if (vx !== 0 || vy !== 0) {
           const len = Math.hypot(vx, vy);
           vx /= len; vy /= len;
-          const speed = 26;
+          const speed = 25;
           const room = ROOMS[state.room];
           const b = room.bounds;
+          const prevY = player.y;
           let nx = Math.max(b.minX, Math.min(b.maxX, player.x + vx * speed * dt));
           let ny = Math.max(b.minY, Math.min(b.maxY, player.y + vy * speed * dt * 0.85));
           const resolved = resolveObstacles(room, nx, ny);
-          player.x = resolved.x;
-          player.y = resolved.y;
+          player.x = resolved.x; player.y = resolved.y;
+          player.vx = vx; player.vy = vy;
           if (vx < -0.1) player.facing = -1;
           else if (vx > 0.1) player.facing = 1;
           player.moving = true;
-          updatePlayerSpriteDOM();
+          player.stridePhase += dt * 9.5;
+          player.frameIdx = Math.floor(player.stridePhase / (Math.PI * 0.5)) % DETECTIVE_FRAMES.length;
+          if (ts - player.lastPuffAt > 290) { player.lastPuffAt = ts; spawnStepPuff(player.x, player.y); }
+
+          const crossedNpc = (room.npcs || []).some(n => (prevY < n.y && player.y >= n.y) || (prevY > n.y && player.y <= n.y));
+          if (crossedNpc) renderSprites();
+          else updatePlayerSpriteDOM();
           updateProximityPrompt();
         } else if (player.moving) {
-          player.moving = false;
+          player.moving = false; player.vx = 0; player.vy = 0;
           updatePlayerSpriteDOM();
         }
       }
