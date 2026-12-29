@@ -86,10 +86,11 @@
       position: absolute;
       left: var(--arch-left, 50%);
       top: var(--arch-top, 50%);
-      width: var(--arch-w, 22%);
+      width: var(--arch-w, 18%);
       height: auto;
       transform: translate(-50%, -50%) rotate(var(--arch-rot, 0deg)) scaleX(var(--arch-sx, 1));
       transform-origin: 50% 60%;
+      clip-path: inset(0 0 var(--arch-clip-b, 0%) 0);
       object-fit: contain;
       pointer-events: none;
       z-index: 8;
@@ -696,7 +697,7 @@
         title:"THE STUDY", mood:"STIFLING SILENCE", moodKey:"study",
         img:ASSET_URLS.study_iso, fallback:ASSET_URLS.study_fallback,
         archImg:ASSET_URLS.arch_study,
-        archBox: { left: 61, top: 74, width: 20, rot: 0, sx: 1 },
+        archBox: { left: 61.8, top: 76.5, width: 16.5, rot: 0, sx: 1, clipB: 0 },
         floorPoly:[[40, 56], [62, 56], [76, 68], [67, 79], [36, 79], [28, 67]],
         obstacles:[
           { type:"box", minX:41, maxX:61, minY:47, maxY:61 },
@@ -720,7 +721,7 @@
         title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory",
         img:ASSET_URLS.conservatory_iso, fallback:ASSET_URLS.conservatory_fallback,
         archImg:ASSET_URLS.arch_conservatory,
-        archBox: { left: 61, top: 75, width: 21, rot: 0, sx: 1 },
+        archBox: { left: 63.2, top: 74.0, width: 17.5, rot: 0, sx: 1, clipB: 0 },
         floorPoly:[[40, 53], [68, 53], [74, 66], [62, 74], [36, 74], [31, 63]],
         obstacles:[
           { type:"box", minX:42, maxX:52, minY:54, maxY:62 },
@@ -742,7 +743,7 @@
         title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway",
         img:ASSET_URLS.hallway_iso, fallback:ASSET_URLS.hallway_fallback,
         archImg:ASSET_URLS.arch_hallway,
-        archBox: { left: 48, top: 72, width: 19, rot: 0, sx: 1 },
+        archBox: { left: 49.6, top: 71.0, width: 15.5, rot: 0, sx: 1, clipB: 18 },
         floorPoly:[[33, 57], [58, 57], [71, 66], [65, 71], [44, 65], [32, 62]],
         obstacles:[
           { type:"box", minX:45, maxX:57, minY:47, maxY:59 },
@@ -1104,12 +1105,13 @@
         archImg.removeAttribute("src");
         return;
       }
-      const b = room.archBox || { left: 50, top: 50, width: 22, rot: 0, sx: 1 };
+      const b = room.archBox || { left: 50, top: 50, width: 18, rot: 0, sx: 1, clipB: 0 };
       archImg.style.setProperty("--arch-left", b.left + "%");
       archImg.style.setProperty("--arch-top", b.top + "%");
       archImg.style.setProperty("--arch-w", b.width + "%");
       archImg.style.setProperty("--arch-rot", (b.rot || 0) + "deg");
       archImg.style.setProperty("--arch-sx", b.sx || 1);
+      archImg.style.setProperty("--arch-clip-b", (b.clipB || 0) + "%");
 
       archImg.onload = () => archImg.classList.add("show");
       archImg.onerror = () => archImg.classList.remove("show");
