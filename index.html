@@ -655,53 +655,67 @@
       study: {
         title:"THE STUDY", mood:"STIFLING SILENCE", moodKey:"study",
         img:ASSET_URLS.study_iso, fallback:ASSET_URLS.study_fallback,
-        bounds:{ minX:26, maxX:74, minY:48, maxY:76 },
-        obstacles:[{ x:50, y:52, rx:9, ry:5.5 }, { x:31, y:62, rx:5.5, ry:5 }],
+        bounds:{ minX:28, maxX:73, minY:55, maxY:76 },
+        obstacles:[
+          { type:"box", minX:41, maxX:61, minY:47, maxY:60 }, // Study desk & banker lamp
+          { type:"box", minX:26, maxX:38, minY:55, maxY:69 }, // Fireplace hearth
+          { type:"box", minX:64, maxX:74, minY:61, maxY:71 }, // Crimson armchair
+          { type:"ellipse", x:48, y:49, rx:9, ry:4.5 }       // Back desk chair buffer
+        ],
         spawn:{ x:56, y:70 },
         spriteHeightPct:26,
-        doors:[{ id:"to_hall_from_study", label:"HALLWAY", remark:"Archway to the West Wing Hallway", target:"hallway", spawn:{ x:64, y:58 }, x:60, y:76, r:8 }],
-        npcs:[{ id:"marcus", x:66, y:58, r:8.5 }],
+        doors:[{ id:"to_hall_from_study", label:"HALLWAY", remark:"Archway to the West Wing Hallway", target:"hallway", spawn:{ x:64, y:60 }, x:60, y:76, r:8 }],
+        npcs:[{ id:"marcus", x:66, y:60, r:8.5 }],
         items:[
-          { id:"arthur_body", name:"Lord Arthur's Body", real:false, x:46, y:61, r:6.5, front:"Slumped beside the desk in a dark pool of blood. Single puncture wound to the torso—no weapon left behind in the room.", back:"The wound angle suggests a narrow steel blade struck from close range before the killer removed the weapon." },
-          { id:"watch", name:"Stopped Pocket Watch", real:true, x:51, y:50, r:6, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
-          { id:"ledger", name:"Torn Study Ledger", real:true, x:32, y:66, r:6.5, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." },
-          { id:"lamp", name:"Green Banker Lamp", real:false, x:45, y:50, r:6, front:"Still warm to the touch. Whoever was here left the brass switch untouched." },
-          { id:"chair", name:"Velvet Armchair", real:false, x:68, y:65, r:6.5, front:"A deep crimson armchair beside the window, angled toward the hearth." }
+          { id:"arthur_body", name:"Lord Arthur's Body", real:false, x:46, y:64, r:6.5, front:"Slumped beside the desk in a dark pool of blood. Single puncture wound to the torso—no weapon left behind in the room.", back:"The wound angle suggests a narrow steel blade struck from close range before the killer removed the weapon." },
+          { id:"watch", name:"Stopped Pocket Watch", real:true, x:51, y:60, r:6, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
+          { id:"ledger", name:"Torn Study Ledger", real:true, x:38, y:66, r:6.5, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." },
+          { id:"lamp", name:"Green Banker Lamp", real:false, x:45, y:60, r:6, front:"Still warm to the touch. Whoever was here left the brass switch untouched." },
+          { id:"chair", name:"Velvet Armchair", real:false, x:64, y:66, r:6.5, front:"A deep crimson armchair beside the window, angled toward the hearth." }
         ]
       },
       conservatory: {
         title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory",
         img:ASSET_URLS.conservatory_iso, fallback:ASSET_URLS.conservatory_fallback,
-        bounds:{ minX:28, maxX:74, minY:46, maxY:75 },
-        obstacles:[{ x:54, y:54, rx:7, ry:4.5 }, { x:36, y:66, rx:6.5, ry:4.5 }],
+        bounds:{ minX:29, maxX:73, minY:51, maxY:74 },
+        obstacles:[
+          { type:"box", minX:47, maxX:62, minY:47, maxY:59 }, // Center glasshouse table
+          { type:"box", minX:29, maxX:44, minY:60, maxY:70 }, // Left orchid bench
+          { type:"box", minX:61, maxX:73, minY:60, maxY:70 }  // Right potting bench
+        ],
         spawn:{ x:66, y:56 },
         spriteHeightPct:25,
-        doors:[{ id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:34, y:60 }, x:72, y:50, r:8 }],
-        npcs:[{ id:"elena", x:45, y:55, r:8.5 }],
+        doors:[{ id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:34, y:61 }, x:72, y:52, r:8 }],
+        npcs:[{ id:"elena", x:45, y:57, r:8.5 }],
         items:[
-          { id:"shears", name:"Iron Pruning Shears", real:true, x:67, y:66, r:6.5, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
-          { id:"receipt", name:"Greenhouse Receipt", real:true, x:40, y:72, r:6.5, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
-          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:30, y:62, r:6.5, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
-          { id:"can", name:"Tin Watering Can", real:false, x:62, y:72, r:6, front:"Half-full of rainwater with mineral scale along the rim." }
+          { id:"shears", name:"Iron Pruning Shears", real:true, x:65, y:69, r:6.5, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
+          { id:"receipt", name:"Greenhouse Receipt", real:true, x:42, y:72, r:6.5, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
+          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:31, y:69, r:6.5, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
+          { id:"can", name:"Tin Watering Can", real:false, x:58, y:72, r:6, front:"Half-full of rainwater with mineral scale along the rim." }
         ]
       },
       hallway: {
         title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway",
         img:ASSET_URLS.hallway_iso, fallback:ASSET_URLS.hallway_fallback,
-        bounds:{ minX:28, maxX:74, minY:50, maxY:72 },
-        obstacles:[{ x:51, y:49, rx:5.5, ry:4 }],
-        spawn:{ x:52, y:62 },
+        bounds:{ minX:29, maxX:73, minY:54, maxY:71 },
+        obstacles:[
+          { type:"box", minX:46, maxX:56, minY:47, maxY:56 }, // Grandfather clock
+          { type:"box", minX:67, maxX:75, minY:57, maxY:66 }, // Side console & register
+          { type:"ellipse", x:31, y:53, rx:5.5, ry:4 },      // West arch frame
+          { type:"ellipse", x:66, y:54, rx:5.5, ry:4 }       // East arch frame
+        ],
+        spawn:{ x:52, y:63 },
         spriteHeightPct:25,
         doors:[
-          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:66, y:56 }, x:31, y:53, r:8 },
-          { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:56, y:70 }, x:66, y:54, r:8 }
+          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:66, y:56 }, x:33, y:55, r:8 },
+          { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:56, y:70 }, x:65, y:56, r:8 }
         ],
-        npcs:[{ id:"clara", x:35, y:63, r:8.5 }],
+        npcs:[{ id:"clara", x:36, y:64, r:8.5 }],
         items:[
-          { id:"register", name:"Hallway Guest Register", real:true, x:72, y:65, r:6.5, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
-          { id:"key", name:"Brass Study Key", real:true, x:55, y:60, r:6, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
-          { id:"clock", name:"Grandfather Clock", real:false, x:51, y:52, r:6, front:"Pendulum swinging steadily in the draft from the landing." },
-          { id:"portraits", name:"Ancestral Portraits", real:false, x:42, y:52, r:6, front:"Oil portraits of the Vance line watching the west stairs." }
+          { id:"register", name:"Hallway Guest Register", real:true, x:67, y:66, r:6.5, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
+          { id:"key", name:"Brass Study Key", real:true, x:55, y:61, r:6, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
+          { id:"clock", name:"Grandfather Clock", real:false, x:51, y:56, r:6, front:"Pendulum swinging steadily in the draft from the landing." },
+          { id:"portraits", name:"Ancestral Portraits", real:false, x:42, y:55, r:6, front:"Oil portraits of the Vance line watching the west stairs." }
         ]
       }
     };
@@ -1198,13 +1212,27 @@
     function resolveObstacles(room, nx, ny) {
       let x = nx, y = ny;
       (room.obstacles || []).forEach(ob => {
-        const dx = (x - ob.x) / ob.rx;
-        const dy = (y - ob.y) / ob.ry;
-        const d = Math.hypot(dx, dy);
-        if (d < 1 && d > 0.0001) { x = ob.x + (dx / d) * ob.rx; y = ob.y + (dy / d) * ob.ry; }
+        if (ob.type === "box") {
+          if (x > ob.minX && x < ob.maxX && y > ob.minY && y < ob.maxY) {
+            const dLeft = Math.abs(x - ob.minX);
+            const dRight = Math.abs(ob.maxX - x);
+            const dTop = Math.abs(y - ob.minY);
+            const dBot = Math.abs(ob.maxY - y);
+            const m = Math.min(dLeft, dRight, dTop, dBot);
+            if (m === dLeft) x = ob.minX;
+            else if (m === dRight) x = ob.maxX;
+            else if (m === dTop) y = ob.minY;
+            else y = ob.maxY;
+          }
+        } else {
+          const dx = (x - ob.x) / ob.rx;
+          const dy = (y - ob.y) / ob.ry;
+          const d = Math.hypot(dx, dy);
+          if (d < 1 && d > 0.0001) { x = ob.x + (dx / d) * ob.rx; y = ob.y + (dy / d) * ob.ry; }
+        }
       });
       (room.npcs || []).forEach(n => {
-        const dx = x - n.x, dy = y - n.y, minR = 4.2;
+        const dx = x - n.x, dy = y - n.y, minR = 4.5;
         const d = Math.hypot(dx, dy);
         if (d < minR && d > 0.0001) { x = n.x + (dx / d) * minR; y = n.y + (dy / d) * minR; }
       });
