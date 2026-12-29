@@ -1073,7 +1073,7 @@
           el.id = "playerSpriteEl";
           el.style.setProperty("--fx", String(player.facing));
         } else {
-          const fx = player.x < sp.x ? -1 : 1;
+          const fx = player.x < sp.x ? 1 : -1;
           el.style.setProperty("--fx", String(fx));
           el.style.setProperty("--breath-delay", delays[sp.id] || "0s");
         }
@@ -1095,7 +1095,7 @@
         if (im) im.src = getDetectiveFrameSrc();
         player.lastFrameIdx = activeFrame;
       }
-      const tilt = player.moving ? player.vx * 3.0 : 0;
+      const tilt = player.moving ? -player.vx * 3.0 : 0;
       const sy = player.moving ? 1 + Math.sin(player.stridePhase * 2) * 0.012 : 1;
       el.style.left = player.x + "%";
       el.style.top = player.y + "%";
@@ -1234,8 +1234,8 @@
           const resolved = resolveObstacles(room, nx, ny);
           player.x = resolved.x; player.y = resolved.y;
           player.vx = vx; player.vy = vy;
-          if (vx < -0.1) player.facing = -1;
-          else if (vx > 0.1) player.facing = 1;
+          if (vx < -0.1) player.facing = 1;
+          else if (vx > 0.1) player.facing = -1;
           player.moving = true;
           player.stridePhase += dt * 9.5;
           player.frameIdx = Math.floor(player.stridePhase / (Math.PI * 0.5)) % DETECTIVE_FRAMES.length;
