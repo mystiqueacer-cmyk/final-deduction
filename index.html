@@ -79,6 +79,9 @@
     .scene-box.tense img#sceneImg { filter:contrast(1.06) saturate(0.95) brightness(0.92); }
     .scene-box.critical img#sceneImg { filter:contrast(1.14) saturate(0.86) brightness(0.84); }
 
+    .floor-debug-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; display:none; }
+    .floor-debug-svg.show { display:block; }
+
     .nav-start-bar { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:12; display:flex; align-items:center; gap:8px; }
     .nav-start-btn { background:rgba(14,18,26,0.92); color:var(--gold); border:1.5px solid var(--gold); border-radius:99px; padding:7px 16px; font-size:12px; font-weight:700; letter-spacing:0.5px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.65); }
     .nav-start-btn:active { transform:scale(0.96); }
@@ -91,6 +94,10 @@
     .nav-overlay .scene-box { width:100%; height:100%; max-width:100%; aspect-ratio:auto; border:none; }
 
     .sprites-layer { position:absolute; inset:0; pointer-events:none; z-index:5; }
+    .arch-cap-layer { position:absolute; inset:0; pointer-events:none; z-index:7; display:none; }
+    .arch-cap-layer.show { display:block; }
+    .arch-cap-svg { width:100%; height:100%; overflow:visible; }
+
     .iso-sprite { position:absolute; transform:translate(-50%,-100%); transform-origin:50% 100%; pointer-events:none; }
     .iso-sprite .shadow { position:absolute; left:50%; bottom:0px; width:82%; height:14px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.0) 76%); transition:transform 0.14s ease, opacity 0.14s ease; }
     .iso-sprite img { display:block; height:100%; width:auto; object-fit:contain; filter:drop-shadow(0 4px 5px rgba(0,0,0,0.45)); transform-origin:50% 100%; transform:scaleX(var(--fx,1)) rotate(var(--tilt,0deg)) scaleY(var(--sy,1)); transition:transform 0.08s ease-out; pointer-events:none; }
@@ -110,10 +117,29 @@
 
     .nav-controls { position:fixed; inset:0; pointer-events:none; z-index:90; display:none; }
     .nav-controls.active { display:block; }
-    .dpad { position:absolute; left:16px; bottom:18px; width:126px; height:126px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:4px; pointer-events:auto; opacity:0.92; touch-action:none; }
-    .dpad button { background:rgba(14,18,26,0.84); border:1px solid rgba(212,175,55,0.55); border-radius:9px; color:var(--gold); font-size:16px; font-weight:700; cursor:pointer; touch-action:none; -webkit-touch-callout:none; }
-    .dpad button:active, .dpad button.pressed { background:rgba(212,175,55,0.34); transform:scale(0.95); }
-    .dpad .empty { visibility:hidden; }
+    .round-pad {
+      position:absolute; left:18px; bottom:18px; width:136px; height:136px; border-radius:50%;
+      background:radial-gradient(circle at center, rgba(14,18,26,0.72) 0%, rgba(14,18,26,0.92) 72%);
+      border:1.5px solid rgba(212,175,55,0.62); box-shadow:0 8px 24px rgba(0,0,0,0.65);
+      pointer-events:auto; touch-action:none;
+    }
+    .round-pad::before {
+      content:""; position:absolute; inset:16px; border-radius:50%;
+      border:1px dashed rgba(212,175,55,0.22); pointer-events:none;
+    }
+    .round-stick {
+      position:absolute; left:50%; top:50%; width:46px; height:46px; border-radius:50%;
+      transform:translate(-50%,-50%);
+      background:rgba(212,175,55,0.28); border:1.5px solid var(--gold);
+      box-shadow:0 2px 10px rgba(0,0,0,0.5); pointer-events:none;
+      transition:transform 0.04s linear;
+    }
+    .round-labels { position:absolute; inset:0; pointer-events:none; color:rgba(212,175,55,0.65); font-size:10px; font-weight:700; }
+    .round-labels span { position:absolute; transform:translate(-50%,-50%); }
+    .round-labels .u { left:50%; top:11px; }
+    .round-labels .d { left:50%; bottom:1px; }
+    .round-labels .l { left:11px; top:50%; }
+    .round-labels .r { right:3px; top:50%; }
 
     .interact-wrap { position:absolute; right:18px; bottom:22px; display:flex; flex-direction:column; align-items:flex-end; gap:6px; pointer-events:auto; touch-action:none; }
     .interact-btn { min-width:116px; padding:13px 18px; border-radius:99px; background:rgba(212,175,55,0.2); color:var(--gold); border:1.5px solid var(--gold); font-size:12px; font-weight:800; letter-spacing:0.8px; cursor:pointer; text-transform:uppercase; box-shadow:0 6px 20px rgba(0,0,0,0.55); }
@@ -366,16 +392,14 @@
   <div class="door-remark" id="doorRemark"></div>
 
   <div class="nav-controls" id="navControls">
-    <div class="dpad" id="dpad">
-      <div class="empty"></div>
-      <button data-dir="up" aria-label="Move Up">▲</button>
-      <div class="empty"></div>
-      <button data-dir="left" aria-label="Move Left">◀</button>
-      <div class="empty"></div>
-      <button data-dir="right" aria-label="Move Right">▶</button>
-      <div class="empty"></div>
-      <button data-dir="down" aria-label="Move Down">▼</button>
-      <div class="empty"></div>
+    <div class="round-pad" id="roundPad" aria-label="Analog D-Pad">
+      <div class="round-labels">
+        <span class="u">▲</span>
+        <span class="d">▼</span>
+        <span class="l">◀</span>
+        <span class="r">▶</span>
+      </div>
+      <div class="round-stick" id="roundStick"></div>
     </div>
     <div class="interact-wrap">
       <button class="interact-btn" id="btnInteract">INTERACT</button>
@@ -409,7 +433,13 @@
       <div class="scene-sub" id="roomSub">Tap Start Navigation for fullscreen D-pad exploration.</div>
       <main class="scene-box" id="sceneBox">
         <img id="sceneImg" src="" alt="Crime Scene" />
+        <svg class="floor-debug-svg" id="floorDebugSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polygon id="floorDebugPoly" points="" fill="rgba(212,175,55,0.14)" stroke="#d4af37" stroke-width="0.6" stroke-dasharray="1.5,1" />
+        </svg>
         <div class="sprites-layer" id="spritesLayer"></div>
+        <div class="arch-cap-layer" id="archCapLayer">
+          <svg class="arch-cap-svg" id="archCapSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        </div>
         <div class="nav-start-bar" id="navStartBar">
           <button class="nav-start-btn" id="btnStartNav">▶ Start Navigation</button>
         </div>
@@ -486,7 +516,7 @@
 
     const GUIDE_CARDS = [
       { title:"1 / 4 · Start Navigation", text:"Open any room and tap 'Start Navigation' to enter fullscreen D-pad mode." },
-      { title:"2 / 4 · Walk & Interact", text:"Use the D-pad (or WASD/Arrows) and press INTERACT to test clues, props, and suspects. Doorway remarks appear only near exits." },
+      { title:"2 / 4 · Walk & Interact", text:"Drag the round D-pad in any direction (or use WASD/Arrows) and press INTERACT near clues, props, or suspects." },
       { title:"3 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap an evidence card to flip 180° and inspect reverse stamps and notes." },
       { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Summon the SP of Police to face the closed-box cross-examination. Use Press and Counter-Logic volleys, then Present Evidence to seal the case." }
     ];
@@ -498,7 +528,7 @@
       { id:"master_deduction", title:"Master Deduction", desc:"Convict Marcus with the Justice Bar at 100%." }
     ];
 
-    let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0, tapToggle = 0;
+    let audioCtx = null, muted = false, redFlashEnabled = true, showFloorDebug = false, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0, tapToggle = 0;
     let activeBgmEl = null, activeBgmKey = "", pausedForBackground = false, inActiveCase = false;
     let preferredOrientation = null, wasBackgrounded = false;
     const bgmCache = {}, brokenAudio = new Set();
@@ -655,67 +685,70 @@
       study: {
         title:"THE STUDY", mood:"STIFLING SILENCE", moodKey:"study",
         img:ASSET_URLS.study_iso, fallback:ASSET_URLS.study_fallback,
-        bounds:{ minX:28, maxX:73, minY:55, maxY:76 },
+        floorPoly:[[40, 56], [62, 56], [76, 68], [67, 79], [36, 79], [28, 67]],
         obstacles:[
-          { type:"box", minX:41, maxX:61, minY:47, maxY:60 }, // Study desk & banker lamp
-          { type:"box", minX:26, maxX:38, minY:55, maxY:69 }, // Fireplace hearth
-          { type:"box", minX:64, maxX:74, minY:61, maxY:71 }, // Crimson armchair
-          { type:"ellipse", x:48, y:49, rx:9, ry:4.5 }       // Back desk chair buffer
+          { type:"box", minX:41, maxX:61, minY:47, maxY:61 },
+          { type:"box", minX:26, maxX:38, minY:55, maxY:69 },
+          { type:"box", minX:64, maxX:75, minY:61, maxY:72 },
+          { type:"ellipse", x:48, y:49, rx:9, ry:4.5 }
         ],
         spawn:{ x:56, y:70 },
         spriteHeightPct:26,
-        doors:[{ id:"to_hall_from_study", label:"HALLWAY", remark:"Archway to the West Wing Hallway", target:"hallway", spawn:{ x:64, y:60 }, x:60, y:76, r:8 }],
-        npcs:[{ id:"marcus", x:66, y:60, r:8.5 }],
+        doors:[{ id:"to_hall_from_study", label:"HALLWAY", remark:"Archway to the West Wing Hallway", target:"hallway", spawn:{ x:61, y:62 }, x:60, y:77, r:8 }],
+        npcs:[{ id:"marcus", x:66, y:64, r:8.5 }],
         items:[
-          { id:"arthur_body", name:"Lord Arthur's Body", real:false, x:46, y:64, r:6.5, front:"Slumped beside the desk in a dark pool of blood. Single puncture wound to the torso—no weapon left behind in the room.", back:"The wound angle suggests a narrow steel blade struck from close range before the killer removed the weapon." },
-          { id:"watch", name:"Stopped Pocket Watch", real:true, x:51, y:60, r:6, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
-          { id:"ledger", name:"Torn Study Ledger", real:true, x:38, y:66, r:6.5, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." },
-          { id:"lamp", name:"Green Banker Lamp", real:false, x:45, y:60, r:6, front:"Still warm to the touch. Whoever was here left the brass switch untouched." },
-          { id:"chair", name:"Velvet Armchair", real:false, x:64, y:66, r:6.5, front:"A deep crimson armchair beside the window, angled toward the hearth." }
+          { id:"arthur_body", name:"Lord Arthur's Body", real:false, x:46, y:65, r:6.5, front:"Slumped beside the desk in a dark pool of blood. Single puncture wound to the torso—no weapon left behind in the room.", back:"The wound angle suggests a narrow steel blade struck from close range before the killer removed the weapon." },
+          { id:"watch", name:"Stopped Pocket Watch", real:true, x:51, y:61, r:6, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
+          { id:"ledger", name:"Torn Study Ledger", real:true, x:38, y:67, r:6.5, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." },
+          { id:"lamp", name:"Green Banker Lamp", real:false, x:45, y:61, r:6, front:"Still warm to the touch. Whoever was here left the brass switch untouched." },
+          { id:"chair", name:"Velvet Armchair", real:false, x:64, y:67, r:6.5, front:"A deep crimson armchair beside the window, angled toward the hearth." }
         ]
       },
       conservatory: {
         title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory",
         img:ASSET_URLS.conservatory_iso, fallback:ASSET_URLS.conservatory_fallback,
-        bounds:{ minX:29, maxX:73, minY:51, maxY:74 },
+        floorPoly:[[43, 55], [68, 55], [74, 67], [60, 75], [35, 75], [31, 63]],
         obstacles:[
-          { type:"box", minX:47, maxX:62, minY:47, maxY:59 }, // Center glasshouse table
-          { type:"box", minX:29, maxX:44, minY:60, maxY:70 }, // Left orchid bench
-          { type:"box", minX:61, maxX:73, minY:60, maxY:70 }  // Right potting bench
+          { type:"box", minX:44, maxX:60, minY:47, maxY:60 }, // Center potting table + Elena clearance
+          { type:"box", minX:29, maxX:44, minY:60, maxY:72 }, // Left orchid bench
+          { type:"box", minX:59, maxX:75, minY:58, maxY:73 }, // Right potting bench + shears clearance
+          { type:"box", minX:55, maxX:65, minY:64, maxY:79 }  // Foreground arch barrier (blocks walking over arch)
         ],
-        spawn:{ x:66, y:56 },
+        archFrame:{ cx:60, cy:72, rx:4.8, ry:11.5, stroke:"#231914", strokeWidth:1.6 },
+        spawn:{ x:52, y:67 },
         spriteHeightPct:25,
-        doors:[{ id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:34, y:61 }, x:72, y:52, r:8 }],
-        npcs:[{ id:"elena", x:45, y:57, r:8.5 }],
+        doors:[{ id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:42, y:61 }, x:69, y:56, r:7.5 }],
+        npcs:[{ id:"elena", x:47, y:63, r:8 }],
         items:[
-          { id:"shears", name:"Iron Pruning Shears", real:true, x:65, y:69, r:6.5, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
-          { id:"receipt", name:"Greenhouse Receipt", real:true, x:42, y:72, r:6.5, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
-          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:31, y:69, r:6.5, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
-          { id:"can", name:"Tin Watering Can", real:false, x:58, y:72, r:6, front:"Half-full of rainwater with mineral scale along the rim." }
+          { id:"shears", name:"Iron Pruning Shears", real:true, x:62, y:68, r:6.5, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
+          { id:"receipt", name:"Greenhouse Receipt", real:true, x:42, y:73, r:6.5, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
+          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:34, y:70, r:6.5, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
+          { id:"can", name:"Tin Watering Can", real:false, x:55, y:73, r:6, front:"Half-full of rainwater with mineral scale along the rim." }
         ]
       },
       hallway: {
         title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway",
         img:ASSET_URLS.hallway_iso, fallback:ASSET_URLS.hallway_fallback,
-        bounds:{ minX:29, maxX:73, minY:54, maxY:71 },
+        floorPoly:[[31, 56], [58, 56], [74, 68], [67, 74], [43, 66], [29, 63]],
         obstacles:[
-          { type:"box", minX:46, maxX:56, minY:47, maxY:56 }, // Grandfather clock
-          { type:"box", minX:67, maxX:75, minY:57, maxY:66 }, // Side console & register
-          { type:"ellipse", x:31, y:53, rx:5.5, ry:4 },      // West arch frame
-          { type:"ellipse", x:66, y:54, rx:5.5, ry:4 }       // East arch frame
+          { type:"box", minX:46, maxX:56, minY:47, maxY:58 },
+          { type:"box", minX:66, maxX:77, minY:58, maxY:72 },
+          { type:"box", minX:43, maxX:52, minY:67, maxY:78 },
+          { type:"ellipse", x:31, y:54, rx:5.5, ry:4 },
+          { type:"ellipse", x:66, y:55, rx:5.5, ry:4 }
         ],
-        spawn:{ x:52, y:63 },
+        spawn:{ x:52, y:62 },
         spriteHeightPct:25,
         doors:[
-          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:66, y:56 }, x:33, y:55, r:8 },
-          { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:56, y:70 }, x:65, y:56, r:8 }
+          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:52, y:67 }, x:34, y:58, r:8 },
+          { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:56, y:70 }, x:63, y:59, r:8 }
         ],
-        npcs:[{ id:"clara", x:36, y:64, r:8.5 }],
+        npcs:[{ id:"clara", x:39, y:61, r:8.5 }],
         items:[
-          { id:"register", name:"Hallway Guest Register", real:true, x:67, y:66, r:6.5, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
+          { id:"register", name:"Hallway Guest Register", real:true, x:66, y:69, r:6.5, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
           { id:"key", name:"Brass Study Key", real:true, x:55, y:61, r:6, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
-          { id:"clock", name:"Grandfather Clock", real:false, x:51, y:56, r:6, front:"Pendulum swinging steadily in the draft from the landing." },
-          { id:"portraits", name:"Ancestral Portraits", real:false, x:42, y:55, r:6, front:"Oil portraits of the Vance line watching the west stairs." }
+          { id:"clock", name:"Grandfather Clock", real:false, x:51, y:58, r:6, front:"Pendulum swinging steadily in the draft from the landing." },
+          { id:"portraits", name:"Ancestral Portraits", real:false, x:42, y:57, r:6, front:"Oil portraits of the Vance line watching the west stairs." }
         ]
       }
     };
@@ -942,6 +975,7 @@
     let navActive = false;
     let player = { x:56, y:70, facing:1, moving:false, stridePhase:0, frameIdx:0, lastFrameIdx:-1, lastPuffAt:0, vx:0, vy:0 };
     const moveKeys = { up:false, down:false, left:false, right:false };
+    let stickVec = { x:0, y:0, active:false, pointerId:null };
     let navRaf = null, lastTs = 0, currentPrompt = null;
 
     function saveGame() {
@@ -1038,6 +1072,50 @@
       applyAmbienceMood(activeMood);
     }
 
+    function updateFloorDebugOverlay() {
+      const svg = document.getElementById("floorDebugSvg");
+      const poly = document.getElementById("floorDebugPoly");
+      const room = ROOMS[state.room];
+      if (!svg || !poly || !room) return;
+      svg.classList.toggle("show", showFloorDebug && navActive);
+      if (room.floorPoly) poly.setAttribute("points", room.floorPoly.map(p => `${p[0]},${p[1]}`).join(" "));
+    }
+
+    function updateArchCapLayer() {
+      const capLayer = document.getElementById("archCapLayer");
+      const capSvg = document.getElementById("archCapSvg");
+      const room = ROOMS[state.room];
+      if (!capLayer || !capSvg) return;
+      if (navActive && room && room.archFrame) {
+        const a = room.archFrame;
+        capSvg.innerHTML = `
+          <path d="M ${a.cx - a.rx} ${a.cy + a.ry} L ${a.cx - a.rx} ${a.cy - a.ry * 0.35} A ${a.rx} ${a.ry * 0.65} 0 0 1 ${a.cx + a.rx} ${a.cy - a.ry * 0.35} L ${a.cx + a.rx} ${a.cy + a.ry}"
+                fill="none" stroke="${a.stroke}" stroke-width="${a.strokeWidth}" stroke-linecap="round" opacity="0.72" />
+        `;
+        capLayer.classList.add("show");
+      } else {
+        capSvg.innerHTML = "";
+        capLayer.classList.remove("show");
+      }
+    }
+
+    function pointInPoly(x, y, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], yi = poly[i][1];
+        const xj = poly[j][0], yj = poly[j][1];
+        const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-6) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function polyCentroid(poly) {
+      let sx = 0, sy = 0;
+      poly.forEach(p => { sx += p[0]; sy += p[1]; });
+      return [sx / poly.length, sy / poly.length];
+    }
+
     function renderRoom(roomId, resetSpawn = true) {
       state.room = roomId; const room = ROOMS[roomId];
       document.querySelectorAll(".room-btn[data-room]").forEach(b => b.classList.toggle("active", b.dataset.room === roomId));
@@ -1048,6 +1126,8 @@
       imgEl.src = room.img;
 
       if (resetSpawn) { player.x = room.spawn.x; player.y = room.spawn.y; player.moving = false; player.frameIdx = 0; player.lastFrameIdx = -1; }
+      updateFloorDebugOverlay();
+      updateArchCapLayer();
       renderSprites();
       updateProximityPrompt();
       updateStatus();
@@ -1187,6 +1267,8 @@
         controls.classList.add("active");
         document.getElementById("navStartBar").style.display = "none";
         requestFullscreenLandscape();
+        updateFloorDebugOverlay();
+        updateArchCapLayer();
         renderSprites();
         updateProximityPrompt();
         if (!navRaf) { lastTs = performance.now(); navRaf = requestAnimationFrame(navLoop); }
@@ -1197,46 +1279,75 @@
         overlay.classList.remove("open");
         if (leftPane && sceneBox.parentElement !== leftPane) leftPane.appendChild(sceneBox);
         document.getElementById("navStartBar").style.display = "flex";
+        updateFloorDebugOverlay();
+        updateArchCapLayer();
         renderSprites();
         if (navRaf) { cancelAnimationFrame(navRaf); navRaf = null; }
       }
     }
 
+    function resetStickVisual() {
+      const stick = document.getElementById("roundStick");
+      if (stick) stick.style.transform = "translate(-50%,-50%)";
+    }
+
     function stopAllMoveKeys() {
       moveKeys.up = moveKeys.down = moveKeys.left = moveKeys.right = false;
+      stickVec.active = false; stickVec.pointerId = null; stickVec.x = 0; stickVec.y = 0;
+      resetStickVisual();
       player.moving = false; player.vx = 0; player.vy = 0;
-      document.querySelectorAll("#dpad button").forEach(b => b.classList.remove("pressed"));
       updatePlayerSpriteDOM();
     }
 
-    function resolveObstacles(room, nx, ny) {
-      let x = nx, y = ny;
+    function pushOutOfObstacles(room, x, y) {
+      let px = x, py = y;
       (room.obstacles || []).forEach(ob => {
         if (ob.type === "box") {
-          if (x > ob.minX && x < ob.maxX && y > ob.minY && y < ob.maxY) {
-            const dLeft = Math.abs(x - ob.minX);
-            const dRight = Math.abs(ob.maxX - x);
-            const dTop = Math.abs(y - ob.minY);
-            const dBot = Math.abs(ob.maxY - y);
+          if (px > ob.minX && px < ob.maxX && py > ob.minY && py < ob.maxY) {
+            const dLeft = Math.abs(px - ob.minX);
+            const dRight = Math.abs(ob.maxX - px);
+            const dTop = Math.abs(py - ob.minY);
+            const dBot = Math.abs(ob.maxY - py);
             const m = Math.min(dLeft, dRight, dTop, dBot);
-            if (m === dLeft) x = ob.minX;
-            else if (m === dRight) x = ob.maxX;
-            else if (m === dTop) y = ob.minY;
-            else y = ob.maxY;
+            if (m === dLeft) px = ob.minX;
+            else if (m === dRight) px = ob.maxX;
+            else if (m === dTop) py = ob.minY;
+            else py = ob.maxY;
           }
         } else {
-          const dx = (x - ob.x) / ob.rx;
-          const dy = (y - ob.y) / ob.ry;
+          const dx = (px - ob.x) / ob.rx;
+          const dy = (py - ob.y) / ob.ry;
           const d = Math.hypot(dx, dy);
-          if (d < 1 && d > 0.0001) { x = ob.x + (dx / d) * ob.rx; y = ob.y + (dy / d) * ob.ry; }
+          if (d < 1 && d > 0.0001) { px = ob.x + (dx / d) * ob.rx; py = ob.y + (dy / d) * ob.ry; }
         }
       });
       (room.npcs || []).forEach(n => {
-        const dx = x - n.x, dy = y - n.y, minR = 4.5;
+        const dx = px - n.x, dy = py - n.y, minR = 5.0;
         const d = Math.hypot(dx, dy);
-        if (d < minR && d > 0.0001) { x = n.x + (dx / d) * minR; y = n.y + (dy / d) * minR; }
+        if (d < minR && d > 0.0001) { px = n.x + (dx / d) * minR; py = n.y + (dy / d) * minR; }
       });
-      return { x, y };
+      return { x:px, y:py };
+    }
+
+    function resolveRoomMovement(room, oldX, oldY, nx, ny) {
+      const poly = room.floorPoly;
+      const candidate = pushOutOfObstacles(room, nx, ny);
+      if (!poly || pointInPoly(candidate.x, candidate.y, poly)) return candidate;
+
+      const slideX = pushOutOfObstacles(room, nx, oldY);
+      if (pointInPoly(slideX.x, slideX.y, poly)) return slideX;
+
+      const slideY = pushOutOfObstacles(room, oldX, ny);
+      if (pointInPoly(slideY.x, slideY.y, poly)) return slideY;
+
+      const [cx, cy] = polyCentroid(poly);
+      let lx = oldX, ly = oldY;
+      for (let i = 0; i < 6; i++) {
+        const mx = (lx + cx) * 0.5, my = (ly + cy) * 0.5;
+        if (pointInPoly(mx, my, poly)) { lx = mx; ly = my; break; }
+        lx = mx; ly = my;
+      }
+      return pushOutOfObstacles(room, lx, ly);
     }
 
     function navLoop(ts) {
@@ -1246,20 +1357,23 @@
       const modalOpen = document.getElementById("modalBackdrop").classList.contains("open");
       if (!modalOpen) {
         let vx = 0, vy = 0;
-        if (moveKeys.left) vx -= 1;
-        if (moveKeys.right) vx += 1;
-        if (moveKeys.up) vy -= 1;
-        if (moveKeys.down) vy += 1;
-        if (vx !== 0 || vy !== 0) {
-          const len = Math.hypot(vx, vy);
-          vx /= len; vy /= len;
-          const speed = 25;
+        if (stickVec.active) {
+          vx = stickVec.x;
+          vy = stickVec.y;
+        } else {
+          if (moveKeys.left) vx -= 1;
+          if (moveKeys.right) vx += 1;
+          if (moveKeys.up) vy -= 1;
+          if (moveKeys.down) vy += 1;
+          if (vx !== 0 || vy !== 0) { const len = Math.hypot(vx, vy); vx /= len; vy /= len; }
+        }
+        if (Math.hypot(vx, vy) > 0.08) {
+          const speed = 24;
           const room = ROOMS[state.room];
-          const b = room.bounds;
           const prevY = player.y;
-          let nx = Math.max(b.minX, Math.min(b.maxX, player.x + vx * speed * dt));
-          let ny = Math.max(b.minY, Math.min(b.maxY, player.y + vy * speed * dt * 0.85));
-          const resolved = resolveObstacles(room, nx, ny);
+          const nx = player.x + vx * speed * dt;
+          const ny = player.y + vy * speed * dt * 0.85;
+          const resolved = resolveRoomMovement(room, player.x, player.y, nx, ny);
           player.x = resolved.x; player.y = resolved.y;
           player.vx = vx; player.vy = vy;
           if (vx < -0.1) player.facing = 1;
@@ -1323,6 +1437,7 @@
           <button class="choice-btn" onclick="setFullscreenOrientation('portrait')">📱 Fullscreen + Portrait</button>
           <button class="choice-btn" onclick="setFullscreenOrientation('landscape')">🖥️ Fullscreen + Landscape</button>
           <button class="choice-btn" onclick="openFieldGuide(0)">📘 Field Guide (UI &amp; Controls)</button>
+          <button class="choice-btn" onclick="showFloorDebug=!showFloorDebug;updateFloorDebugOverlay();openOptionsModal();">📐 Show Floor Poly: ${showFloorDebug ? "ON" : "OFF"}</button>
           <button class="choice-btn" onclick="toggleMute();openOptionsModal();">🔊 Audio &amp; SFX: ${muted ? "OFF" : "ON"}</button>
           <button class="choice-btn" onclick="redFlashEnabled=!redFlashEnabled;openOptionsModal();">⚡ Red Flash FX: ${redFlashEnabled ? "ON" : "OFF"}</button>
           <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="saveGame();showScreen('menuScreen');">💾 Save &amp; Exit to Main Menu</button>
@@ -1691,21 +1806,46 @@
     }
 
     document.addEventListener("contextmenu", (e) => {
-      if (e.target.closest("#dpad, #navControls, .scene-box, .iso-sprite")) e.preventDefault();
+      if (e.target.closest("#roundPad, #navControls, .scene-box, .iso-sprite")) e.preventDefault();
     });
 
-    document.querySelectorAll("#dpad button[data-dir]").forEach(btn => {
-      const dir = btn.dataset.dir;
-      const press = (e) => { e.preventDefault(); moveKeys[dir] = true; btn.classList.add("pressed"); ensureAmbience(); };
-      const release = (e) => { if (e) e.preventDefault(); moveKeys[dir] = false; btn.classList.remove("pressed"); };
-      btn.addEventListener("pointerdown", press);
-      btn.addEventListener("pointerup", release);
-      btn.addEventListener("pointercancel", release);
-      btn.addEventListener("pointerleave", release);
-      btn.addEventListener("touchstart", press, { passive:false });
-      btn.addEventListener("touchend", release, { passive:false });
-      btn.addEventListener("touchcancel", release, { passive:false });
+    const roundPad = document.getElementById("roundPad");
+    const roundStick = document.getElementById("roundStick");
+    function updateStickFromClient(clientX, clientY) {
+      const rect = roundPad.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.5;
+      const maxR = rect.width * 0.5 - 20;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR && dist > 0.0001) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      roundStick.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+      const nx = maxR > 0 ? dx / maxR : 0;
+      const ny = maxR > 0 ? dy / maxR : 0;
+      if (Math.hypot(nx, ny) < 0.16) { stickVec.x = 0; stickVec.y = 0; }
+      else { stickVec.x = nx; stickVec.y = ny; }
+    }
+    roundPad.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      ensureAmbience();
+      stickVec.active = true;
+      stickVec.pointerId = e.pointerId;
+      roundPad.setPointerCapture(e.pointerId);
+      updateStickFromClient(e.clientX, e.clientY);
     });
+    roundPad.addEventListener("pointermove", (e) => {
+      if (!stickVec.active || e.pointerId !== stickVec.pointerId) return;
+      e.preventDefault();
+      updateStickFromClient(e.clientX, e.clientY);
+    });
+    const endStick = (e) => {
+      if (stickVec.pointerId !== null && e.pointerId !== stickVec.pointerId) return;
+      stopAllMoveKeys();
+    };
+    roundPad.addEventListener("pointerup", endStick);
+    roundPad.addEventListener("pointercancel", endStick);
+
     document.getElementById("btnInteract").onclick = triggerInteract;
     document.getElementById("btnStartNav").onclick = () => { sfx("tap"); setNavMode(true); };
     document.getElementById("btnExitNav").onclick = () => { sfx("tap"); setNavMode(false); };
