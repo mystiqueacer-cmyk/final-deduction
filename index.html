@@ -83,7 +83,6 @@
     .nav-start-btn { background:rgba(14,18,26,0.92); color:var(--gold); border:1.5px solid var(--gold); border-radius:99px; padding:7px 16px; font-size:12px; font-weight:700; letter-spacing:0.5px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.65); }
     .nav-start-btn:active { transform:scale(0.96); }
 
-    /* Fullscreen Map Navigation Overlay */
     .nav-overlay { position:fixed; inset:0; z-index:85; background:#050608; display:none; flex-direction:column; }
     .nav-overlay.open { display:flex; }
     .nav-topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; background:rgba(10,12,16,0.92); border-bottom:1px solid var(--border); z-index:20; }
@@ -102,7 +101,6 @@
     .door-remark { position:fixed; top:54px; left:50%; transform:translateX(-50%); background:rgba(10,13,20,0.9); color:var(--gold); border:1px solid var(--gold); border-radius:99px; padding:5px 14px; font-size:11px; font-weight:700; letter-spacing:0.5px; pointer-events:none; z-index:92; white-space:nowrap; display:none; }
     .door-remark.show { display:block; }
 
-    /* Virtual D-Pad + Context Interact */
     .nav-controls { position:fixed; inset:0; pointer-events:none; z-index:90; display:none; }
     .nav-controls.active { display:block; }
     .dpad { position:absolute; left:16px; bottom:18px; width:126px; height:126px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:4px; pointer-events:auto; opacity:0.92; touch-action:none; }
@@ -112,7 +110,7 @@
 
     .interact-wrap { position:absolute; right:18px; bottom:22px; display:flex; flex-direction:column; align-items:flex-end; gap:6px; pointer-events:auto; touch-action:none; }
     .interact-btn { min-width:116px; padding:13px 18px; border-radius:99px; background:rgba(212,175,55,0.2); color:var(--gold); border:1.5px solid var(--gold); font-size:12px; font-weight:800; letter-spacing:0.8px; cursor:pointer; text-transform:uppercase; box-shadow:0 6px 20px rgba(0,0,0,0.55); }
-    .interact-btn:active { transform:scale(0.95); background:rgba(212,175,55,0.36); }
+    .interact-btn:active, .interact-btn.pulse { transform:scale(0.95); background:rgba(212,175,55,0.36); }
 
     @keyframes shake { 0%,100%{transform:translateX(0);} 15%{transform:translateX(-7px) rotate(-0.6deg);} 30%{transform:translateX(7px) rotate(0.6deg);} 45%{transform:translateX(-5px);} 60%{transform:translateX(5px);} 75%{transform:translateX(-2px);} }
     .shake { animation:shake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
@@ -421,9 +419,9 @@
   <div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalBox"><div class="modal-head"><h3 id="modalTitle">Modal</h3><button class="btn" id="btnCloseModal">Close</button></div><div id="modalContent"></div></div></div>
 
   <script>
-    const SAVE_KEY = "mystique_final_deduction_save_v2";
+    const SAVE_KEY = "mystique_final_deduction_save_v3";
     const ACH_KEY = "mystique_final_deduction_ach_v1";
-    const GUIDE_SEEN_KEY = "mystique_final_deduction_guide_seen_v2";
+    const GUIDE_SEEN_KEY = "mystique_final_deduction_guide_seen_v3";
 
     const ASSET_URLS = {
       study_iso: "./assets/study_iso.png", hallway_iso: "./assets/hallway_iso.png", conservatory_iso: "./assets/conservatory_iso.png",
@@ -442,7 +440,9 @@
       receipt: "./assets/receipt.jpg", receipt_back: "./assets/receipt_back.jpg",
       orchid_tag: "./assets/orchid_tag.jpg", orchid_tag_back: "./assets/orchid_tag_back.jpg",
       register: "./assets/register.jpg", register_back: "./assets/register_back.jpg",
-      key: "./assets/key.jpg", key_back: "./assets/key_back.jpg"
+      key: "./assets/key.jpg", key_back: "./assets/key_back.jpg",
+      lamp: "./assets/lamp.jpg", chair: "./assets/chair.jpg", can: "./assets/can.jpg",
+      clock: "./assets/clock.jpg", portraits: "./assets/portraits.jpg"
     };
 
     const AUDIO_URLS = {
@@ -469,7 +469,7 @@
 
     const GUIDE_CARDS = [
       { title:"1 / 4 · Start Navigation", text:"Open any room and tap 'Start Navigation' to enter fullscreen D-pad mode." },
-      { title:"2 / 4 · Walk & Interact", text:"Use the D-pad (or WASD/Arrows) and press INTERACT to test clues and suspects. Doorway remarks appear only near exits." },
+      { title:"2 / 4 · Walk & Interact", text:"Use the D-pad (or WASD/Arrows) and press INTERACT to test clues, props, and suspects. Doorway remarks appear only near exits." },
       { title:"3 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap an evidence card to flip 180° and inspect reverse stamps and notes." },
       { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Summon the SP of Police to face the closed-box cross-examination. Use Press and Counter-Logic volleys, then Present Evidence to seal the case." }
     ];
@@ -638,49 +638,57 @@
       study: {
         title:"THE STUDY", mood:"STIFLING SILENCE", moodKey:"study",
         img:ASSET_URLS.study_iso, fallback:ASSET_URLS.study_fallback,
-        bounds:{ minX:22, maxX:78, minY:44, maxY:79 },
-        spawn:{ x:56, y:72 },
+        bounds:{ minX:26, maxX:74, minY:48, maxY:76 },
+        obstacles:[{ x:50, y:52, rx:9, ry:5.5 }, { x:31, y:62, rx:5.5, ry:5 }],
+        spawn:{ x:56, y:70 },
         spriteHeightPct:26,
         doors:[
-          { id:"to_hall_from_study", label:"HALLWAY", remark:"Archway to the West Wing Hallway", target:"hallway", spawn:{ x:64, y:56 }, x:60, y:78, r:11 }
+          { id:"to_hall_from_study", label:"HALLWAY", remark:"Archway to the West Wing Hallway", target:"hallway", spawn:{ x:64, y:58 }, x:60, y:76, r:8 }
         ],
-        npcs:[{ id:"marcus", x:68, y:56, r:11 }],
+        npcs:[{ id:"marcus", x:66, y:58, r:8.5 }],
         items:[
-          { id:"arthur_body", name:"Lord Arthur's Body", real:false, x:46, y:60, r:11, front:"Slumped beside the desk in a dark pool of blood. Single puncture wound to the torso—no weapon left behind in the room.", back:"The wound angle suggests a narrow steel blade struck from close range before the killer removed the weapon." },
-          { id:"watch", name:"Stopped Pocket Watch", real:true, x:51, y:49, r:10, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
-          { id:"ledger", name:"Torn Study Ledger", real:true, x:30, y:66, r:11, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." }
+          { id:"arthur_body", name:"Lord Arthur's Body", real:false, x:46, y:61, r:6.5, front:"Slumped beside the desk in a dark pool of blood. Single puncture wound to the torso—no weapon left behind in the room.", back:"The wound angle suggests a narrow steel blade struck from close range before the killer removed the weapon." },
+          { id:"watch", name:"Stopped Pocket Watch", real:true, x:51, y:50, r:6, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
+          { id:"ledger", name:"Torn Study Ledger", real:true, x:32, y:66, r:6.5, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." },
+          { id:"lamp", name:"Green Banker Lamp", real:false, x:45, y:50, r:6, front:"Still warm to the touch. Whoever was here left the brass switch untouched." },
+          { id:"chair", name:"Velvet Armchair", real:false, x:68, y:65, r:6.5, front:"A deep crimson armchair beside the window, angled toward the hearth." }
         ]
       },
       conservatory: {
         title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory",
         img:ASSET_URLS.conservatory_iso, fallback:ASSET_URLS.conservatory_fallback,
-        bounds:{ minX:24, maxX:78, minY:42, maxY:78 },
-        spawn:{ x:68, y:56 },
+        bounds:{ minX:28, maxX:74, minY:46, maxY:75 },
+        obstacles:[{ x:54, y:54, rx:7, ry:4.5 }, { x:36, y:66, rx:6.5, ry:4.5 }],
+        spawn:{ x:66, y:56 },
         spriteHeightPct:25,
         doors:[
-          { id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:30, y:54 }, x:74, y:48, r:11 }
+          { id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:34, y:60 }, x:72, y:50, r:8 }
         ],
-        npcs:[{ id:"elena", x:43, y:54, r:11 }],
+        npcs:[{ id:"elena", x:45, y:55, r:8.5 }],
         items:[
-          { id:"shears", name:"Iron Pruning Shears", real:true, x:68, y:66, r:11, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
-          { id:"receipt", name:"Greenhouse Receipt", real:true, x:39, y:74, r:11, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
-          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:26, y:62, r:11, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." }
+          { id:"shears", name:"Iron Pruning Shears", real:true, x:67, y:66, r:6.5, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
+          { id:"receipt", name:"Greenhouse Receipt", real:true, x:40, y:72, r:6.5, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
+          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:30, y:62, r:6.5, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
+          { id:"can", name:"Tin Watering Can", real:false, x:62, y:72, r:6, front:"Half-full of rainwater with mineral scale along the rim." }
         ]
       },
       hallway: {
         title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway",
         img:ASSET_URLS.hallway_iso, fallback:ASSET_URLS.hallway_fallback,
-        bounds:{ minX:24, maxX:76, minY:44, maxY:74 },
-        spawn:{ x:52, y:60 },
+        bounds:{ minX:28, maxX:74, minY:50, maxY:72 },
+        obstacles:[{ x:51, y:49, rx:5.5, ry:4 }],
+        spawn:{ x:52, y:62 },
         spriteHeightPct:25,
         doors:[
-          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:68, y:54 }, x:28, y:50, r:11 },
-          { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:58, y:70 }, x:66, y:52, r:11 }
+          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:66, y:56 }, x:31, y:53, r:8 },
+          { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:56, y:70 }, x:66, y:54, r:8 }
         ],
-        npcs:[{ id:"clara", x:42, y:54, r:11 }],
+        npcs:[{ id:"clara", x:35, y:63, r:8.5 }],
         items:[
-          { id:"register", name:"Hallway Guest Register", real:true, x:74, y:64, r:11, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
-          { id:"key", name:"Brass Study Key", real:true, x:55, y:58, r:10, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." }
+          { id:"register", name:"Hallway Guest Register", real:true, x:72, y:65, r:6.5, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
+          { id:"key", name:"Brass Study Key", real:true, x:55, y:60, r:6, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
+          { id:"clock", name:"Grandfather Clock", real:false, x:51, y:52, r:6, front:"Pendulum swinging steadily in the draft from the landing." },
+          { id:"portraits", name:"Ancestral Portraits", real:false, x:42, y:52, r:6, front:"Oil portraits of the Vance line watching the west stairs." }
         ]
       }
     };
@@ -905,7 +913,7 @@
     let activeSuspectId = "elena", activeTreeNode = "root";
 
     let navActive = false;
-    let player = { x:56, y:72, facing:1, moving:false };
+    let player = { x:56, y:70, facing:1, moving:false };
     const moveKeys = { up:false, down:false, left:false, right:false };
     let navRaf = null, lastTs = 0, currentPrompt = null;
 
@@ -1062,7 +1070,7 @@
 
       const check = (obj, type) => {
         const dist = Math.hypot(player.x - obj.x, player.y - obj.y);
-        if (dist <= (obj.r || 11) && dist < bestDist) {
+        if (dist <= (obj.r || 6.5) && dist < bestDist) {
           bestDist = dist;
           currentPrompt = { type, obj };
         }
@@ -1072,7 +1080,7 @@
       (room.npcs || []).forEach(n => check(n, "npc"));
       room.doors.forEach(d => {
         const dist = Math.hypot(player.x - d.x, player.y - d.y);
-        if (dist <= (d.r || 11)) nearDoor = d;
+        if (dist <= (d.r || 8)) nearDoor = d;
         check(d, "door");
       });
 
@@ -1084,7 +1092,16 @@
       }
     }
 
+    function pulseInteractButton() {
+      const btn = document.getElementById("btnInteract");
+      btn.classList.remove("pulse");
+      void btn.offsetWidth;
+      btn.classList.add("pulse");
+      setTimeout(() => btn.classList.remove("pulse"), 180);
+    }
+
     function triggerInteract() {
+      pulseInteractButton();
       if (!currentPrompt) { sfx("tap"); return; }
       if (currentPrompt.type === "item") {
         stopAllMoveKeys(); inspectItem(currentPrompt.obj);
@@ -1135,6 +1152,20 @@
       updatePlayerSpriteDOM();
     }
 
+    function resolveObstacles(room, nx, ny) {
+      let x = nx, y = ny;
+      (room.obstacles || []).forEach(ob => {
+        const dx = (x - ob.x) / ob.rx;
+        const dy = (y - ob.y) / ob.ry;
+        const d = Math.hypot(dx, dy);
+        if (d < 1 && d > 0.0001) {
+          x = ob.x + (dx / d) * ob.rx;
+          y = ob.y + (dy / d) * ob.ry;
+        }
+      });
+      return { x, y };
+    }
+
     function navLoop(ts) {
       if (!navActive) { navRaf = null; return; }
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
@@ -1150,9 +1181,13 @@
           const len = Math.hypot(vx, vy);
           vx /= len; vy /= len;
           const speed = 26;
-          const b = ROOMS[state.room].bounds;
-          player.x = Math.max(b.minX, Math.min(b.maxX, player.x + vx * speed * dt));
-          player.y = Math.max(b.minY, Math.min(b.maxY, player.y + vy * speed * dt * 0.85));
+          const room = ROOMS[state.room];
+          const b = room.bounds;
+          let nx = Math.max(b.minX, Math.min(b.maxX, player.x + vx * speed * dt));
+          let ny = Math.max(b.minY, Math.min(b.maxY, player.y + vy * speed * dt * 0.85));
+          const resolved = resolveObstacles(room, nx, ny);
+          player.x = resolved.x;
+          player.y = resolved.y;
           if (vx < -0.1) player.facing = -1;
           else if (vx > 0.1) player.facing = 1;
           player.moving = true;
@@ -1380,6 +1415,24 @@
     function openCallPolice() { setNavMode(false); sfx("call"); playBgmFile("bgm_hall", true); document.getElementById("callPoliceOverlay").classList.add("open"); }
     function openSilhouettes() { sfx("reveal"); document.getElementById("callPoliceOverlay").classList.remove("open"); document.getElementById("silhouetteOverlay").classList.add("open"); }
 
+    function buildAutopsyRecapHtml() {
+      const realIds = ["watch", "ledger", "shears", "receipt", "orchid_tag", "register", "key"];
+      const foundReal = realIds.filter(id => state.found.has(id)).length;
+      const flippedReal = realIds.filter(id => state.flipped.has(id)).length;
+      const cleared = [state.elenaCleared ? "Elena" : null, state.claraCleared ? "Clara" : null].filter(Boolean);
+      const lockedCount = Object.values(state.showdown.lockedRounds || {}).filter(Boolean).length;
+      return `
+        <div class="evidence-card">
+          <div class="ev-title">CASE AUTOPSY &amp; RECORD</div>
+          <div class="ev-desc">
+            Real Exhibits Found: <strong>${foundReal} / ${realIds.length}</strong> · 180° Flips: <strong>${flippedReal}</strong><br/>
+            Alibis Cleared: <strong>${cleared.length ? cleared.join(", ") : "None"}</strong> · Contradictions Locked: <strong>${lockedCount}</strong><br/>
+            Final Justice: <strong>${state.justice}%</strong>
+          </div>
+        </div>
+      `;
+    }
+
     function applyJusticeDelta(delta, spText, detText, tone) {
       state.justice = Math.max(0, Math.min(100, state.justice + delta));
       state.spLine = spText; state.spTone = tone; state.detLine = detText;
@@ -1388,6 +1441,7 @@
         state.verdict = "freed"; state.showdown.active = false; inActiveCase = false; updateStatus();
         openModal("CASE COLLAPSED — ACCUSED GOES FREE", `
           <div class="sp-banner negative"><img src="${ASSET_URLS.sp_police}" alt="SP" /><div><strong>SP OF POLICE:</strong> "Your credibility is exhausted. I cannot hold this warrant—the accused walks free."</div></div>
+          ${buildAutopsyRecapHtml()}
           <button class="btn btn-red" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
         `);
         return true;
@@ -1537,6 +1591,7 @@
           openModal(state.justice >= 100 ? "TRUE ENDING — MASTER DEDUCTION" : "CASE CLOSED — CONVICTION", `
             <div class="sp-banner positive"><img src="${ASSET_URLS.sp_police}" alt="SP" /><div><strong>SP OF POLICE:</strong> "Alibi, motive, and weapon—all on record. Cuff Marcus Sterling."</div></div>
             <div class="speaker-box"><img class="speaker-avatar" src="${getPortrait('marcus','cornered')}" alt="Marcus" /><div><div class="speaker-name">MARCUS STERLING</div><div class="speaker-line">You laid every piece bare.</div></div></div>
+            ${buildAutopsyRecapHtml()}
             <button class="btn btn-gold" style="width:100%;" onclick="showScreen('menuScreen')">Return to Main Menu</button>
           `);
           return;
