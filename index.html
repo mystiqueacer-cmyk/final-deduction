@@ -92,16 +92,16 @@
 
     .sprites-layer { position:absolute; inset:0; pointer-events:none; z-index:5; }
     .iso-sprite { position:absolute; transform:translate(-50%,-100%); transform-origin:50% 100%; pointer-events:none; }
-    .iso-sprite .shadow { position:absolute; left:50%; bottom:-4px; width:78%; height:18px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,0.74) 0%, rgba(0,0,0,0.0) 74%); transition:transform 0.14s ease, opacity 0.14s ease; }
-    .iso-sprite img { display:block; height:100%; width:auto; object-fit:contain; filter:drop-shadow(0 5px 7px rgba(0,0,0,0.58)); transform-origin:50% 100%; transform:scaleX(var(--fx,1)) rotate(var(--tilt,0deg)) scaleY(var(--sy,1)); transition:transform 0.08s ease-out; pointer-events:none; }
-    .iso-sprite.npc img { animation:npcBreathe var(--breath-dur,3.1s) ease-in-out var(--breath-delay,0s) infinite; }
-    .iso-sprite.npc.alert img { animation:npcAlert 0.35s ease-out 1, npcBreathe var(--breath-dur,3.1s) ease-in-out 0.35s infinite; }
-    .iso-sprite.idle img { animation:detIdle 2.8s ease-in-out infinite; }
+    .iso-sprite .shadow { position:absolute; left:50%; bottom:0px; width:82%; height:14px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.0) 76%); transition:transform 0.14s ease, opacity 0.14s ease; }
+    .iso-sprite img { display:block; height:100%; width:auto; object-fit:contain; filter:drop-shadow(0 4px 5px rgba(0,0,0,0.45)); transform-origin:50% 100%; transform:scaleX(var(--fx,1)) rotate(var(--tilt,0deg)) scaleY(var(--sy,1)); transition:transform 0.08s ease-out; pointer-events:none; }
+    .iso-sprite.npc img { transform-origin:50% 100%; animation:npcBreathe var(--breath-dur,3.4s) ease-in-out var(--breath-delay,0s) infinite; }
+    .iso-sprite.npc.alert img { animation:npcAlert 0.32s ease-out 1, npcBreathe var(--breath-dur,3.4s) ease-in-out 0.32s infinite; }
+    .iso-sprite.idle img { animation:detIdle 3.0s ease-in-out infinite; }
     .iso-sprite.moving .shadow { animation:shadowStep 0.36s ease-in-out infinite; }
-    @keyframes detIdle { 0%,100%{transform:scaleX(var(--fx,1)) translateY(0) scaleY(1);} 50%{transform:scaleX(var(--fx,1)) translateY(-1.5px) scaleY(1.018);} }
-    @keyframes npcBreathe { 0%,100%{transform:scaleX(var(--fx,1)) translateY(0) scaleY(1);} 50%{transform:scaleX(var(--fx,1)) translateY(-2px) scaleY(1.024);} }
-    @keyframes npcAlert { 0%{transform:scaleX(var(--fx,1)) translateY(0) rotate(0deg);} 45%{transform:scaleX(var(--fx,1)) translateY(-4px) rotate(-3deg);} 100%{transform:scaleX(var(--fx,1)) translateY(0) rotate(0deg);} }
-    @keyframes shadowStep { 0%,100%{transform:translateX(-50%) scale(1,1);opacity:0.75;} 50%{transform:translateX(-50%) scale(0.84,0.8);opacity:0.5;} }
+    @keyframes detIdle { 0%,100%{transform:scaleX(var(--fx,1)) scaleY(1);} 50%{transform:scaleX(var(--fx,1)) scaleY(1.012);} }
+    @keyframes npcBreathe { 0%,100%{transform:scaleX(var(--fx,1)) scaleY(1);} 50%{transform:scaleX(var(--fx,1)) scaleY(1.016);} }
+    @keyframes npcAlert { 0%{transform:scaleX(var(--fx,1)) rotate(0deg);} 45%{transform:scaleX(var(--fx,1)) rotate(-2deg);} 100%{transform:scaleX(var(--fx,1)) rotate(0deg);} }
+    @keyframes shadowStep { 0%,100%{transform:translateX(-50%) scale(1,1);opacity:0.62;} 50%{transform:translateX(-50%) scale(0.86,0.82);opacity:0.42;} }
     .step-puff { position:absolute; width:14px; height:6px; border-radius:50%; border:1px solid rgba(212,175,55,0.45); transform:translate(-50%,-50%) scale(0.4); opacity:0.75; pointer-events:none; z-index:4; animation:puffFade 0.45s ease-out forwards; }
     @keyframes puffFade { to { transform:translate(-50%,-50%) scale(1.9); opacity:0; } }
 
@@ -1095,11 +1095,10 @@
         if (im) im.src = getDetectiveFrameSrc();
         player.lastFrameIdx = activeFrame;
       }
-      const bob = player.moving ? Math.abs(Math.sin(player.stridePhase)) * -2.2 : 0;
-      const tilt = player.moving ? player.vx * 3.5 : 0;
-      const sy = player.moving ? 1 + Math.sin(player.stridePhase * 2) * 0.016 : 1;
+      const tilt = player.moving ? player.vx * 3.0 : 0;
+      const sy = player.moving ? 1 + Math.sin(player.stridePhase * 2) * 0.012 : 1;
       el.style.left = player.x + "%";
-      el.style.top = (player.y + bob * 0.25) + "%";
+      el.style.top = player.y + "%";
       el.style.setProperty("--fx", String(player.facing));
       el.style.setProperty("--tilt", tilt.toFixed(2) + "deg");
       el.style.setProperty("--sy", sy.toFixed(3));
