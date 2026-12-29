@@ -82,6 +82,21 @@
     .floor-debug-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; display:none; }
     .floor-debug-svg.show { display:block; }
 
+    .arch-overlay-img {
+      position: absolute;
+      left: var(--arch-left, 50%);
+      top: var(--arch-top, 50%);
+      width: var(--arch-w, 22%);
+      height: auto;
+      transform: translate(-50%, -50%) rotate(var(--arch-rot, 0deg)) scaleX(var(--arch-sx, 1));
+      transform-origin: 50% 60%;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 8;
+      display: none;
+    }
+    .arch-overlay-img.show { display: block; }
+
     .nav-start-bar { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:12; display:flex; align-items:center; gap:8px; }
     .nav-start-btn { background:rgba(14,18,26,0.92); color:var(--gold); border:1.5px solid var(--gold); border-radius:99px; padding:7px 16px; font-size:12px; font-weight:700; letter-spacing:0.5px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.65); }
     .nav-start-btn:active { transform:scale(0.96); }
@@ -94,10 +109,6 @@
     .nav-overlay .scene-box { width:100%; height:100%; max-width:100%; aspect-ratio:auto; border:none; }
 
     .sprites-layer { position:absolute; inset:0; pointer-events:none; z-index:5; }
-    .arch-cap-layer { position:absolute; inset:0; pointer-events:none; z-index:7; display:none; }
-    .arch-cap-layer.show { display:block; }
-    .arch-cap-svg { width:100%; height:100%; overflow:visible; }
-
     .iso-sprite { position:absolute; transform:translate(-50%,-100%); transform-origin:50% 100%; pointer-events:none; }
     .iso-sprite .shadow { position:absolute; left:50%; bottom:0px; width:82%; height:14px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.0) 76%); transition:transform 0.14s ease, opacity 0.14s ease; }
     .iso-sprite img { display:block; height:100%; width:auto; object-fit:contain; filter:drop-shadow(0 4px 5px rgba(0,0,0,0.45)); transform-origin:50% 100%; transform:scaleX(var(--fx,1)) rotate(var(--tilt,0deg)) scaleY(var(--sy,1)); transition:transform 0.08s ease-out; pointer-events:none; }
@@ -437,9 +448,7 @@
           <polygon id="floorDebugPoly" points="" fill="rgba(212,175,55,0.14)" stroke="#d4af37" stroke-width="0.6" stroke-dasharray="1.5,1" />
         </svg>
         <div class="sprites-layer" id="spritesLayer"></div>
-        <div class="arch-cap-layer" id="archCapLayer">
-          <svg class="arch-cap-svg" id="archCapSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
-        </div>
+        <img class="arch-overlay-img" id="archOverlayImg" src="" alt="" />
         <div class="nav-start-bar" id="navStartBar">
           <button class="nav-start-btn" id="btnStartNav">▶ Start Navigation</button>
         </div>
@@ -463,6 +472,7 @@
     const ASSET_URLS = {
       study_iso: "./assets/study_iso.png", hallway_iso: "./assets/hallway_iso.png", conservatory_iso: "./assets/conservatory_iso.png",
       study_fallback: "./assets/study.jpg", hallway_fallback: "./assets/hallway.jpg", conservatory_fallback: "./assets/conservatory.jpg",
+      arch_study: "./assets/arch_study.png", arch_conservatory: "./assets/arch_conservatory.png", arch_hallway: "./assets/arch_hallway.png",
       sprite_detective_1: "./assets/sprite_detective_1.png",
       sprite_detective_2: "./assets/sprite_detective_2.png",
       sprite_detective_3: "./assets/sprite_detective_3.png",
@@ -685,10 +695,12 @@
       study: {
         title:"THE STUDY", mood:"STIFLING SILENCE", moodKey:"study",
         img:ASSET_URLS.study_iso, fallback:ASSET_URLS.study_fallback,
+        archImg:ASSET_URLS.arch_study,
+        archBox: { left: 61, top: 74, width: 20, rot: 0, sx: 1 },
         floorPoly:[[40, 56], [62, 56], [76, 68], [67, 79], [36, 79], [28, 67]],
         obstacles:[
           { type:"box", minX:41, maxX:61, minY:47, maxY:61 },
-          { type:"box", minX:26, maxX:38, minY:55, maxY:69 },
+          { type:"box", minX:26, maxX:35, minY:55, maxY:69 },
           { type:"box", minX:64, maxX:75, minY:61, maxY:72 },
           { type:"ellipse", x:48, y:49, rx:9, ry:4.5 }
         ],
@@ -699,7 +711,7 @@
         items:[
           { id:"arthur_body", name:"Lord Arthur's Body", real:false, x:46, y:65, r:6.5, front:"Slumped beside the desk in a dark pool of blood. Single puncture wound to the torso—no weapon left behind in the room.", back:"The wound angle suggests a narrow steel blade struck from close range before the killer removed the weapon." },
           { id:"watch", name:"Stopped Pocket Watch", real:true, x:51, y:61, r:6, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
-          { id:"ledger", name:"Torn Study Ledger", real:true, x:38, y:67, r:6.5, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." },
+          { id:"ledger", name:"Torn Study Ledger", real:true, x:41, y:67, r:9, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." },
           { id:"lamp", name:"Green Banker Lamp", real:false, x:45, y:61, r:6, front:"Still warm to the touch. Whoever was here left the brass switch untouched." },
           { id:"chair", name:"Velvet Armchair", real:false, x:64, y:67, r:6.5, front:"A deep crimson armchair beside the window, angled toward the hearth." }
         ]
@@ -707,10 +719,13 @@
       conservatory: {
         title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory",
         img:ASSET_URLS.conservatory_iso, fallback:ASSET_URLS.conservatory_fallback,
-        floorPoly:[[38, 52], [68, 52], [75, 65], [64, 77], [34, 77], [28, 63]],
+        archImg:ASSET_URLS.arch_conservatory,
+        archBox: { left: 61, top: 75, width: 21, rot: 0, sx: 1 },
+        floorPoly:[[40, 53], [68, 53], [74, 66], [62, 74], [36, 74], [31, 63]],
         obstacles:[
           { type:"box", minX:42, maxX:52, minY:54, maxY:62 },
-          { type:"box", minX:57, maxX:67, minY:50, maxY:57 }
+          { type:"box", minX:57, maxX:67, minY:50, maxY:57 },
+          { type:"box", minX:33, maxX:47, minY:67, maxY:76 }
         ],
         spawn:{ x:54, y:67 },
         spriteHeightPct:25,
@@ -718,7 +733,7 @@
         npcs:[{ id:"elena", x:45, y:64, r:8 }],
         items:[
           { id:"shears", name:"Iron Pruning Shears", real:true, x:64, y:69, r:8, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
-          { id:"receipt", name:"Greenhouse Receipt", real:true, x:42, y:73, r:7, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
+          { id:"receipt", name:"Greenhouse Receipt", real:true, x:45, y:74, r:8, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
           { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:34, y:70, r:7, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
           { id:"can", name:"Tin Watering Can", real:false, x:58, y:73, r:7, front:"Half-full of rainwater with mineral scale along the rim." }
         ]
@@ -726,7 +741,9 @@
       hallway: {
         title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway",
         img:ASSET_URLS.hallway_iso, fallback:ASSET_URLS.hallway_fallback,
-        floorPoly:[[31, 56], [58, 56], [74, 68], [67, 74], [43, 66], [29, 63]],
+        archImg:ASSET_URLS.arch_hallway,
+        archBox: { left: 48, top: 72, width: 19, rot: 0, sx: 1 },
+        floorPoly:[[33, 57], [58, 57], [71, 66], [65, 71], [44, 65], [32, 62]],
         obstacles:[
           { type:"box", minX:45, maxX:57, minY:47, maxY:59 },
           { type:"box", minX:66, maxX:77, minY:58, maxY:72 },
@@ -740,7 +757,7 @@
           { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:54, y:67 }, x:34, y:58, r:8 },
           { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:56, y:70 }, x:63, y:59, r:8 }
         ],
-        npcs:[{ id:"clara", x:44, y:64, r:8.5 }],
+        npcs:[{ id:"clara", x:42, y:58, r:8.5 }],
         items:[
           { id:"register", name:"Hallway Guest Register", real:true, x:66, y:69, r:6.5, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
           { id:"key", name:"Brass Study Key", real:true, x:55, y:61, r:6, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
@@ -1078,11 +1095,25 @@
       if (room.floorPoly) poly.setAttribute("points", room.floorPoly.map(p => `${p[0]},${p[1]}`).join(" "));
     }
 
-    function updateArchCapLayer() {
-      const capLayer = document.getElementById("archCapLayer");
-      const capSvg = document.getElementById("archCapSvg");
-      if (capSvg) capSvg.innerHTML = "";
-      if (capLayer) capLayer.classList.remove("show");
+    function updateArchOverlay() {
+      const archImg = document.getElementById("archOverlayImg");
+      const room = ROOMS[state.room];
+      if (!archImg) return;
+      if (!navActive || !room || !room.archImg) {
+        archImg.classList.remove("show");
+        archImg.removeAttribute("src");
+        return;
+      }
+      const b = room.archBox || { left: 50, top: 50, width: 22, rot: 0, sx: 1 };
+      archImg.style.setProperty("--arch-left", b.left + "%");
+      archImg.style.setProperty("--arch-top", b.top + "%");
+      archImg.style.setProperty("--arch-w", b.width + "%");
+      archImg.style.setProperty("--arch-rot", (b.rot || 0) + "deg");
+      archImg.style.setProperty("--arch-sx", b.sx || 1);
+
+      archImg.onload = () => archImg.classList.add("show");
+      archImg.onerror = () => archImg.classList.remove("show");
+      archImg.src = room.archImg;
     }
 
     function pointInPoly(x, y, poly) {
@@ -1108,7 +1139,7 @@
       if (resetSpawn) { player.x = room.spawn.x; player.y = room.spawn.y; player.moving = false; player.frameIdx = 0; player.lastFrameIdx = -1; }
       else stopAllMoveKeys();
       updateFloorDebugOverlay();
-      updateArchCapLayer();
+      updateArchOverlay();
       renderSprites();
       updateProximityPrompt();
       updateStatus();
@@ -1249,7 +1280,7 @@
         document.getElementById("navStartBar").style.display = "none";
         requestFullscreenLandscape();
         updateFloorDebugOverlay();
-        updateArchCapLayer();
+        updateArchOverlay();
         renderSprites();
         updateProximityPrompt();
         if (!navRaf) { lastTs = performance.now(); navRaf = requestAnimationFrame(navLoop); }
@@ -1261,7 +1292,7 @@
         if (leftPane && sceneBox.parentElement !== leftPane) leftPane.appendChild(sceneBox);
         document.getElementById("navStartBar").style.display = "flex";
         updateFloorDebugOverlay();
-        updateArchCapLayer();
+        updateArchOverlay();
         renderSprites();
         if (navRaf) { cancelAnimationFrame(navRaf); navRaf = null; }
       }
