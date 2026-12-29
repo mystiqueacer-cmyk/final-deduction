@@ -8,7 +8,7 @@
   <style>
     :root { --bg:#0c0e13; --panel:#141821; --panel-2:#1b212d; --gold:#d4af37; --gold-dim:#8c7224; --crimson:#b83232; --emerald:#2e8b6a; --text:#ece6d9; --muted:#9da3b0; --border:rgba(212,175,55,0.28); }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100dvh; display:flex; flex-direction:column; overflow-x:hidden; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100dvh; display:flex; flex-direction:column; overflow-x:hidden; user-select:none; -webkit-user-select:none; }
     .flash-overlay { position:fixed; inset:0; background:rgba(184,32,32,0.48); pointer-events:none; opacity:0; z-index:110; transition:opacity 0.25s ease; }
     .flash-overlay.active { opacity:1; }
 
@@ -71,9 +71,43 @@
     .mood-badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:99px; border:1px solid var(--gold-dim); color:var(--gold); background:rgba(212,175,55,0.1); white-space:nowrap; text-transform:uppercase; }
     .mood-badge.tense { border-color:#d96b27; color:#ffb380; background:rgba(217,107,39,0.18); }
     .mood-badge.critical { border-color:#d94a4a; color:#ff9c9c; background:rgba(184,50,50,0.25); }
-    .hotspot { position:absolute; background:transparent; border:none; cursor:pointer; padding:0; border-radius:8px; z-index:2; }
-    .hotspot:focus-visible { outline:1px dashed var(--gold); }
-    .hotspot.collected { background:transparent; border:none; }
+
+    /* Isometric Diorama + Sprite Layer */
+    .scene-sub { padding:0 10px 6px; font-size:11px; color:var(--muted); }
+    .scene-box { position:relative; width:100%; aspect-ratio:16/9; background:#050608; overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
+    .scene-box img#sceneImg { width:100%; height:100%; object-fit:contain; background:#000; display:block; transition:filter 0.4s ease; }
+    .scene-box.tense img#sceneImg { filter:contrast(1.06) saturate(0.95) brightness(0.92); }
+    .scene-box.critical img#sceneImg { filter:contrast(1.14) saturate(0.86) brightness(0.84); }
+
+    .nav-start-bar { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:12; display:flex; align-items:center; gap:8px; }
+    .nav-start-btn { background:rgba(14,18,26,0.9); color:var(--gold); border:1.5px solid var(--gold); border-radius:99px; padding:7px 16px; font-size:12px; font-weight:700; letter-spacing:0.5px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.65); }
+    .nav-start-btn:active { transform:scale(0.96); }
+
+    .sprites-layer { position:absolute; inset:0; pointer-events:none; z-index:5; }
+    .iso-sprite { position:absolute; transform:translate(-50%,-92%); transform-origin:bottom center; pointer-events:none; transition:filter 0.2s ease; }
+    .iso-sprite .shadow { position:absolute; left:50%; bottom:-2px; width:74%; height:16px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.0) 72%); }
+    .iso-sprite img { display:block; height:100%; width:auto; object-fit:contain; filter:drop-shadow(0 6px 8px rgba(0,0,0,0.55)); transition:transform 0.12s ease; }
+    .iso-sprite.flipped img { transform:scaleX(-1); }
+    .iso-sprite.moving img { animation:bob 0.34s ease-in-out infinite alternate; }
+    @keyframes bob { from { transform:translateY(0) scaleX(var(--fx,1)); } to { transform:translateY(-4px) scaleX(var(--fx,1)); } }
+
+    .door-label { position:absolute; transform:translate(-50%,-50%); background:rgba(10,13,20,0.78); color:var(--gold); border:1px solid rgba(212,175,55,0.45); border-radius:6px; padding:2px 6px; font-size:9px; font-weight:700; letter-spacing:0.4px; pointer-events:none; z-index:6; white-space:nowrap; }
+    .clue-ring { position:absolute; transform:translate(-50%,-50%); width:22px; height:22px; border-radius:50%; border:1.5px dashed rgba(212,175,55,0.7); background:rgba(212,175,55,0.12); pointer-events:none; z-index:4; animation:pulseRing 1.6s ease-in-out infinite; }
+    @keyframes pulseRing { 0%,100%{transform:translate(-50%,-50%) scale(0.9);opacity:0.55;} 50%{transform:translate(-50%,-50%) scale(1.18);opacity:1;} }
+
+    /* Virtual D-Pad + Context Interact */
+    .nav-controls { position:absolute; inset:0; pointer-events:none; z-index:15; display:none; }
+    .nav-controls.active { display:block; }
+    .dpad { position:absolute; left:12px; bottom:12px; width:112px; height:112px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:3px; pointer-events:auto; opacity:0.88; }
+    .dpad button { background:rgba(14,18,26,0.78); border:1px solid rgba(212,175,55,0.45); border-radius:8px; color:var(--gold); font-size:15px; font-weight:700; cursor:pointer; touch-action:none; }
+    .dpad button:active, .dpad button.pressed { background:rgba(212,175,55,0.32); transform:scale(0.95); }
+    .dpad .empty { visibility:hidden; }
+
+    .interact-wrap { position:absolute; right:12px; bottom:14px; display:flex; flex-direction:column; align-items:flex-end; gap:6px; pointer-events:auto; }
+    .interact-btn { min-width:118px; padding:11px 14px; border-radius:99px; background:rgba(14,18,26,0.78); color:var(--muted); border:1.5px solid rgba(255,255,255,0.2); font-size:11.5px; font-weight:800; letter-spacing:0.6px; cursor:pointer; text-transform:uppercase; }
+    .interact-btn.ready { background:rgba(212,175,55,0.24); border-color:var(--gold); color:#fff3c8; box-shadow:0 0 16px rgba(212,175,55,0.45); }
+    .interact-btn.ready:active { transform:scale(0.95); }
+
     @keyframes shake { 0%,100%{transform:translateX(0);} 15%{transform:translateX(-7px) rotate(-0.6deg);} 30%{transform:translateX(7px) rotate(0.6deg);} 45%{transform:translateX(-5px);} 60%{transform:translateX(5px);} 75%{transform:translateX(-2px);} }
     .shake { animation:shake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
     .suspects-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:10px; }
@@ -88,11 +122,6 @@
     .narration-text { min-width:0; flex:1; }
     .narration-label { font-size:10px; font-weight:700; color:var(--gold); letter-spacing:0.6px; margin-bottom:3px; }
     .narration-body { font-size:12px; line-height:1.4; color:var(--text); white-space:normal; word-wrap:break-word; }
-    .scene-sub { padding:0 10px 6px; font-size:11px; color:var(--muted); }
-    .scene-box { position:relative; width:100%; aspect-ratio:16/9; background:#080a0e; overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
-    .scene-box img { width:100%; height:100%; object-fit:cover; display:block; transition:filter 0.4s ease; }
-    .scene-box.tense img { filter:contrast(1.08) saturate(0.95) brightness(0.92); }
-    .scene-box.critical img { filter:contrast(1.16) saturate(0.85) brightness(0.82); }
 
     @media (orientation: landscape) {
       body { height:100dvh; overflow:hidden; }
@@ -103,7 +132,7 @@
       .rooms { padding:4px 8px; gap:5px; }
       .room-btn { padding:4px 3px; }
       .room-btn span { display:none; }
-      .hud-shell { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr); flex:1; min-height:0; overflow:hidden; }
+      .hud-shell { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(230px,1fr); flex:1; min-height:0; overflow:hidden; }
       .left-pane { display:flex; flex-direction:column; min-height:0; padding:4px 6px 6px 8px; }
       .stage-header { padding:2px 2px 4px; }
       .scene-box { flex:1; aspect-ratio:auto; min-height:0; border-radius:8px; border:1px solid var(--border); }
@@ -221,7 +250,7 @@
       <button class="btn btn-gold" style="margin-top:14px;padding:9px 18px;" id="btnEnterMenu">Continue to Title Menu →</button>
     </div>
     <div class="legal-box">
-      © A Mystique Point Initiative. All rights reserved. Original narrative, UI code, and bespoke visual assets are provided for personal non-commercial play only. Redistribution, re-uploading, commercial resale, or derivative republication without prior written permission is prohibited.
+      © A Mystique Point Initiative. All rights reserved. Original narrative, UI code, and bespoke visual assets are provided for personal non-commercial play only.
     </div>
   </section>
 
@@ -249,10 +278,10 @@
       </div>
       <div class="case-grid">
         <button class="case-slot" id="slotCase001">
-          <img src="./assets/study.jpg" onerror="this.style.display='none'" alt="Case 001" />
+          <img src="./assets/study_iso.png" onerror="this.src='./assets/study.jpg'" alt="Case 001" />
           <div class="case-slot-body">
             <strong>Case 001: The Midnight Study</strong>
-            <span>Vance Estate · 3 Rooms · Prologue, Flipside &amp; SP Showdown</span>
+            <span>Vance Estate · 3 Isometric Rooms · D-Pad &amp; SP Showdown</span>
           </div>
         </button>
         <div class="case-slot locked"><div class="case-slot-body"><strong>Case 002</strong><span>Coming Soon in Future Updates</span></div></div>
@@ -285,7 +314,7 @@
       <div class="story-tag">FINAL DEDUCTION · SUMMON POLICE</div>
       <div style="display:flex;gap:6px;"><button class="btn" id="btnCancelCall">← Back</button></div>
     </div>
-    <div class="story-stage" id="callPoliceStage"><img src="./assets/call_police.jpg" onerror="this.src='./assets/hallway.jpg'" alt="Calling the Police" /></div>
+    <div class="story-stage" id="callPoliceStage"><img src="./assets/call_police.jpg" onerror="this.src='./assets/hallway_iso.png'" alt="Calling the Police" /></div>
     <div class="story-box" id="callPoliceBox">
       <div class="story-title">DETECTIVE</div>
       <div class="story-line">"Let's call the police now. It's time to gather everyone in the Grand Hall before the Superintendent."</div>
@@ -301,7 +330,7 @@
       <div class="story-tag">GRAND HALL · ALL PRESENT</div>
       <div style="display:flex;gap:6px;"><button class="btn" id="btnBackFromSilhouettes">← Back</button></div>
     </div>
-    <div class="story-stage" id="silhouetteStage"><img src="./assets/grand_hall.jpg" onerror="this.src='./assets/hallway.jpg'" alt="Grand Hall Silhouettes" /></div>
+    <div class="story-stage" id="silhouetteStage"><img src="./assets/grand_hall.jpg" onerror="this.src='./assets/hallway_iso.png'" alt="Grand Hall Silhouettes" /></div>
     <div class="story-box" id="silhouetteBox">
       <div class="story-title">SUPERINTENDENT OF POLICE</div>
       <div class="story-line">"Doors bolted. Nobody leaves this hall until the truth stands on record. Detective—begin."</div>
@@ -336,26 +365,53 @@
   <div class="hud-shell">
     <div class="left-pane">
       <div class="stage-header"><h2 id="roomTitle">THE STUDY</h2><div class="mood-badge" id="moodBadge">STIFLING SILENCE</div></div>
-      <div class="scene-sub" id="roomSub">Zero markers — tap directly inside the scene to investigate.</div>
-      <main class="scene-box" id="sceneBox"><img id="sceneImg" src="" alt="Crime Scene" /><div id="hotspotsLayer"></div></main>
+      <div class="scene-sub" id="roomSub">Tap Start Navigation to walk the diorama with the D-pad and interact with clues, suspects, and doors.</div>
+      <main class="scene-box" id="sceneBox">
+        <img id="sceneImg" src="" alt="Crime Scene" />
+        <div id="clueRingsLayer"></div>
+        <div class="sprites-layer" id="spritesLayer"></div>
+        <div id="doorLabelsLayer"></div>
+        <div class="nav-start-bar" id="navStartBar">
+          <button class="nav-start-btn" id="btnStartNav">▶ Start Navigation</button>
+        </div>
+        <div class="nav-controls" id="navControls">
+          <div class="dpad" id="dpad">
+            <div class="empty"></div>
+            <button data-dir="up" aria-label="Move Up">▲</button>
+            <div class="empty"></div>
+            <button data-dir="left" aria-label="Move Left">◀</button>
+            <button data-dir="exit" title="Exit Navigation" aria-label="Exit Navigation" style="font-size:10px;color:var(--muted);">■</button>
+            <button data-dir="right" aria-label="Move Right">▶</button>
+            <div class="empty"></div>
+            <button data-dir="down" aria-label="Move Down">▼</button>
+            <div class="empty"></div>
+          </div>
+          <div class="interact-wrap">
+            <button class="interact-btn" id="btnInteract">WALK CLOSE</button>
+          </div>
+        </div>
+      </main>
     </div>
     <div class="right-pane">
       <section class="suspects-grid" id="suspectsGrid"></section>
       <footer class="narration-dock">
         <img class="det-avatar" id="detAvatar" src="" alt="Detective" />
-        <div class="narration-text"><div class="narration-label" id="narrationLabel">DETECTIVE — COLD OPEN</div><div class="narration-body" id="narrationBody">Tap objects inside each room to gather evidence, flip items 180° in your Locker, question suspects, then tap Final Deduction when you're ready to summon the SP of Police.</div></div>
+        <div class="narration-text"><div class="narration-label" id="narrationLabel">DETECTIVE — COLD OPEN</div><div class="narration-body" id="narrationBody">Tap Start Navigation on any room to walk around using the D-pad (or WASD/Arrows), inspect clues, talk to suspects, and pass through doorways.</div></div>
       </footer>
     </div>
   </div>
   <div class="modal-backdrop" id="modalBackdrop"><div class="modal" id="modalBox"><div class="modal-head"><h3 id="modalTitle">Modal</h3><button class="btn" id="btnCloseModal">Close</button></div><div id="modalContent"></div></div></div>
 
   <script>
-    const SAVE_KEY = "mystique_final_deduction_save_v1";
+    const SAVE_KEY = "mystique_final_deduction_save_v2";
     const ACH_KEY = "mystique_final_deduction_ach_v1";
-    const GUIDE_SEEN_KEY = "mystique_final_deduction_guide_seen_v1";
+    const GUIDE_SEEN_KEY = "mystique_final_deduction_guide_seen_v2";
 
     const ASSET_URLS = {
-      study: "./assets/study.jpg", conservatory: "./assets/conservatory.jpg", hallway: "./assets/hallway.jpg",
+      study_iso: "./assets/study_iso.png", hallway_iso: "./assets/hallway_iso.png", conservatory_iso: "./assets/conservatory_iso.png",
+      study_fallback: "./assets/study.jpg", hallway_fallback: "./assets/hallway.jpg", conservatory_fallback: "./assets/conservatory.jpg",
+      sprite_detective: "./assets/sprite_detective.png", sprite_elena: "./assets/sprite_elena.png",
+      sprite_clara: "./assets/sprite_clara.png", sprite_marcus: "./assets/sprite_marcus.png",
       prologue_arrival: "./assets/prologue_arrival.jpg", prologue_doors: "./assets/prologue_doors.jpg",
       prologue_chime: "./assets/prologue_chime.jpg", murder_reveal: "./assets/murder_reveal.jpg",
       call_police: "./assets/call_police.jpg", grand_hall: "./assets/grand_hall.jpg", sp_police: "./assets/sp_police.jpg",
@@ -368,9 +424,7 @@
       receipt: "./assets/receipt.jpg", receipt_back: "./assets/receipt_back.jpg",
       orchid_tag: "./assets/orchid_tag.jpg", orchid_tag_back: "./assets/orchid_tag_back.jpg",
       register: "./assets/register.jpg", register_back: "./assets/register_back.jpg",
-      key: "./assets/key.jpg", key_back: "./assets/key_back.jpg",
-      lamp: "./assets/lamp.jpg", chair: "./assets/chair.jpg", can: "./assets/can.jpg",
-      clock: "./assets/clock.jpg", portraits: "./assets/portraits.jpg"
+      key: "./assets/key.jpg", key_back: "./assets/key_back.jpg"
     };
 
     const AUDIO_URLS = {
@@ -389,17 +443,17 @@
     };
 
     const STORY_BEATS = [
-      { title:"9:30 PM — THE SUMMONS", img:ASSET_URLS.prologue_arrival, fallback:ASSET_URLS.hallway, reveal:false, line:"A sealed letter brought me out into the storm before a single blade was drawn. Lord Arthur Vance wanted his codicil witnessed tonight." },
-      { title:"9:48 PM — VOICES BEHIND OAK", img:ASSET_URLS.prologue_doors, fallback:ASSET_URLS.study, reveal:false, line:"Beyond the study doors, raised voices traded terms—Elena toward the glasshouse, Clara down the pantry corridor, Marcus over ledgers." },
-      { title:"10:03 PM — THE CHIME", img:ASSET_URLS.prologue_chime, fallback:ASSET_URLS.conservatory, reveal:false, line:"Rain hammered the glasshouse panes as the grandfather clock tolled—and then the Study bolt clicked shut." },
-      { title:"10:04 PM — THE SCREAM IN THE STUDY", img:ASSET_URLS.murder_reveal, fallback:ASSET_URLS.study, reveal:true, line:"A sudden flash, a shattered candlestick, and Lord Arthur's final cry cut short behind locked oak." }
+      { title:"9:30 PM — THE SUMMONS", img:ASSET_URLS.prologue_arrival, fallback:ASSET_URLS.hallway_iso, reveal:false, line:"A sealed letter brought me out into the storm before a single blade was drawn. Lord Arthur Vance wanted his codicil witnessed tonight." },
+      { title:"9:48 PM — VOICES BEHIND OAK", img:ASSET_URLS.prologue_doors, fallback:ASSET_URLS.study_iso, reveal:false, line:"Beyond the study doors, raised voices traded terms—Elena toward the glasshouse, Clara down the pantry corridor, Marcus over ledgers." },
+      { title:"10:03 PM — THE CHIME", img:ASSET_URLS.prologue_chime, fallback:ASSET_URLS.conservatory_iso, reveal:false, line:"Rain hammered the glasshouse panes as the grandfather clock tolled—and then the Study bolt clicked shut." },
+      { title:"10:04 PM — THE SCREAM IN THE STUDY", img:ASSET_URLS.murder_reveal, fallback:ASSET_URLS.study_iso, reveal:true, line:"A sudden flash, a shattered candlestick, and Lord Arthur's final cry cut short behind locked oak." }
     ];
 
     const GUIDE_CARDS = [
-      { title:"1 / 4 · Zero-Marker Rooms", text:"Switch between the Study, Greenhouse, and Hallway using the room bar. Tap objects directly inside the artwork—there are no glowing outlines or markers." },
-      { title:"2 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap directly on an evidence card to flip 180° and inspect the reverse side for hidden stamps, dates, and ink impressions." },
-      { title:"3 / 4 · Suspects & Decision Trees", text:"Tap any suspect card to explore their question tree, Argue or Counter-Argue points, Press on weak spots, and only then Present proof." },
-      { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Summon the SP of Police to face the room. Submit evidence, pick a suspect portrait to accuse, and survive the 3-round showdown on the Justice Bar." }
+      { title:"1 / 4 · Start Navigation", text:"Open any room and tap 'Start Navigation' at the top to unlock the D-pad and contextual Interact button." },
+      { title:"2 / 4 · Walk, Inspect & Doors", text:"Walk close to Arthur's body, clues, suspects, or arched doorways until the bottom-right button lights up. Doorways warp you seamlessly between rooms." },
+      { title:"3 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap directly on an evidence card to flip 180° and inspect reverse stamps and notes." },
+      { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Summon the SP of Police to face the closed-box cross-examination. Use Press and Counter-Logic volleys, then Present Evidence to seal the case." }
     ];
 
     const ACHIEVEMENTS = [
@@ -413,6 +467,7 @@
     let activeBgmEl = null, activeBgmKey = "", pausedForBackground = false, inActiveCase = false;
     let preferredOrientation = null, wasBackgrounded = false;
     const bgmCache = {}, brokenAudio = new Set();
+
     const NOIR_SCALES = {
       study:        [146.83, 174.61, 220.00, 261.63, 220.00, 196.00],
       conservatory: [164.81, 196.00, 246.94, 293.66, 246.94, 220.00],
@@ -436,7 +491,6 @@
       else ensureAmbience();
       if (ambience) startNoirScore();
     }
-
     function playBgmFile(key, forceRetry = false) {
       if (muted || !AUDIO_URLS[key]) return;
       if (brokenAudio.has(key) && !forceRetry) { ensureAmbience(); return; }
@@ -452,7 +506,6 @@
       const p = el.play();
       if (p && typeof p.catch === "function") p.catch(() => ensureAmbience());
     }
-
     function loadUnlockedAch() { try { return new Set(JSON.parse(localStorage.getItem(ACH_KEY) || "[]")); } catch { return new Set(); } }
     let unlockedAch = loadUnlockedAch();
     function unlockAch(id) {
@@ -467,7 +520,6 @@
       const raw = localStorage.getItem(SAVE_KEY);
       document.getElementById("saveMeta").textContent = raw ? "Saved ✓" : "No Save";
     }
-
     function playNoirNote(freq, isPulse = false) {
       if (muted || pausedForBackground || !audioCtx || !ambience) return;
       const now = audioCtx.currentTime;
@@ -480,7 +532,6 @@
       osc.connect(filter); sub.connect(filter); filter.connect(gain); gain.connect(ambience.master);
       osc.start(now); sub.start(now); osc.stop(now + dur + 0.05); sub.stop(now + dur + 0.05);
     }
-
     function startNoirScore() {
       if (scoreTimer || muted || pausedForBackground) return;
       scoreTimer = setInterval(() => {
@@ -491,7 +542,6 @@
         stepIndex++;
       }, 950);
     }
-
     function ensureAmbience() {
       if (muted || pausedForBackground) return;
       try {
@@ -515,7 +565,6 @@
         startNoirScore();
       } catch (e) {}
     }
-
     function applyAmbienceMood(moodKey) {
       currentScoreMood = moodKey;
       const bgmMap = { study:"bgm_study", hallway:"bgm_hall", conservatory:"bgm_conservatory", tense:"bgm_hall", critical:"bgm_hall" };
@@ -534,7 +583,6 @@
       ambience.padGain.gain.setTargetAtTime(p.padG, t, 0.4); ambience.noiseFilter.frequency.setTargetAtTime(p.nFreq, t, 0.4);
       ambience.noiseFilter.Q.setTargetAtTime(p.nQ, t, 0.4); ambience.noiseGain.gain.setTargetAtTime(p.nG, t, 0.4);
     }
-
     function sfxSynth(type) {
       ensureAmbience();
       if (muted || pausedForBackground || !audioCtx) return;
@@ -550,7 +598,6 @@
         else { osc.type = "sawtooth"; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(55, now + 0.35); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38); osc.start(now); osc.stop(now + 0.38); }
       } catch (e) {}
     }
-
     function sfx(type) {
       if (muted || pausedForBackground) return;
       let key = "sfx_" + type;
@@ -563,38 +610,73 @@
         if (p && typeof p.catch === "function") p.catch(() => sfxSynth(type));
       } else sfxSynth(type);
     }
-
     function triggerDrama(redFlash = true) {
       if (redFlash && redFlashEnabled) { const f = document.getElementById("flashOverlay"); f.classList.add("active"); setTimeout(() => f.classList.remove("active"), 220); }
       const p = document.querySelector(".speaker-avatar, .portrait-lg");
       if (p) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); }
     }
 
+    /* Isometric Rooms: bounds (percentage), spawn, doors, NPC anchors, clue positions */
     const ROOMS = {
-      study: { title:"THE STUDY", mood:"STIFLING SILENCE", moodKey:"study", img:ASSET_URLS.study, items:[
-        { id:"watch", name:"Stopped Pocket Watch", real:true, x:61, y:70, w:12, h:16, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
-        { id:"ledger", name:"Torn Study Ledger", real:true, x:6, y:76, w:15, h:18, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." },
-        { id:"lamp", name:"Green Banker Lamp", real:false, x:73, y:49, w:14, h:25, front:"Still warm to the touch. Whoever was here left the brass switch untouched.", back:"There is nothing important available it seems!" },
-        { id:"chair", name:"Velvet Armchair", real:false, x:15, y:47, w:16, h:29, front:"A deep crimson armchair beside the window, angled toward the hearth.", back:"There is nothing important available it seems!" }
-      ]},
-      conservatory: { title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory", img:ASSET_URLS.conservatory, items:[
-        { id:"shears", name:"Iron Pruning Shears", real:true, x:66, y:68, w:13, h:20, front:"Heavy iron shears resting in damp soil below the potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
-        { id:"receipt", name:"Greenhouse Receipt", real:true, x:43, y:72, w:19, h:23, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
-        { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:10, y:56, w:14, h:20, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
-        { id:"orchids", name:"Rare Orchid Shelf", real:false, x:12, y:24, w:18, h:28, front:"Prize orchids lining the cedar rack with fresh cuts along the stems.", back:"There is nothing important available it seems!" },
-        { id:"can", name:"Tin Watering Can", real:false, x:70, y:62, w:12, h:18, front:"Half-full of rainwater with mineral scale along the rim.", back:"There is nothing important available it seems!" }
-      ]},
-      hallway: { title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway", img:ASSET_URLS.hallway, items:[
-        { id:"register", name:"Hallway Guest Register", real:true, x:13, y:47, w:16, h:18, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
-        { id:"key", name:"Brass Study Key", real:true, x:29, y:82, w:11, h:13, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
-        { id:"clock", name:"Grandfather Clock", real:false, x:45, y:31, w:7, h:27, front:"Pendulum swinging steadily in the draft from the landing.", back:"There is nothing important available it seems!" },
-        { id:"portraits", name:"Ancestral Portraits", real:false, x:11, y:12, w:13, h:28, front:"Oil portraits of the Vance line watching the west stairs.", back:"There is nothing important available it seems!" }
-      ]}
+      study: {
+        title:"THE STUDY", mood:"STIFLING SILENCE", moodKey:"study",
+        img:ASSET_URLS.study_iso, fallback:ASSET_URLS.study_fallback,
+        bounds:{ minX:22, maxX:78, minY:44, maxY:79 },
+        spawn:{ x:56, y:72 },
+        spriteHeightPct:26,
+        doors:[
+          { id:"to_hall_from_study", label:"HALLWAY", target:"hallway", spawn:{ x:64, y:56 }, x:60, y:78, r:11 }
+        ],
+        npcs:[
+          { id:"marcus", x:68, y:56, r:11 }
+        ],
+        items:[
+          { id:"arthur_body", name:"Lord Arthur's Body", real:false, x:46, y:60, r:11, front:"Slumped beside the desk in a dark pool of blood. Single puncture wound to the torso—no weapon left behind in the room.", back:"The wound angle suggests a narrow steel blade struck from close range before the killer removed the weapon." },
+          { id:"watch", name:"Stopped Pocket Watch", real:true, x:51, y:49, r:10, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
+          { id:"ledger", name:"Torn Study Ledger", real:true, x:30, y:66, r:11, front:"Charred accounting sheets pulled from the edge of the fireplace hearth.", back:"Stamped faintly on the reverse margin: 'STERLING HOLDINGS — M.S. 21:55'." }
+        ]
+      },
+      conservatory: {
+        title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory",
+        img:ASSET_URLS.conservatory_iso, fallback:ASSET_URLS.conservatory_fallback,
+        bounds:{ minX:24, maxX:78, minY:42, maxY:78 },
+        spawn:{ x:68, y:56 },
+        spriteHeightPct:25,
+        doors:[
+          { id:"to_hall_from_cons", label:"HALLWAY", target:"hallway", spawn:{ x:30, y:54 }, x:74, y:48, r:11 }
+        ],
+        npcs:[
+          { id:"elena", x:43, y:54, r:11 }
+        ],
+        items:[
+          { id:"shears", name:"Iron Pruning Shears", real:true, x:68, y:66, r:11, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
+          { id:"receipt", name:"Greenhouse Receipt", real:true, x:39, y:74, r:11, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
+          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:26, y:62, r:11, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." }
+        ]
+      },
+      hallway: {
+        title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway",
+        img:ASSET_URLS.hallway_iso, fallback:ASSET_URLS.hallway_fallback,
+        bounds:{ minX:24, maxX:76, minY:44, maxY:74 },
+        spawn:{ x:52, y:60 },
+        spriteHeightPct:25,
+        doors:[
+          { id:"to_cons_from_hall", label:"GREENHOUSE", target:"conservatory", spawn:{ x:68, y:54 }, x:28, y:50, r:11 },
+          { id:"to_study_from_hall", label:"STUDY", target:"study", spawn:{ x:58, y:70 }, x:66, y:52, r:11 }
+        ],
+        npcs:[
+          { id:"clara", x:42, y:54, r:11 }
+        ],
+        items:[
+          { id:"register", name:"Hallway Guest Register", real:true, x:74, y:64, r:11, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
+          { id:"key", name:"Brass Study Key", real:true, x:55, y:58, r:10, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." }
+        ]
+      }
     };
 
     const SUSPECTS = {
       elena: {
-        name:"Elena Vance", role:"The Niece", img:ASSET_URLS.elena,
+        name:"Elena Vance", role:"The Niece", img:ASSET_URLS.elena, sprite:ASSET_URLS.sprite_elena,
         expr:{ neutral:ASSET_URLS.elena, pressed:ASSET_URLS.elena_shaken, cornered:ASSET_URLS.elena_shaken, smug:ASSET_URLS.elena },
         opening:"My uncle is dead—let me grieve.",
         pressReply:"Don't push me! I was only in the glasshouse—I'm not saying another word unless you have real proof.",
@@ -663,7 +745,7 @@
         requiresPressForReveal:true
       },
       clara: {
-        name:"Clara Higgins", role:"The Maid", img:ASSET_URLS.clara,
+        name:"Clara Higgins", role:"The Maid", img:ASSET_URLS.clara, sprite:ASSET_URLS.sprite_clara,
         expr:{ neutral:ASSET_URLS.clara, pressed:ASSET_URLS.clara, cleared:ASSET_URLS.clara_relieved, cornered:ASSET_URLS.clara_relieved, smug:ASSET_URLS.clara },
         opening:"I'm scared. Police always make househelps the scapegoats.",
         pressReply:"Please, sir, don't twist my words! I'm not admitting to anything without proof on the table.",
@@ -729,7 +811,7 @@
         clearEvidence:["register"]
       },
       marcus: {
-        name:"Marcus Sterling", role:"Business Partner", img:ASSET_URLS.marcus,
+        name:"Marcus Sterling", role:"Business Partner", img:ASSET_URLS.marcus, sprite:ASSET_URLS.sprite_marcus,
         expr:{ neutral:ASSET_URLS.marcus, pressed:ASSET_URLS.marcus_smug, cornered:ASSET_URLS.marcus_cornered, smug:ASSET_URLS.marcus_smug },
         opening:"A tragic night. Let the constables handle the paperwork.",
         pressReply:"I signed out downstairs and stayed in the smoking lounge. Nobody saw me near the West Corridor.",
@@ -811,6 +893,12 @@
     let state = createFreshState();
     let activeSuspectId = "elena", activeTreeNode = "root";
 
+    /* Navigation state */
+    let navActive = false;
+    let player = { x:56, y:72, facing:1, moving:false };
+    const moveKeys = { up:false, down:false, left:false, right:false };
+    let navRaf = null, lastTs = 0, currentPrompt = null;
+
     function saveGame() {
       const payload = { ...state, found:[...state.found], flipped:[...state.flipped], logged:[...state.logged], pressed:[...state.pressed], marcusHits:[...state.marcusHits], savedAt:new Date().toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }) };
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(payload)); updateMenuMeta(); return true; } catch { return false; }
@@ -821,13 +909,13 @@
         const p = JSON.parse(raw);
         const baseSd = createFreshState().showdown;
         state = { ...createFreshState(), ...p, showdown:{ ...baseSd, ...(p.showdown||{}) }, found:new Set(p.found||[]), flipped:new Set(p.flipped||[]), logged:new Set(p.logged||[]), pressed:new Set(p.pressed||[]), marcusHits:new Set(p.marcusHits||[]) };
-        inActiveCase = true; renderRoom(state.room || "study"); renderSuspects(); document.getElementById("journalCount").textContent = state.journal.length;
+        inActiveCase = true; renderRoom(state.room || "study", true); renderSuspects(); document.getElementById("journalCount").textContent = state.journal.length;
         return true;
       } catch { return false; }
     }
 
     function showScreen(id) {
-      closeModal();
+      closeModal(); setNavMode(false);
       ["storyOverlay","callPoliceOverlay","silhouetteOverlay"].forEach(o => document.getElementById(o).classList.remove("open"));
       ["splashScreen","menuScreen","caseScreen"].forEach(s => document.getElementById(s).classList.toggle("open", s === id));
       if (id === "menuScreen" || id === "caseScreen") { inActiveCase = false; playBgmFile("bgm_menu", true); }
@@ -890,20 +978,168 @@
       applyAmbienceMood(activeMood);
     }
 
-    function renderRoom(roomId) {
+    /* Render Isometric Room + Sprites + Clue Rings + Door Labels */
+    function renderRoom(roomId, resetSpawn = true) {
       state.room = roomId; const room = ROOMS[roomId];
       document.querySelectorAll(".room-btn[data-room]").forEach(b => b.classList.toggle("active", b.dataset.room === roomId));
-      document.getElementById("roomTitle").textContent = room.title; document.getElementById("sceneImg").src = room.img;
-      document.getElementById("roomSub").textContent = "Zero markers — tap directly inside the scene to investigate.";
-      const layer = document.getElementById("hotspotsLayer"); layer.innerHTML = "";
+      document.getElementById("roomTitle").textContent = room.title;
+      const imgEl = document.getElementById("sceneImg");
+      imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = room.fallback; };
+      imgEl.src = room.img;
+
+      if (resetSpawn) {
+        player.x = room.spawn.x; player.y = room.spawn.y; player.moving = false;
+      }
+
+      // Clue subtle rings
+      const rings = document.getElementById("clueRingsLayer"); rings.innerHTML = "";
       room.items.forEach(item => {
-        const btn = document.createElement("button");
-        btn.className = "hotspot" + (state.found.has(item.id) ? " collected" : "");
-        btn.style.left = item.x + "%"; btn.style.top = item.y + "%"; btn.style.width = item.w + "%"; btn.style.height = item.h + "%";
-        btn.style.zIndex = item.id === "receipt" ? "4" : "2";
-        btn.setAttribute("aria-label", item.name); btn.onclick = () => inspectItem(item); layer.appendChild(btn);
+        if (!state.found.has(item.id)) {
+          const ring = document.createElement("div");
+          ring.className = "clue-ring";
+          ring.style.left = item.x + "%"; ring.style.top = item.y + "%";
+          rings.appendChild(ring);
+        }
       });
+
+      // Doorway labels
+      const dl = document.getElementById("doorLabelsLayer"); dl.innerHTML = "";
+      room.doors.forEach(d => {
+        const tag = document.createElement("div");
+        tag.className = "door-label";
+        tag.textContent = "→ " + d.label;
+        tag.style.left = d.x + "%"; tag.style.top = d.y + "%";
+        dl.appendChild(tag);
+      });
+
+      renderSprites();
+      updateProximityPrompt();
       updateStatus();
+    }
+
+    function renderSprites() {
+      const room = ROOMS[state.room];
+      const layer = document.getElementById("spritesLayer");
+      layer.innerHTML = "";
+      const list = [];
+      (room.npcs || []).forEach(n => {
+        list.push({ type:"npc", id:n.id, x:n.x, y:n.y, src:SUSPECTS[n.id].sprite, fallback:SUSPECTS[n.id].img, h:room.spriteHeightPct });
+      });
+      list.push({ type:"player", id:"detective", x:player.x, y:player.y, src:ASSET_URLS.sprite_detective, fallback:ASSET_URLS.detective, h:room.spriteHeightPct + 2 });
+      list.sort((a,b) => a.y - b.y);
+      list.forEach(sp => {
+        const el = document.createElement("div");
+        el.className = "iso-sprite" + (sp.type === "player" && player.facing < 0 ? " flipped" : "") + (sp.type === "player" && player.moving ? " moving" : "");
+        if (sp.type === "player") {
+          el.id = "playerSpriteEl";
+          el.style.setProperty("--fx", player.facing < 0 ? "-1" : "1");
+        }
+        el.style.left = sp.x + "%";
+        el.style.top = sp.y + "%";
+        el.style.height = sp.h + "%";
+        el.innerHTML = `<div class="shadow"></div><img src="${sp.src}" onerror="this.src='${sp.fallback}'" alt="${sp.id}" />`;
+        layer.appendChild(el);
+      });
+    }
+
+    function updatePlayerSpriteDOM() {
+      const el = document.getElementById("playerSpriteEl");
+      if (!el) return;
+      el.style.left = player.x + "%";
+      el.style.top = player.y + "%";
+      el.style.setProperty("--fx", player.facing < 0 ? "-1" : "1");
+      el.classList.toggle("flipped", player.facing < 0);
+      el.classList.toggle("moving", player.moving);
+    }
+
+    function updateProximityPrompt() {
+      const btn = document.getElementById("btnInteract");
+      const room = ROOMS[state.room];
+      currentPrompt = null;
+      let bestDist = 999;
+
+      const check = (obj, type, label) => {
+        const dx = player.x - obj.x, dy = player.y - obj.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= (obj.r || 11) && dist < bestDist) {
+          bestDist = dist;
+          currentPrompt = { type, obj, label };
+        }
+      };
+
+      room.items.forEach(i => check(i, "item", `INSPECT ${i.name.split(" ")[0]}`));
+      (room.npcs || []).forEach(n => check(n, "npc", `TALK ${SUSPECTS[n.id].name.split(" ")[0]}`));
+      room.doors.forEach(d => check(d, "door", `ENTER ${d.label}`));
+
+      if (currentPrompt) {
+        btn.textContent = currentPrompt.label;
+        btn.classList.add("ready");
+      } else {
+        btn.textContent = "WALK CLOSE";
+        btn.classList.remove("ready");
+      }
+    }
+
+    function triggerInteract() {
+      if (!currentPrompt) { sfx("tap"); return; }
+      if (currentPrompt.type === "item") {
+        stopAllMoveKeys(); inspectItem(currentPrompt.obj);
+      } else if (currentPrompt.type === "npc") {
+        stopAllMoveKeys(); openInterrogation(currentPrompt.obj.id, "root");
+      } else if (currentPrompt.type === "door") {
+        sfx("tap");
+        const target = currentPrompt.obj.target;
+        const sp = currentPrompt.obj.spawn;
+        player.x = sp.x; player.y = sp.y;
+        renderRoom(target, false);
+        setNarration("MOVED", `Entered ${ROOMS[target].title}.`);
+      }
+    }
+
+    function setNavMode(on) {
+      navActive = on;
+      document.getElementById("navControls").classList.toggle("active", on);
+      document.getElementById("navStartBar").style.display = on ? "none" : "flex";
+      if (!on) { stopAllMoveKeys(); if (navRaf) { cancelAnimationFrame(navRaf); navRaf = null; } }
+      else if (!navRaf) { lastTs = performance.now(); navRaf = requestAnimationFrame(navLoop); }
+    }
+
+    function stopAllMoveKeys() {
+      moveKeys.up = moveKeys.down = moveKeys.left = moveKeys.right = false;
+      player.moving = false;
+      document.querySelectorAll("#dpad button").forEach(b => b.classList.remove("pressed"));
+      updatePlayerSpriteDOM();
+    }
+
+    function navLoop(ts) {
+      if (!navActive) { navRaf = null; return; }
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      const modalOpen = document.getElementById("modalBackdrop").classList.contains("open");
+      if (!modalOpen) {
+        let vx = 0, vy = 0;
+        if (moveKeys.left) vx -= 1;
+        if (moveKeys.right) vx += 1;
+        if (moveKeys.up) vy -= 1;
+        if (moveKeys.down) vy += 1;
+        if (vx !== 0 || vy !== 0) {
+          const len = Math.hypot(vx, vy);
+          vx /= len; vy /= len;
+          const speed = 26;
+          const b = ROOMS[state.room].bounds;
+          player.x = Math.max(b.minX, Math.min(b.maxX, player.x + vx * speed * dt));
+          player.y = Math.max(b.minY, Math.min(b.maxY, player.y + vy * speed * dt * 0.85));
+          if (vx < -0.1) player.facing = -1;
+          else if (vx > 0.1) player.facing = 1;
+          player.moving = true;
+          updatePlayerSpriteDOM();
+          updateProximityPrompt();
+        } else if (player.moving) {
+          player.moving = false;
+          updatePlayerSpriteDOM();
+        }
+      }
+      navRaf = requestAnimationFrame(navLoop);
     }
 
     function renderSuspects() {
@@ -974,27 +1210,30 @@
       if (storyIndex < STORY_BEATS.length - 1) renderStoryBeat(storyIndex + 1);
       else {
         document.getElementById("storyOverlay").classList.remove("open");
-        inActiveCase = true; renderRoom("study"); saveGame();
+        inActiveCase = true; renderRoom("study", true); saveGame();
         if (!localStorage.getItem(GUIDE_SEEN_KEY)) openFieldGuide(0);
       }
     }
 
     function inspectItem(item) {
-      sfx(item.real ? "clue" : "tap"); state.found.add(item.id);
+      sfx(item.real ? "clue" : "tap");
+      if (item.real) state.found.add(item.id);
       addJournal(`Examined ${item.name} in ${ROOMS[state.room].title}.`, "found:" + item.id);
-      setNarration(`EXAMINING — ${item.name.toUpperCase()}`, item.front); renderRoom(state.room); showItemDetail(item);
+      setNarration(`EXAMINING — ${item.name.toUpperCase()}`, item.front);
+      renderRoom(state.room, false);
+      showItemDetail(item);
     }
 
     function showItemDetail(item) {
       const isFlipped = state.flipped.has(item.id);
-      const frontImg = ASSET_URLS[item.id] || "";
+      const frontImg = ASSET_URLS[item.id] || ROOMS[state.room].img;
       const backImg = ASSET_URLS[item.id + "_back"] || frontImg;
-      const backText = item.real ? item.back : "There is nothing important available it seems!";
+      const backText = item.back || "There is nothing important available it seems!";
       openModal(item.name, `
         <div class="ev-detail-layout">
           <div class="ev-stage" id="flipStage">
             <div class="ev-flip-card ${isFlipped ? "flipped" : ""}">
-              <div class="ev-face"><img src="${frontImg}" alt="${item.name}" onerror="this.closest('.ev-stage').style.display='none'" /></div>
+              <div class="ev-face"><img src="${frontImg}" alt="${item.name}" onerror="this.src='${ROOMS[state.room].fallback}'" /></div>
               <div class="ev-face ev-back"><img src="${backImg}" alt="${item.name} reverse" onerror="this.src='${frontImg}'" /></div>
             </div>
           </div>
@@ -1018,7 +1257,7 @@
 
     function openLocker() {
       sfx("tap"); const items = allItems().filter(i => state.found.has(i.id));
-      if (!items.length) return openModal("Evidence Locker", `<p style="font-size:12px;color:var(--muted);">No items collected yet. Tap objects directly inside the rooms to inspect them.</p>`);
+      if (!items.length) return openModal("Evidence Locker", `<p style="font-size:12px;color:var(--muted);">No items collected yet. Tap Start Navigation and walk up to clues inside each room.</p>`);
       openModal("Evidence Locker", items.map(i => {
         const evImg = ASSET_URLS[i.id] || "";
         return `<div class="evidence-card">${evImg ? `<img class="ev-thumb" src="${evImg}" alt="${i.name}" onerror="this.style.display='none'" />` : ""}<div class="ev-title">${i.name}</div><div class="ev-desc">${i.front}</div><button class="btn btn-gold" onclick='showItemDetailById("${i.id}")'>Inspect</button></div>`;
@@ -1114,7 +1353,7 @@
       triggerDrama(false);
     };
 
-    function openCallPolice() { sfx("call"); playBgmFile("bgm_hall", true); document.getElementById("callPoliceOverlay").classList.add("open"); }
+    function openCallPolice() { setNavMode(false); sfx("call"); playBgmFile("bgm_hall", true); document.getElementById("callPoliceOverlay").classList.add("open"); }
     function openSilhouettes() { sfx("reveal"); document.getElementById("callPoliceOverlay").classList.remove("open"); document.getElementById("silhouetteOverlay").classList.add("open"); }
 
     function applyJusticeDelta(delta, spText, detText, tone) {
@@ -1292,8 +1531,36 @@
       else if (!muted && !pausedForBackground) { ensureAmbience(); updateStatus(); }
     }
 
+    /* D-Pad pointer events */
+    document.querySelectorAll("#dpad button[data-dir]").forEach(btn => {
+      const dir = btn.dataset.dir;
+      if (dir === "exit") {
+        btn.addEventListener("click", () => { sfx("tap"); setNavMode(false); });
+        return;
+      }
+      const press = (e) => { e.preventDefault(); moveKeys[dir] = true; btn.classList.add("pressed"); ensureAmbience(); };
+      const release = () => { moveKeys[dir] = false; btn.classList.remove("pressed"); };
+      btn.addEventListener("pointerdown", press);
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointercancel", release);
+      btn.addEventListener("pointerleave", release);
+    });
+    document.getElementById("btnInteract").onclick = triggerInteract;
+    document.getElementById("btnStartNav").onclick = () => { sfx("tap"); setNavMode(true); setNarration("NAVIGATION", "Use the D-pad (or WASD/Arrows) to walk the room and tap the action button when it lights up."); };
+
+    /* Keyboard fallback (WASD / Arrows / E or Enter) */
+    const keyMap = { ArrowUp:"up", w:"up", W:"up", ArrowDown:"down", s:"down", S:"down", ArrowLeft:"left", a:"left", A:"left", ArrowRight:"right", d:"right", D:"right" };
+    window.addEventListener("keydown", (e) => {
+      if (!navActive) return;
+      if (keyMap[e.key]) { moveKeys[keyMap[e.key]] = true; }
+      else if (e.key === "e" || e.key === "E" || e.key === "Enter") { if (!document.getElementById("modalBackdrop").classList.contains("open")) triggerInteract(); }
+    });
+    window.addEventListener("keyup", (e) => {
+      if (keyMap[e.key]) moveKeys[keyMap[e.key]] = false;
+    });
+
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) { wasBackgrounded = true; pauseAllAudioForBackground(); }
+      if (document.hidden) { wasBackgrounded = true; pauseAllAudioForBackground(); stopAllMoveKeys(); }
       else {
         resumeAudioFromBackground();
         if (wasBackgrounded && inActiveCase && preferredOrientation === "landscape") {
@@ -1303,7 +1570,7 @@
       }
     });
     window.addEventListener("pagehide", () => { wasBackgrounded = true; pauseAllAudioForBackground(); });
-    window.addEventListener("blur", () => { wasBackgrounded = true; pauseAllAudioForBackground(); });
+    window.addEventListener("blur", () => { wasBackgrounded = true; pauseAllAudioForBackground(); stopAllMoveKeys(); });
     window.addEventListener("focus", resumeAudioFromBackground);
     window.addEventListener("beforeunload", (e) => { pauseAllAudioForBackground(); if (inActiveCase) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -1332,7 +1599,9 @@
       openModal("Achievements", ACHIEVEMENTS.map(a => `<div class="ach-item ${unlockedAch.has(a.id)?'unlocked':''}"><strong>${unlockedAch.has(a.id)?'✓ ':''}${a.title}</strong><span>${a.desc}</span></div>`).join(""));
     };
 
-    document.querySelectorAll(".room-btn[data-room]").forEach(btn => { btn.onclick = () => { sfx("tap"); renderRoom(btn.dataset.room); }; });
+    document.querySelectorAll(".room-btn[data-room]").forEach(btn => {
+      btn.onclick = () => { sfx("tap"); renderRoom(btn.dataset.room, true); };
+    });
     document.getElementById("btnHall").onclick = openCallPolice;
     document.getElementById("btnCancelCall").onclick = () => { sfx("tap"); document.getElementById("callPoliceOverlay").classList.remove("open"); };
     document.getElementById("btnEnterSilhouettes").onclick = openSilhouettes;
@@ -1348,14 +1617,14 @@
     document.getElementById("btnStoryNext").onclick = advanceStory;
     document.getElementById("storyStage").onclick = advanceStory;
     document.getElementById("storyBox").onclick = (e) => { if (!e.target.closest("button")) advanceStory(); };
-    document.getElementById("btnSkipStory").onclick = () => { sfx("tap"); document.getElementById("storyOverlay").classList.remove("open"); inActiveCase = true; renderRoom("study"); };
+    document.getElementById("btnSkipStory").onclick = () => { sfx("tap"); document.getElementById("storyOverlay").classList.remove("open"); inActiveCase = true; renderRoom("study", true); };
     document.getElementById("btnNotebook").onclick = () => openModal("Case Journal", state.journal.map(j => `<div class="journal-entry">${j}</div>`).join(""));
 
     const detEl = document.getElementById("detAvatar");
     detEl.onerror = () => { detEl.src = ASSET_URLS.marcus; };
     detEl.src = ASSET_URLS.detective;
     updateMenuMeta();
-    renderRoom("study");
+    renderRoom("study", true);
     renderSuspects();
     preloadAssets();
   </script>
