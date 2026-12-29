@@ -7,9 +7,10 @@
   <title>The Final Deduction — A Mystique Point Initiative</title>
   <style>
     :root { --bg:#0c0e13; --panel:#141821; --panel-2:#1b212d; --gold:#d4af37; --gold-dim:#8c7224; --crimson:#b83232; --emerald:#2e8b6a; --text:#ece6d9; --muted:#9da3b0; --border:rgba(212,175,55,0.28); }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100dvh; display:flex; flex-direction:column; overflow-x:hidden; user-select:none; -webkit-user-select:none; }
-    .flash-overlay { position:fixed; inset:0; background:rgba(184,32,32,0.48); pointer-events:none; opacity:0; z-index:110; transition:opacity 0.25s ease; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; }
+    html, body { user-select:none; -webkit-user-select:none; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); min-height:100dvh; display:flex; flex-direction:column; overflow-x:hidden; }
+    .flash-overlay { position:fixed; inset:0; background:rgba(184,32,32,0.48); pointer-events:none; opacity:0; z-index:130; transition:opacity 0.25s ease; }
     .flash-overlay.active { opacity:1; }
 
     .topbar { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:6px 10px; background:#0a0c10; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:30; }
@@ -72,41 +73,46 @@
     .mood-badge.tense { border-color:#d96b27; color:#ffb380; background:rgba(217,107,39,0.18); }
     .mood-badge.critical { border-color:#d94a4a; color:#ff9c9c; background:rgba(184,50,50,0.25); }
 
-    /* Isometric Diorama + Sprite Layer */
     .scene-sub { padding:0 10px 6px; font-size:11px; color:var(--muted); }
     .scene-box { position:relative; width:100%; aspect-ratio:16/9; background:#050608; overflow:hidden; border-top:1px solid var(--border); border-bottom:1px solid var(--border); }
-    .scene-box img#sceneImg { width:100%; height:100%; object-fit:contain; background:#000; display:block; transition:filter 0.4s ease; }
+    .scene-box img#sceneImg { width:100%; height:100%; object-fit:contain; background:#000; display:block; transition:filter 0.4s ease; pointer-events:none; }
     .scene-box.tense img#sceneImg { filter:contrast(1.06) saturate(0.95) brightness(0.92); }
     .scene-box.critical img#sceneImg { filter:contrast(1.14) saturate(0.86) brightness(0.84); }
 
     .nav-start-bar { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:12; display:flex; align-items:center; gap:8px; }
-    .nav-start-btn { background:rgba(14,18,26,0.9); color:var(--gold); border:1.5px solid var(--gold); border-radius:99px; padding:7px 16px; font-size:12px; font-weight:700; letter-spacing:0.5px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.65); }
+    .nav-start-btn { background:rgba(14,18,26,0.92); color:var(--gold); border:1.5px solid var(--gold); border-radius:99px; padding:7px 16px; font-size:12px; font-weight:700; letter-spacing:0.5px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,0.65); }
     .nav-start-btn:active { transform:scale(0.96); }
 
+    /* Fullscreen Map Navigation Overlay */
+    .nav-overlay { position:fixed; inset:0; z-index:85; background:#050608; display:none; flex-direction:column; }
+    .nav-overlay.open { display:flex; }
+    .nav-topbar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; background:rgba(10,12,16,0.92); border-bottom:1px solid var(--border); z-index:20; }
+    .nav-topbar strong { font-size:13px; color:var(--gold); letter-spacing:0.6px; }
+    .nav-stage-host { position:relative; flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .nav-overlay .scene-box { width:100%; height:100%; max-width:100%; aspect-ratio:auto; border:none; }
+
     .sprites-layer { position:absolute; inset:0; pointer-events:none; z-index:5; }
-    .iso-sprite { position:absolute; transform:translate(-50%,-92%); transform-origin:bottom center; pointer-events:none; transition:filter 0.2s ease; }
+    .iso-sprite { position:absolute; transform:translate(-50%,-92%); transform-origin:bottom center; pointer-events:none; }
     .iso-sprite .shadow { position:absolute; left:50%; bottom:-2px; width:74%; height:16px; transform:translateX(-50%); border-radius:50%; background:radial-gradient(ellipse at center, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.0) 72%); }
-    .iso-sprite img { display:block; height:100%; width:auto; object-fit:contain; filter:drop-shadow(0 6px 8px rgba(0,0,0,0.55)); transition:transform 0.12s ease; }
+    .iso-sprite img { display:block; height:100%; width:auto; object-fit:contain; filter:drop-shadow(0 6px 8px rgba(0,0,0,0.55)); transition:transform 0.12s ease; pointer-events:none; }
     .iso-sprite.flipped img { transform:scaleX(-1); }
     .iso-sprite.moving img { animation:bob 0.34s ease-in-out infinite alternate; }
     @keyframes bob { from { transform:translateY(0) scaleX(var(--fx,1)); } to { transform:translateY(-4px) scaleX(var(--fx,1)); } }
 
-    .door-label { position:absolute; transform:translate(-50%,-50%); background:rgba(10,13,20,0.78); color:var(--gold); border:1px solid rgba(212,175,55,0.45); border-radius:6px; padding:2px 6px; font-size:9px; font-weight:700; letter-spacing:0.4px; pointer-events:none; z-index:6; white-space:nowrap; }
-    .clue-ring { position:absolute; transform:translate(-50%,-50%); width:22px; height:22px; border-radius:50%; border:1.5px dashed rgba(212,175,55,0.7); background:rgba(212,175,55,0.12); pointer-events:none; z-index:4; animation:pulseRing 1.6s ease-in-out infinite; }
-    @keyframes pulseRing { 0%,100%{transform:translate(-50%,-50%) scale(0.9);opacity:0.55;} 50%{transform:translate(-50%,-50%) scale(1.18);opacity:1;} }
+    .door-remark { position:fixed; top:54px; left:50%; transform:translateX(-50%); background:rgba(10,13,20,0.9); color:var(--gold); border:1px solid var(--gold); border-radius:99px; padding:5px 14px; font-size:11px; font-weight:700; letter-spacing:0.5px; pointer-events:none; z-index:92; white-space:nowrap; display:none; }
+    .door-remark.show { display:block; }
 
     /* Virtual D-Pad + Context Interact */
-    .nav-controls { position:absolute; inset:0; pointer-events:none; z-index:15; display:none; }
+    .nav-controls { position:fixed; inset:0; pointer-events:none; z-index:90; display:none; }
     .nav-controls.active { display:block; }
-    .dpad { position:absolute; left:12px; bottom:12px; width:112px; height:112px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:3px; pointer-events:auto; opacity:0.88; }
-    .dpad button { background:rgba(14,18,26,0.78); border:1px solid rgba(212,175,55,0.45); border-radius:8px; color:var(--gold); font-size:15px; font-weight:700; cursor:pointer; touch-action:none; }
-    .dpad button:active, .dpad button.pressed { background:rgba(212,175,55,0.32); transform:scale(0.95); }
+    .dpad { position:absolute; left:16px; bottom:18px; width:126px; height:126px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:4px; pointer-events:auto; opacity:0.92; touch-action:none; }
+    .dpad button { background:rgba(14,18,26,0.84); border:1px solid rgba(212,175,55,0.55); border-radius:9px; color:var(--gold); font-size:16px; font-weight:700; cursor:pointer; touch-action:none; -webkit-touch-callout:none; }
+    .dpad button:active, .dpad button.pressed { background:rgba(212,175,55,0.34); transform:scale(0.95); }
     .dpad .empty { visibility:hidden; }
 
-    .interact-wrap { position:absolute; right:12px; bottom:14px; display:flex; flex-direction:column; align-items:flex-end; gap:6px; pointer-events:auto; }
-    .interact-btn { min-width:118px; padding:11px 14px; border-radius:99px; background:rgba(14,18,26,0.78); color:var(--muted); border:1.5px solid rgba(255,255,255,0.2); font-size:11.5px; font-weight:800; letter-spacing:0.6px; cursor:pointer; text-transform:uppercase; }
-    .interact-btn.ready { background:rgba(212,175,55,0.24); border-color:var(--gold); color:#fff3c8; box-shadow:0 0 16px rgba(212,175,55,0.45); }
-    .interact-btn.ready:active { transform:scale(0.95); }
+    .interact-wrap { position:absolute; right:18px; bottom:22px; display:flex; flex-direction:column; align-items:flex-end; gap:6px; pointer-events:auto; touch-action:none; }
+    .interact-btn { min-width:116px; padding:13px 18px; border-radius:99px; background:rgba(212,175,55,0.2); color:var(--gold); border:1.5px solid var(--gold); font-size:12px; font-weight:800; letter-spacing:0.8px; cursor:pointer; text-transform:uppercase; box-shadow:0 6px 20px rgba(0,0,0,0.55); }
+    .interact-btn:active { transform:scale(0.95); background:rgba(212,175,55,0.36); }
 
     @keyframes shake { 0%,100%{transform:translateX(0);} 15%{transform:translateX(-7px) rotate(-0.6deg);} 30%{transform:translateX(7px) rotate(0.6deg);} 45%{transform:translateX(-5px);} 60%{transform:translateX(5px);} 75%{transform:translateX(-2px);} }
     .shake { animation:shake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
@@ -163,7 +169,7 @@
     .story-dot { width:8px; height:8px; border-radius:99px; background:rgba(255,255,255,0.2); }
     .story-dot.active { background:var(--gold); width:18px; }
 
-    .modal-backdrop { position:fixed; inset:0; background:rgba(6,8,12,0.9); display:none; align-items:center; justify-content:center; padding:10px; z-index:100; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(6,8,12,0.9); display:none; align-items:center; justify-content:center; padding:10px; z-index:110; }
     .modal-backdrop.open { display:flex; }
     .modal { width:100%; max-width:480px; max-height:94dvh; overflow-y:auto; background:var(--panel); border:1px solid var(--gold); border-radius:12px; padding:12px; }
     .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:6px; }
@@ -341,6 +347,36 @@
     </div>
   </section>
 
+  <section class="nav-overlay" id="navOverlay" aria-label="Fullscreen Map Navigation">
+    <div class="nav-topbar">
+      <strong id="navRoomTitle">THE STUDY</strong>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" id="btnNavLocker">Locker</button>
+        <button class="btn btn-gold" id="btnExitNav">Exit Nav</button>
+      </div>
+    </div>
+    <div class="nav-stage-host" id="navStageHost"></div>
+  </section>
+
+  <div class="door-remark" id="doorRemark"></div>
+
+  <div class="nav-controls" id="navControls">
+    <div class="dpad" id="dpad">
+      <div class="empty"></div>
+      <button data-dir="up" aria-label="Move Up">▲</button>
+      <div class="empty"></div>
+      <button data-dir="left" aria-label="Move Left">◀</button>
+      <div class="empty"></div>
+      <button data-dir="right" aria-label="Move Right">▶</button>
+      <div class="empty"></div>
+      <button data-dir="down" aria-label="Move Down">▼</button>
+      <div class="empty"></div>
+    </div>
+    <div class="interact-wrap">
+      <button class="interact-btn" id="btnInteract">INTERACT</button>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand"><h1>FINAL DEDUCTION</h1><span>A Mystique Point Initiative</span></div>
     <div class="nav-btns">
@@ -365,30 +401,12 @@
   <div class="hud-shell">
     <div class="left-pane">
       <div class="stage-header"><h2 id="roomTitle">THE STUDY</h2><div class="mood-badge" id="moodBadge">STIFLING SILENCE</div></div>
-      <div class="scene-sub" id="roomSub">Tap Start Navigation to walk the diorama with the D-pad and interact with clues, suspects, and doors.</div>
+      <div class="scene-sub" id="roomSub">Tap Start Navigation for fullscreen D-pad exploration.</div>
       <main class="scene-box" id="sceneBox">
         <img id="sceneImg" src="" alt="Crime Scene" />
-        <div id="clueRingsLayer"></div>
         <div class="sprites-layer" id="spritesLayer"></div>
-        <div id="doorLabelsLayer"></div>
         <div class="nav-start-bar" id="navStartBar">
           <button class="nav-start-btn" id="btnStartNav">▶ Start Navigation</button>
-        </div>
-        <div class="nav-controls" id="navControls">
-          <div class="dpad" id="dpad">
-            <div class="empty"></div>
-            <button data-dir="up" aria-label="Move Up">▲</button>
-            <div class="empty"></div>
-            <button data-dir="left" aria-label="Move Left">◀</button>
-            <button data-dir="exit" title="Exit Navigation" aria-label="Exit Navigation" style="font-size:10px;color:var(--muted);">■</button>
-            <button data-dir="right" aria-label="Move Right">▶</button>
-            <div class="empty"></div>
-            <button data-dir="down" aria-label="Move Down">▼</button>
-            <div class="empty"></div>
-          </div>
-          <div class="interact-wrap">
-            <button class="interact-btn" id="btnInteract">WALK CLOSE</button>
-          </div>
         </div>
       </main>
     </div>
@@ -396,7 +414,7 @@
       <section class="suspects-grid" id="suspectsGrid"></section>
       <footer class="narration-dock">
         <img class="det-avatar" id="detAvatar" src="" alt="Detective" />
-        <div class="narration-text"><div class="narration-label" id="narrationLabel">DETECTIVE — COLD OPEN</div><div class="narration-body" id="narrationBody">Tap Start Navigation on any room to walk around using the D-pad (or WASD/Arrows), inspect clues, talk to suspects, and pass through doorways.</div></div>
+        <div class="narration-text"><div class="narration-label" id="narrationLabel">DETECTIVE — COLD OPEN</div><div class="narration-body" id="narrationBody">Tap Start Navigation on any room to enter fullscreen D-pad exploration.</div></div>
       </footer>
     </div>
   </div>
@@ -450,9 +468,9 @@
     ];
 
     const GUIDE_CARDS = [
-      { title:"1 / 4 · Start Navigation", text:"Open any room and tap 'Start Navigation' at the top to unlock the D-pad and contextual Interact button." },
-      { title:"2 / 4 · Walk, Inspect & Doors", text:"Walk close to Arthur's body, clues, suspects, or arched doorways until the bottom-right button lights up. Doorways warp you seamlessly between rooms." },
-      { title:"3 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap directly on an evidence card to flip 180° and inspect reverse stamps and notes." },
+      { title:"1 / 4 · Start Navigation", text:"Open any room and tap 'Start Navigation' to enter fullscreen D-pad mode." },
+      { title:"2 / 4 · Walk & Interact", text:"Use the D-pad (or WASD/Arrows) and press INTERACT to test clues and suspects. Doorway remarks appear only near exits." },
+      { title:"3 / 4 · Locker & 180° Flipside", text:"Open Locker to inspect collected items. Tap an evidence card to flip 180° and inspect reverse stamps and notes." },
       { title:"4 / 4 · Final Deduction (SP Showdown)", text:"Summon the SP of Police to face the closed-box cross-examination. Use Press and Counter-Logic volleys, then Present Evidence to seal the case." }
     ];
 
@@ -616,7 +634,6 @@
       if (p) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); }
     }
 
-    /* Isometric Rooms: bounds (percentage), spawn, doors, NPC anchors, clue positions */
     const ROOMS = {
       study: {
         title:"THE STUDY", mood:"STIFLING SILENCE", moodKey:"study",
@@ -625,11 +642,9 @@
         spawn:{ x:56, y:72 },
         spriteHeightPct:26,
         doors:[
-          { id:"to_hall_from_study", label:"HALLWAY", target:"hallway", spawn:{ x:64, y:56 }, x:60, y:78, r:11 }
+          { id:"to_hall_from_study", label:"HALLWAY", remark:"Archway to the West Wing Hallway", target:"hallway", spawn:{ x:64, y:56 }, x:60, y:78, r:11 }
         ],
-        npcs:[
-          { id:"marcus", x:68, y:56, r:11 }
-        ],
+        npcs:[{ id:"marcus", x:68, y:56, r:11 }],
         items:[
           { id:"arthur_body", name:"Lord Arthur's Body", real:false, x:46, y:60, r:11, front:"Slumped beside the desk in a dark pool of blood. Single puncture wound to the torso—no weapon left behind in the room.", back:"The wound angle suggests a narrow steel blade struck from close range before the killer removed the weapon." },
           { id:"watch", name:"Stopped Pocket Watch", real:true, x:51, y:49, r:10, front:"Lord Arthur's gold pocket watch resting on the desk. Glass is cracked; hands frozen at 10:04.", back:"Engraved inside lid: 'A.V. — 10:04'. A dark wool fiber is snagged inside the hinge." },
@@ -643,11 +658,9 @@
         spawn:{ x:68, y:56 },
         spriteHeightPct:25,
         doors:[
-          { id:"to_hall_from_cons", label:"HALLWAY", target:"hallway", spawn:{ x:30, y:54 }, x:74, y:48, r:11 }
+          { id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:30, y:54 }, x:74, y:48, r:11 }
         ],
-        npcs:[
-          { id:"elena", x:43, y:54, r:11 }
-        ],
+        npcs:[{ id:"elena", x:43, y:54, r:11 }],
         items:[
           { id:"shears", name:"Iron Pruning Shears", real:true, x:68, y:66, r:11, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
           { id:"receipt", name:"Greenhouse Receipt", real:true, x:39, y:74, r:11, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
@@ -661,12 +674,10 @@
         spawn:{ x:52, y:60 },
         spriteHeightPct:25,
         doors:[
-          { id:"to_cons_from_hall", label:"GREENHOUSE", target:"conservatory", spawn:{ x:68, y:54 }, x:28, y:50, r:11 },
-          { id:"to_study_from_hall", label:"STUDY", target:"study", spawn:{ x:58, y:70 }, x:66, y:52, r:11 }
+          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:68, y:54 }, x:28, y:50, r:11 },
+          { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:58, y:70 }, x:66, y:52, r:11 }
         ],
-        npcs:[
-          { id:"clara", x:42, y:54, r:11 }
-        ],
+        npcs:[{ id:"clara", x:42, y:54, r:11 }],
         items:[
           { id:"register", name:"Hallway Guest Register", real:true, x:74, y:64, r:11, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
           { id:"key", name:"Brass Study Key", real:true, x:55, y:58, r:10, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." }
@@ -893,7 +904,6 @@
     let state = createFreshState();
     let activeSuspectId = "elena", activeTreeNode = "root";
 
-    /* Navigation state */
     let navActive = false;
     let player = { x:56, y:72, facing:1, moving:false };
     const moveKeys = { up:false, down:false, left:false, right:false };
@@ -919,6 +929,21 @@
       ["storyOverlay","callPoliceOverlay","silhouetteOverlay"].forEach(o => document.getElementById(o).classList.remove("open"));
       ["splashScreen","menuScreen","caseScreen"].forEach(s => document.getElementById(s).classList.toggle("open", s === id));
       if (id === "menuScreen" || id === "caseScreen") { inActiveCase = false; playBgmFile("bgm_menu", true); }
+    }
+
+    function requestFullscreenLandscape() {
+      preferredOrientation = "landscape";
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          const req = el.requestFullscreen();
+          if (req && typeof req.then === "function") {
+            req.then(() => { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); }).catch(() => {});
+          }
+        } else if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock("landscape").catch(() => {});
+        }
+      } catch (e) {}
     }
 
     async function setFullscreenOrientation(mode) {
@@ -978,40 +1003,16 @@
       applyAmbienceMood(activeMood);
     }
 
-    /* Render Isometric Room + Sprites + Clue Rings + Door Labels */
     function renderRoom(roomId, resetSpawn = true) {
       state.room = roomId; const room = ROOMS[roomId];
       document.querySelectorAll(".room-btn[data-room]").forEach(b => b.classList.toggle("active", b.dataset.room === roomId));
       document.getElementById("roomTitle").textContent = room.title;
+      document.getElementById("navRoomTitle").textContent = room.title;
       const imgEl = document.getElementById("sceneImg");
       imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = room.fallback; };
       imgEl.src = room.img;
 
-      if (resetSpawn) {
-        player.x = room.spawn.x; player.y = room.spawn.y; player.moving = false;
-      }
-
-      // Clue subtle rings
-      const rings = document.getElementById("clueRingsLayer"); rings.innerHTML = "";
-      room.items.forEach(item => {
-        if (!state.found.has(item.id)) {
-          const ring = document.createElement("div");
-          ring.className = "clue-ring";
-          ring.style.left = item.x + "%"; ring.style.top = item.y + "%";
-          rings.appendChild(ring);
-        }
-      });
-
-      // Doorway labels
-      const dl = document.getElementById("doorLabelsLayer"); dl.innerHTML = "";
-      room.doors.forEach(d => {
-        const tag = document.createElement("div");
-        tag.className = "door-label";
-        tag.textContent = "→ " + d.label;
-        tag.style.left = d.x + "%"; tag.style.top = d.y + "%";
-        dl.appendChild(tag);
-      });
-
+      if (resetSpawn) { player.x = room.spawn.x; player.y = room.spawn.y; player.moving = false; }
       renderSprites();
       updateProximityPrompt();
       updateStatus();
@@ -1037,7 +1038,7 @@
         el.style.left = sp.x + "%";
         el.style.top = sp.y + "%";
         el.style.height = sp.h + "%";
-        el.innerHTML = `<div class="shadow"></div><img src="${sp.src}" onerror="this.src='${sp.fallback}'" alt="${sp.id}" />`;
+        el.innerHTML = `<div class="shadow"></div><img src="${sp.src}" onerror="this.src='${sp.fallback}'" alt="${sp.id}" draggable="false" />`;
         layer.appendChild(el);
       });
     }
@@ -1053,30 +1054,33 @@
     }
 
     function updateProximityPrompt() {
-      const btn = document.getElementById("btnInteract");
       const room = ROOMS[state.room];
+      const remarkEl = document.getElementById("doorRemark");
       currentPrompt = null;
       let bestDist = 999;
+      let nearDoor = null;
 
-      const check = (obj, type, label) => {
-        const dx = player.x - obj.x, dy = player.y - obj.y;
-        const dist = Math.hypot(dx, dy);
+      const check = (obj, type) => {
+        const dist = Math.hypot(player.x - obj.x, player.y - obj.y);
         if (dist <= (obj.r || 11) && dist < bestDist) {
           bestDist = dist;
-          currentPrompt = { type, obj, label };
+          currentPrompt = { type, obj };
         }
       };
 
-      room.items.forEach(i => check(i, "item", `INSPECT ${i.name.split(" ")[0]}`));
-      (room.npcs || []).forEach(n => check(n, "npc", `TALK ${SUSPECTS[n.id].name.split(" ")[0]}`));
-      room.doors.forEach(d => check(d, "door", `ENTER ${d.label}`));
+      room.items.forEach(i => check(i, "item"));
+      (room.npcs || []).forEach(n => check(n, "npc"));
+      room.doors.forEach(d => {
+        const dist = Math.hypot(player.x - d.x, player.y - d.y);
+        if (dist <= (d.r || 11)) nearDoor = d;
+        check(d, "door");
+      });
 
-      if (currentPrompt) {
-        btn.textContent = currentPrompt.label;
-        btn.classList.add("ready");
+      if (navActive && nearDoor) {
+        remarkEl.textContent = nearDoor.remark || `Exit: ${nearDoor.label}`;
+        remarkEl.classList.add("show");
       } else {
-        btn.textContent = "WALK CLOSE";
-        btn.classList.remove("ready");
+        remarkEl.classList.remove("show");
       }
     }
 
@@ -1092,16 +1096,36 @@
         const sp = currentPrompt.obj.spawn;
         player.x = sp.x; player.y = sp.y;
         renderRoom(target, false);
-        setNarration("MOVED", `Entered ${ROOMS[target].title}.`);
       }
     }
 
     function setNavMode(on) {
       navActive = on;
-      document.getElementById("navControls").classList.toggle("active", on);
-      document.getElementById("navStartBar").style.display = on ? "none" : "flex";
-      if (!on) { stopAllMoveKeys(); if (navRaf) { cancelAnimationFrame(navRaf); navRaf = null; } }
-      else if (!navRaf) { lastTs = performance.now(); navRaf = requestAnimationFrame(navLoop); }
+      const overlay = document.getElementById("navOverlay");
+      const controls = document.getElementById("navControls");
+      const sceneBox = document.getElementById("sceneBox");
+      const host = document.getElementById("navStageHost");
+      const leftPane = document.querySelector(".left-pane");
+
+      if (on) {
+        host.appendChild(sceneBox);
+        overlay.classList.add("open");
+        controls.classList.add("active");
+        document.getElementById("navStartBar").style.display = "none";
+        requestFullscreenLandscape();
+        renderSprites();
+        updateProximityPrompt();
+        if (!navRaf) { lastTs = performance.now(); navRaf = requestAnimationFrame(navLoop); }
+      } else {
+        stopAllMoveKeys();
+        document.getElementById("doorRemark").classList.remove("show");
+        controls.classList.remove("active");
+        overlay.classList.remove("open");
+        if (leftPane && sceneBox.parentElement !== leftPane) leftPane.appendChild(sceneBox);
+        document.getElementById("navStartBar").style.display = "flex";
+        renderSprites();
+        if (navRaf) { cancelAnimationFrame(navRaf); navRaf = null; }
+      }
     }
 
     function stopAllMoveKeys() {
@@ -1257,7 +1281,7 @@
 
     function openLocker() {
       sfx("tap"); const items = allItems().filter(i => state.found.has(i.id));
-      if (!items.length) return openModal("Evidence Locker", `<p style="font-size:12px;color:var(--muted);">No items collected yet. Tap Start Navigation and walk up to clues inside each room.</p>`);
+      if (!items.length) return openModal("Evidence Locker", `<p style="font-size:12px;color:var(--muted);">No items collected yet. Enter Navigation and press INTERACT near clues.</p>`);
       openModal("Evidence Locker", items.map(i => {
         const evImg = ASSET_URLS[i.id] || "";
         return `<div class="evidence-card">${evImg ? `<img class="ev-thumb" src="${evImg}" alt="${i.name}" onerror="this.style.display='none'" />` : ""}<div class="ev-title">${i.name}</div><div class="ev-desc">${i.front}</div><button class="btn btn-gold" onclick='showItemDetailById("${i.id}")'>Inspect</button></div>`;
@@ -1531,33 +1555,34 @@
       else if (!muted && !pausedForBackground) { ensureAmbience(); updateStatus(); }
     }
 
-    /* D-Pad pointer events */
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target.closest("#dpad, #navControls, .scene-box, .iso-sprite")) e.preventDefault();
+    });
+
     document.querySelectorAll("#dpad button[data-dir]").forEach(btn => {
       const dir = btn.dataset.dir;
-      if (dir === "exit") {
-        btn.addEventListener("click", () => { sfx("tap"); setNavMode(false); });
-        return;
-      }
       const press = (e) => { e.preventDefault(); moveKeys[dir] = true; btn.classList.add("pressed"); ensureAmbience(); };
-      const release = () => { moveKeys[dir] = false; btn.classList.remove("pressed"); };
+      const release = (e) => { if (e) e.preventDefault(); moveKeys[dir] = false; btn.classList.remove("pressed"); };
       btn.addEventListener("pointerdown", press);
       btn.addEventListener("pointerup", release);
       btn.addEventListener("pointercancel", release);
       btn.addEventListener("pointerleave", release);
+      btn.addEventListener("touchstart", press, { passive:false });
+      btn.addEventListener("touchend", release, { passive:false });
+      btn.addEventListener("touchcancel", release, { passive:false });
     });
     document.getElementById("btnInteract").onclick = triggerInteract;
-    document.getElementById("btnStartNav").onclick = () => { sfx("tap"); setNavMode(true); setNarration("NAVIGATION", "Use the D-pad (or WASD/Arrows) to walk the room and tap the action button when it lights up."); };
+    document.getElementById("btnStartNav").onclick = () => { sfx("tap"); setNavMode(true); };
+    document.getElementById("btnExitNav").onclick = () => { sfx("tap"); setNavMode(false); };
+    document.getElementById("btnNavLocker").onclick = openLocker;
 
-    /* Keyboard fallback (WASD / Arrows / E or Enter) */
     const keyMap = { ArrowUp:"up", w:"up", W:"up", ArrowDown:"down", s:"down", S:"down", ArrowLeft:"left", a:"left", A:"left", ArrowRight:"right", d:"right", D:"right" };
     window.addEventListener("keydown", (e) => {
       if (!navActive) return;
       if (keyMap[e.key]) { moveKeys[keyMap[e.key]] = true; }
       else if (e.key === "e" || e.key === "E" || e.key === "Enter") { if (!document.getElementById("modalBackdrop").classList.contains("open")) triggerInteract(); }
     });
-    window.addEventListener("keyup", (e) => {
-      if (keyMap[e.key]) moveKeys[keyMap[e.key]] = false;
-    });
+    window.addEventListener("keyup", (e) => { if (keyMap[e.key]) moveKeys[keyMap[e.key]] = false; });
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) { wasBackgrounded = true; pauseAllAudioForBackground(); stopAllMoveKeys(); }
@@ -1574,7 +1599,7 @@
     window.addEventListener("focus", resumeAudioFromBackground);
     window.addEventListener("beforeunload", (e) => { pauseAllAudioForBackground(); if (inActiveCase) { e.preventDefault(); e.returnValue = ""; } });
 
-    document.getElementById("btnEnterMenu").onclick = () => { sfx("tap"); showScreen("menuScreen"); };
+    document.getElementById("btnEnterMenu").onclick = () => { sfx("tap"); requestFullscreenLandscape(); showScreen("menuScreen"); };
     document.getElementById("menuNewGame").onclick = () => { sfx("tap"); showScreen("caseScreen"); };
     document.getElementById("btnBackToMenu").onclick = () => { sfx("tap"); showScreen("menuScreen"); };
     document.getElementById("slotCase001").onclick = () => {
