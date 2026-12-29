@@ -707,23 +707,20 @@
       conservatory: {
         title:"THE CONSERVATORY", mood:"HUMID & STILL", moodKey:"conservatory",
         img:ASSET_URLS.conservatory_iso, fallback:ASSET_URLS.conservatory_fallback,
-        floorPoly:[[43, 55], [68, 55], [74, 67], [60, 75], [35, 75], [31, 63]],
+        floorPoly:[[38, 52], [68, 52], [75, 65], [64, 77], [34, 77], [28, 63]],
         obstacles:[
-          { type:"box", minX:44, maxX:60, minY:47, maxY:60 }, // Center potting table + Elena clearance
-          { type:"box", minX:29, maxX:44, minY:60, maxY:72 }, // Left orchid bench
-          { type:"box", minX:59, maxX:75, minY:58, maxY:73 }, // Right potting bench + shears clearance
-          { type:"box", minX:55, maxX:65, minY:64, maxY:79 }  // Foreground arch barrier (blocks walking over arch)
+          { type:"box", minX:42, maxX:52, minY:54, maxY:62 },
+          { type:"box", minX:57, maxX:67, minY:50, maxY:57 }
         ],
-        archFrame:{ cx:60, cy:72, rx:4.8, ry:11.5, stroke:"#231914", strokeWidth:1.6 },
-        spawn:{ x:52, y:67 },
+        spawn:{ x:54, y:67 },
         spriteHeightPct:25,
-        doors:[{ id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:42, y:61 }, x:69, y:56, r:7.5 }],
-        npcs:[{ id:"elena", x:47, y:63, r:8 }],
+        doors:[{ id:"to_hall_from_cons", label:"HALLWAY", remark:"Glasshouse door opens to the Hallway", target:"hallway", spawn:{ x:52, y:62 }, x:71, y:56, r:9 }],
+        npcs:[{ id:"elena", x:45, y:64, r:8 }],
         items:[
-          { id:"shears", name:"Iron Pruning Shears", real:true, x:62, y:68, r:6.5, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
-          { id:"receipt", name:"Greenhouse Receipt", real:true, x:42, y:73, r:6.5, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
-          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:34, y:70, r:6.5, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
-          { id:"can", name:"Tin Watering Can", real:false, x:55, y:73, r:6, front:"Half-full of rainwater with mineral scale along the rim." }
+          { id:"shears", name:"Iron Pruning Shears", real:true, x:64, y:69, r:8, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
+          { id:"receipt", name:"Greenhouse Receipt", real:true, x:42, y:73, r:7, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
+          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:34, y:70, r:7, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
+          { id:"can", name:"Tin Watering Can", real:false, x:58, y:73, r:7, front:"Half-full of rainwater with mineral scale along the rim." }
         ]
       },
       hallway: {
@@ -731,7 +728,7 @@
         img:ASSET_URLS.hallway_iso, fallback:ASSET_URLS.hallway_fallback,
         floorPoly:[[31, 56], [58, 56], [74, 68], [67, 74], [43, 66], [29, 63]],
         obstacles:[
-          { type:"box", minX:46, maxX:56, minY:47, maxY:58 },
+          { type:"box", minX:45, maxX:57, minY:47, maxY:59 },
           { type:"box", minX:66, maxX:77, minY:58, maxY:72 },
           { type:"box", minX:43, maxX:52, minY:67, maxY:78 },
           { type:"ellipse", x:31, y:54, rx:5.5, ry:4 },
@@ -740,10 +737,10 @@
         spawn:{ x:52, y:62 },
         spriteHeightPct:25,
         doors:[
-          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:52, y:67 }, x:34, y:58, r:8 },
+          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:54, y:67 }, x:34, y:58, r:8 },
           { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:56, y:70 }, x:63, y:59, r:8 }
         ],
-        npcs:[{ id:"clara", x:39, y:61, r:8.5 }],
+        npcs:[{ id:"clara", x:44, y:64, r:8.5 }],
         items:[
           { id:"register", name:"Hallway Guest Register", real:true, x:66, y:69, r:6.5, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
           { id:"key", name:"Brass Study Key", real:true, x:55, y:61, r:6, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
@@ -1084,19 +1081,8 @@
     function updateArchCapLayer() {
       const capLayer = document.getElementById("archCapLayer");
       const capSvg = document.getElementById("archCapSvg");
-      const room = ROOMS[state.room];
-      if (!capLayer || !capSvg) return;
-      if (navActive && room && room.archFrame) {
-        const a = room.archFrame;
-        capSvg.innerHTML = `
-          <path d="M ${a.cx - a.rx} ${a.cy + a.ry} L ${a.cx - a.rx} ${a.cy - a.ry * 0.35} A ${a.rx} ${a.ry * 0.65} 0 0 1 ${a.cx + a.rx} ${a.cy - a.ry * 0.35} L ${a.cx + a.rx} ${a.cy + a.ry}"
-                fill="none" stroke="${a.stroke}" stroke-width="${a.strokeWidth}" stroke-linecap="round" opacity="0.72" />
-        `;
-        capLayer.classList.add("show");
-      } else {
-        capSvg.innerHTML = "";
-        capLayer.classList.remove("show");
-      }
+      if (capSvg) capSvg.innerHTML = "";
+      if (capLayer) capLayer.classList.remove("show");
     }
 
     function pointInPoly(x, y, poly) {
@@ -1110,12 +1096,6 @@
       return inside;
     }
 
-    function polyCentroid(poly) {
-      let sx = 0, sy = 0;
-      poly.forEach(p => { sx += p[0]; sy += p[1]; });
-      return [sx / poly.length, sy / poly.length];
-    }
-
     function renderRoom(roomId, resetSpawn = true) {
       state.room = roomId; const room = ROOMS[roomId];
       document.querySelectorAll(".room-btn[data-room]").forEach(b => b.classList.toggle("active", b.dataset.room === roomId));
@@ -1126,6 +1106,7 @@
       imgEl.src = room.img;
 
       if (resetSpawn) { player.x = room.spawn.x; player.y = room.spawn.y; player.moving = false; player.frameIdx = 0; player.lastFrameIdx = -1; }
+      else stopAllMoveKeys();
       updateFloorDebugOverlay();
       updateArchCapLayer();
       renderSprites();
@@ -1331,23 +1312,22 @@
 
     function resolveRoomMovement(room, oldX, oldY, nx, ny) {
       const poly = room.floorPoly;
-      const candidate = pushOutOfObstacles(room, nx, ny);
-      if (!poly || pointInPoly(candidate.x, candidate.y, poly)) return candidate;
+      const isValid = (pt) => {
+        if (poly && !pointInPoly(pt.x, pt.y, poly)) return false;
+        const pushed = pushOutOfObstacles(room, pt.x, pt.y);
+        return Math.hypot(pushed.x - pt.x, pushed.y - pt.y) < 0.05;
+      };
+
+      const full = pushOutOfObstacles(room, nx, ny);
+      if (isValid(full)) return full;
 
       const slideX = pushOutOfObstacles(room, nx, oldY);
-      if (pointInPoly(slideX.x, slideX.y, poly)) return slideX;
+      if (isValid(slideX)) return slideX;
 
       const slideY = pushOutOfObstacles(room, oldX, ny);
-      if (pointInPoly(slideY.x, slideY.y, poly)) return slideY;
+      if (isValid(slideY)) return slideY;
 
-      const [cx, cy] = polyCentroid(poly);
-      let lx = oldX, ly = oldY;
-      for (let i = 0; i < 6; i++) {
-        const mx = (lx + cx) * 0.5, my = (ly + cy) * 0.5;
-        if (pointInPoly(mx, my, poly)) { lx = mx; ly = my; break; }
-        lx = mx; ly = my;
-      }
-      return pushOutOfObstacles(room, lx, ly);
+      return { x: oldX, y: oldY };
     }
 
     function navLoop(ts) {
@@ -1370,18 +1350,25 @@
         if (Math.hypot(vx, vy) > 0.08) {
           const speed = 24;
           const room = ROOMS[state.room];
+          const prevX = player.x;
           const prevY = player.y;
-          const nx = player.x + vx * speed * dt;
-          const ny = player.y + vy * speed * dt * 0.85;
-          const resolved = resolveRoomMovement(room, player.x, player.y, nx, ny);
+          const nx = prevX + vx * speed * dt;
+          const ny = prevY + vy * speed * dt * 0.85;
+          const resolved = resolveRoomMovement(room, prevX, prevY, nx, ny);
+          const movedDist = Math.hypot(resolved.x - prevX, resolved.y - prevY);
           player.x = resolved.x; player.y = resolved.y;
           player.vx = vx; player.vy = vy;
           if (vx < -0.1) player.facing = 1;
           else if (vx > 0.1) player.facing = -1;
-          player.moving = true;
-          player.stridePhase += dt * 9.5;
-          player.frameIdx = Math.floor(player.stridePhase / (Math.PI * 0.5)) % DETECTIVE_FRAMES.length;
-          if (ts - player.lastPuffAt > 290) { player.lastPuffAt = ts; spawnStepPuff(player.x, player.y); }
+
+          if (movedDist > 0.02) {
+            player.moving = true;
+            player.stridePhase += dt * 9.5;
+            player.frameIdx = Math.floor(player.stridePhase / (Math.PI * 0.5)) % DETECTIVE_FRAMES.length;
+            if (ts - player.lastPuffAt > 290) { player.lastPuffAt = ts; spawnStepPuff(player.x, player.y); }
+          } else {
+            player.moving = false;
+          }
 
           const crossedNpc = (room.npcs || []).some(n => (prevY < n.y && player.y >= n.y) || (prevY > n.y && player.y <= n.y));
           if (crossedNpc) renderSprites();
