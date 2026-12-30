@@ -726,7 +726,8 @@
         obstacles:[
           { type:"box", minX:42, maxX:52, minY:54, maxY:62 },
           { type:"box", minX:57, maxX:67, minY:50, maxY:57 },
-          { type:"box", minX:34, maxX:45, minY:69, maxY:76 }
+          { type:"box", minX:34, maxX:45, minY:69, maxY:76 },
+          { type:"box", minX:28, maxX:38, minY:56, maxY:68 }
         ],
         spawn:{ x:54, y:67 },
         spriteHeightPct:25,
@@ -735,7 +736,7 @@
         items:[
           { id:"shears", name:"Iron Pruning Shears", real:true, x:64, y:69, r:8, front:"Heavy iron shears resting in damp soil on the right potting bench.", back:"Stamped on the steel rivet: 'VANCE ESTATE #04'. Fresh resin mixed with rust." },
           { id:"receipt", name:"Greenhouse Receipt", real:true, x:45, y:74, r:8, front:"A damp, crumpled supply slip tucked beside the wooden orchid crate.", back:"Pencil note on the reverse: 'E.V. — 22:12, Botanical #19'." },
-          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:34, y:70, r:8, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
+          { id:"orchid_tag", name:"Orchid Price Tag", real:true, x:38, y:66, r:11, front:"A nursery price tag tied to a potted orchid on the glasshouse bench. Lord Arthur never sold orchids.", back:"Reverse reads 'E.V. Lot 19' with a cash deposit stamp—tying the glasshouse cuttings to Elena." },
           { id:"can", name:"Tin Watering Can", real:false, x:58, y:73, r:7, front:"Half-full of rainwater with mineral scale along the rim." }
         ]
       },
@@ -743,7 +744,7 @@
         title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway",
         img:ASSET_URLS.hallway_iso, fallback:ASSET_URLS.hallway_fallback,
         archImg:ASSET_URLS.arch_hallway,
-        archBox: { left: 47.5, top: 70.0, width: 14.5, rot: 0, sx: 1, clipB: 20 },
+        archBox: { left: 46.5, top: 69.5, width: 12.0, rot: 0, sx: 1, clipB: 20 },
         floorPoly:[[33, 57], [58, 57], [71, 66], [65, 71], [44, 65], [32, 62]],
         obstacles:[
           { type:"box", minX:45, maxX:57, minY:47, maxY:59 },
@@ -758,7 +759,7 @@
           { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:54, y:67 }, x:34, y:58, r:8 },
           { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:56, y:70 }, x:63, y:59, r:8 }
         ],
-        npcs:[{ id:"clara", x:44, y:53, r:9 }],
+        npcs:[{ id:"clara", x:41, y:49, r:16 }],
         items:[
           { id:"register", name:"Hallway Guest Register", real:true, x:66, y:69, r:6.5, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
           { id:"key", name:"Brass Study Key", real:true, x:55, y:61, r:6, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
