@@ -79,9 +79,6 @@
     .scene-box.tense img#sceneImg { filter:contrast(1.06) saturate(0.95) brightness(0.92); }
     .scene-box.critical img#sceneImg { filter:contrast(1.14) saturate(0.86) brightness(0.84); }
 
-    .floor-debug-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; display:none; }
-    .floor-debug-svg.show { display:block; }
-
     .arch-overlay-img {
       position: absolute;
       left: var(--arch-left, 50%);
@@ -445,9 +442,6 @@
       <div class="scene-sub" id="roomSub">Tap Start Navigation for fullscreen D-pad exploration.</div>
       <main class="scene-box" id="sceneBox">
         <img id="sceneImg" src="" alt="Crime Scene" />
-        <svg class="floor-debug-svg" id="floorDebugSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <polygon id="floorDebugPoly" points="" fill="rgba(212,175,55,0.14)" stroke="#d4af37" stroke-width="0.6" stroke-dasharray="1.5,1" />
-        </svg>
         <div class="sprites-layer" id="spritesLayer"></div>
         <img class="arch-overlay-img" id="archOverlayImg" src="" alt="" />
         <div class="nav-start-bar" id="navStartBar">
@@ -539,7 +533,7 @@
       { id:"master_deduction", title:"Master Deduction", desc:"Convict Marcus with the Justice Bar at 100%." }
     ];
 
-    let audioCtx = null, muted = false, redFlashEnabled = true, showFloorDebug = false, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0, tapToggle = 0;
+    let audioCtx = null, muted = false, redFlashEnabled = true, ambience = null, scoreTimer = null, currentScoreMood = "study", stepIndex = 0, storyIndex = 0, guideIdx = 0, tapToggle = 0;
     let activeBgmEl = null, activeBgmKey = "", pausedForBackground = false, inActiveCase = false;
     let preferredOrientation = null, wasBackgrounded = false;
     const bgmCache = {}, brokenAudio = new Set();
@@ -744,8 +738,8 @@
         title:"THE HALLWAY", mood:"ECHOING & DRAFTY", moodKey:"hallway",
         img:ASSET_URLS.hallway_iso, fallback:ASSET_URLS.hallway_fallback,
         archImg:ASSET_URLS.arch_hallway,
-        archBox: { left: 46.5, top: 69.5, width: 12.0, rot: 0, sx: 1, clipB: 20 },
-        floorPoly:[[33, 57], [58, 57], [71, 66], [65, 71], [44, 65], [32, 62]],
+        archBox: { left: 45, top: 65.5, width: 11, rot: 0, sx: 1, clipB: 20 },
+        floorPoly:[[34, 54], [43, 52], [68, 66], [64, 71], [35, 58]],
         obstacles:[
           { type:"box", minX:45, maxX:57, minY:47, maxY:59 },
           { type:"box", minX:66, maxX:77, minY:58, maxY:72 },
@@ -756,15 +750,15 @@
         spawn:{ x:52, y:62 },
         spriteHeightPct:25,
         doors:[
-          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:54, y:67 }, x:34, y:58, r:8 },
+          { id:"to_cons_from_hall", label:"GREENHOUSE", remark:"Side arch leads to the Conservatory", target:"conservatory", spawn:{ x:54, y:67 }, x:35, y:55, r:7 },
           { id:"to_study_from_hall", label:"STUDY", remark:"East arch leads back to the Study", target:"study", spawn:{ x:56, y:70 }, x:63, y:59, r:8 }
         ],
-        npcs:[{ id:"clara", x:41, y:49, r:16 }],
+        npcs:[{ id:"clara", x:42, y:52, r:18, h:22 }],
         items:[
           { id:"register", name:"Hallway Guest Register", real:true, x:66, y:69, r:6.5, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
           { id:"key", name:"Brass Study Key", real:true, x:55, y:61, r:6, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
           { id:"clock", name:"Grandfather Clock", real:false, x:51, y:58, r:6, front:"Pendulum swinging steadily in the draft from the landing." },
-          { id:"portraits", name:"Ancestral Portraits", real:false, x:42, y:57, r:6, front:"Oil portraits of the Vance line watching the west stairs." }
+          { id:"portraits", name:"Ancestral Portraits", real:false, x:49, y:55, r:3.5, front:"Oil portraits of the Vance line watching the west stairs." }
         ]
       }
     };
@@ -1088,15 +1082,6 @@
       applyAmbienceMood(activeMood);
     }
 
-    function updateFloorDebugOverlay() {
-      const svg = document.getElementById("floorDebugSvg");
-      const poly = document.getElementById("floorDebugPoly");
-      const room = ROOMS[state.room];
-      if (!svg || !poly || !room) return;
-      svg.classList.toggle("show", showFloorDebug && navActive);
-      if (room.floorPoly) poly.setAttribute("points", room.floorPoly.map(p => `${p[0]},${p[1]}`).join(" "));
-    }
-
     function updateArchOverlay() {
       const archImg = document.getElementById("archOverlayImg");
       const room = ROOMS[state.room];
@@ -1118,40 +1103,6 @@
       archImg.onerror = () => archImg.classList.remove("show");
       archImg.src = room.archImg;
     }
-
-    function nudgeArch(prop, delta) {
-      const room = ROOMS[state.room];
-      if (!room) return;
-      room.archBox = room.archBox || { left: 50, top: 70, width: 16, rot: 0, sx: 1, clipB: 0 };
-      room.archBox[prop] = Number(((room.archBox[prop] || 0) + delta).toFixed(1));
-      updateArchOverlay();
-      setNarration("ARCH CALIBRATOR", `${state.room}: ${JSON.stringify(room.archBox)}`);
-    }
-    window.nudgeArch = nudgeArch;
-
-    function openArchCalibrator() {
-      sfx("tap");
-      const room = ROOMS[state.room];
-      const b = room.archBox || { left: 50, top: 70, width: 16, rot: 0, sx: 1, clipB: 0 };
-      openModal(`Arch Calibrator — ${room.title}`, `
-        <p style="font-size:11.5px;color:var(--muted);margin:0 0 8px;">Tap buttons to align the arch overlay on <strong>${state.room}</strong>, then copy the final numbers into <code>ROOMS.${state.room}.archBox</code>.</p>
-        <div class="evidence-card" style="font-family:monospace;font-size:11px;color:var(--gold);word-break:break-all;">
-          ${JSON.stringify(b)}
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;">
-          <button class="btn" onclick="nudgeArch('left',-0.5);openArchCalibrator();">← Left -0.5</button>
-          <button class="btn" onclick="nudgeArch('left',0.5);openArchCalibrator();">Right +0.5 →</button>
-          <button class="btn" onclick="nudgeArch('top',-0.5);openArchCalibrator();">↑ Up -0.5</button>
-          <button class="btn" onclick="nudgeArch('top',0.5);openArchCalibrator();">↓ Down +0.5</button>
-          <button class="btn" onclick="nudgeArch('width',-0.5);openArchCalibrator();">− Width -0.5</button>
-          <button class="btn" onclick="nudgeArch('width',0.5);openArchCalibrator();">+ Width +0.5</button>
-          <button class="btn" onclick="nudgeArch('clipB',-1);openArchCalibrator();">Clip Bottom -1</button>
-          <button class="btn" onclick="nudgeArch('clipB',1);openArchCalibrator();">Clip Bottom +1</button>
-        </div>
-        <button class="btn btn-gold" style="width:100%;" onclick="openOptionsModal()">← Back to Options</button>
-      `);
-    }
-    window.openArchCalibrator = openArchCalibrator;
 
     function pointInPoly(x, y, poly) {
       let inside = false;
@@ -1175,7 +1126,6 @@
 
       if (resetSpawn) { player.x = room.spawn.x; player.y = room.spawn.y; player.moving = false; player.frameIdx = 0; player.lastFrameIdx = -1; }
       else stopAllMoveKeys();
-      updateFloorDebugOverlay();
       updateArchOverlay();
       renderSprites();
       updateProximityPrompt();
@@ -1204,7 +1154,7 @@
       const list = [];
       (room.npcs || []).forEach(n => {
         const near = Math.hypot(player.x - n.x, player.y - n.y) <= 15;
-        list.push({ type:"npc", id:n.id, x:n.x, y:n.y, near, src:SUSPECTS[n.id].sprite, fallback:SUSPECTS[n.id].img, h:room.spriteHeightPct });
+        list.push({ type:"npc", id:n.id, x:n.x, y:n.y, near, src:SUSPECTS[n.id].sprite, fallback:SUSPECTS[n.id].img, h:(n.h || room.spriteHeightPct) });
       });
       list.push({ type:"player", id:"detective", x:player.x, y:player.y, src:getDetectiveFrameSrc(), fallback:ASSET_URLS.detective, h:room.spriteHeightPct + 2 });
       list.sort((a,b) => a.y - b.y);
@@ -1316,8 +1266,7 @@
         controls.classList.add("active");
         document.getElementById("navStartBar").style.display = "none";
         requestFullscreenLandscape();
-        updateFloorDebugOverlay();
-        updateArchOverlay();
+          updateArchOverlay();
         renderSprites();
         updateProximityPrompt();
         if (!navRaf) { lastTs = performance.now(); navRaf = requestAnimationFrame(navLoop); }
@@ -1328,8 +1277,7 @@
         overlay.classList.remove("open");
         if (leftPane && sceneBox.parentElement !== leftPane) leftPane.appendChild(sceneBox);
         document.getElementById("navStartBar").style.display = "flex";
-        updateFloorDebugOverlay();
-        updateArchOverlay();
+          updateArchOverlay();
         renderSprites();
         if (navRaf) { cancelAnimationFrame(navRaf); navRaf = null; }
       }
@@ -1492,8 +1440,6 @@
           <button class="choice-btn" onclick="setFullscreenOrientation('portrait')">📱 Fullscreen + Portrait</button>
           <button class="choice-btn" onclick="setFullscreenOrientation('landscape')">🖥️ Fullscreen + Landscape</button>
           <button class="choice-btn" onclick="openFieldGuide(0)">📘 Field Guide (UI &amp; Controls)</button>
-          <button class="choice-btn" onclick="showFloorDebug=!showFloorDebug;updateFloorDebugOverlay();openOptionsModal();">📐 Show Floor Poly: ${showFloorDebug ? "ON" : "OFF"}</button>
-          <button class="choice-btn" onclick="openArchCalibrator()">🏛️ Arch Calibrator (${state.room})</button>
           <button class="choice-btn" onclick="toggleMute();openOptionsModal();">🔊 Audio &amp; SFX: ${muted ? "OFF" : "ON"}</button>
           <button class="choice-btn" onclick="redFlashEnabled=!redFlashEnabled;openOptionsModal();">⚡ Red Flash FX: ${redFlashEnabled ? "ON" : "OFF"}</button>
           <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="saveGame();showScreen('menuScreen');">💾 Save &amp; Exit to Main Menu</button>
