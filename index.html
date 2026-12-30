@@ -757,8 +757,8 @@
         items:[
           { id:"register", name:"Hallway Guest Register", real:true, x:73, y:72, r:10, front:"Open leather-bound arrival book on the side console.", back:"Inner blotter impression reads: 'West Corridor — M.S. 21:58' and 'C.H. — Service Wing 22:01'." },
           { id:"key", name:"Brass Study Key", real:true, x:55, y:61, r:6, front:"A tarnished brass skeleton key dropped beside the crimson runner rug.", back:"Frayed tag reads: 'Spare — North Latch'. Dry teeth with no fresh oil." },
-          { id:"clock", name:"Grandfather Clock", real:false, x:51, y:58, r:6, front:"Pendulum swinging steadily in the draft from the landing." },
-          { id:"portraits", name:"Ancestral Portraits", real:false, x:49, y:55, r:3.5, front:"Oil portraits of the Vance line watching the west stairs." }
+          { id:"clock", name:"Grandfather Clock", real:false, x:54, y:58, r:5.5, front:"Pendulum swinging steadily in the draft from the landing." },
+          { id:"portraits", name:"Ancestral Portraits", real:false, x:46, y:54, r:5.5, front:"Oil portraits of the Vance line watching the west stairs." }
         ]
       }
     };
@@ -1104,6 +1104,40 @@
       archImg.src = room.archImg;
     }
 
+    function nudgeArch(prop, delta) {
+      const room = ROOMS[state.room];
+      if (!room) return;
+      room.archBox = room.archBox || { left: 50, top: 70, width: 16, rot: 0, sx: 1, clipB: 0 };
+      room.archBox[prop] = Number(((room.archBox[prop] || 0) + delta).toFixed(1));
+      updateArchOverlay();
+      setNarration("ARCH CALIBRATOR", `${state.room}: ${JSON.stringify(room.archBox)}`);
+    }
+    window.nudgeArch = nudgeArch;
+
+    function openArchCalibrator() {
+      sfx("tap");
+      const room = ROOMS[state.room];
+      const b = room.archBox || { left: 50, top: 70, width: 16, rot: 0, sx: 1, clipB: 0 };
+      openModal(`Arch Calibrator — ${room.title}`, `
+        <p style="font-size:11.5px;color:var(--muted);margin:0 0 8px;">Tap buttons to align the arch overlay on <strong>${state.room}</strong>, then copy the final numbers into <code>ROOMS.${state.room}.archBox</code>.</p>
+        <div class="evidence-card" style="font-family:monospace;font-size:11px;color:var(--gold);word-break:break-all;">
+          ${JSON.stringify(b)}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;">
+          <button class="btn" onclick="nudgeArch('left',-0.5);openArchCalibrator();">← Left -0.5</button>
+          <button class="btn" onclick="nudgeArch('left',0.5);openArchCalibrator();">Right +0.5 →</button>
+          <button class="btn" onclick="nudgeArch('top',-0.5);openArchCalibrator();">↑ Up -0.5</button>
+          <button class="btn" onclick="nudgeArch('top',0.5);openArchCalibrator();">↓ Down +0.5</button>
+          <button class="btn" onclick="nudgeArch('width',-0.5);openArchCalibrator();">− Width -0.5</button>
+          <button class="btn" onclick="nudgeArch('width',0.5);openArchCalibrator();">+ Width +0.5</button>
+          <button class="btn" onclick="nudgeArch('clipB',-1);openArchCalibrator();">Clip Bottom -1</button>
+          <button class="btn" onclick="nudgeArch('clipB',1);openArchCalibrator();">Clip Bottom +1</button>
+        </div>
+        <button class="btn btn-gold" style="width:100%;" onclick="openOptionsModal()">← Back to Options</button>
+      `);
+    }
+    window.openArchCalibrator = openArchCalibrator;
+
     function pointInPoly(x, y, poly) {
       let inside = false;
       for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -1440,6 +1474,7 @@
           <button class="choice-btn" onclick="setFullscreenOrientation('portrait')">📱 Fullscreen + Portrait</button>
           <button class="choice-btn" onclick="setFullscreenOrientation('landscape')">🖥️ Fullscreen + Landscape</button>
           <button class="choice-btn" onclick="openFieldGuide(0)">📘 Field Guide (UI &amp; Controls)</button>
+          <button class="choice-btn" onclick="openArchCalibrator()">🏛️ Arch Calibrator (${state.room})</button>
           <button class="choice-btn" onclick="toggleMute();openOptionsModal();">🔊 Audio &amp; SFX: ${muted ? "OFF" : "ON"}</button>
           <button class="choice-btn" onclick="redFlashEnabled=!redFlashEnabled;openOptionsModal();">⚡ Red Flash FX: ${redFlashEnabled ? "ON" : "OFF"}</button>
           <button class="choice-btn" style="border-color:#d94a4a;color:#ffcccc;" onclick="saveGame();showScreen('menuScreen');">💾 Save &amp; Exit to Main Menu</button>
